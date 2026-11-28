@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1795895508582,
+ "updatedAt": 1795896358230,
  "settings": {
   "areas": [
    "upper",
@@ -367,10 +367,49 @@
    ],
    "completed": true,
    "durationSec": 1748,
-   "t": 1795895508582,
+   "t": 1795895589413,
    "kg": {
-    "romanian_deadlift": 3
+    "romanian_deadlift": 4,
+    "floor_press": 4,
+    "upright_row": 4,
+    "farmers_carry": 4,
+    "reverse_fly": 3
    }
+  },
+  {
+   "id": "s1795895596067620r",
+   "date": "2026-11-28T19:53:16.067Z",
+   "kind": "stretch",
+   "areaIds": [],
+   "modeId": "stretch",
+   "programType": "stretch",
+   "exerciseIds": [
+    "st_bizeps",
+    "st_brust",
+    "st_latissimus",
+    "st_schulter",
+    "st_trizeps",
+    "st_hamstring",
+    "st_hueftbeuger",
+    "st_quad",
+    "st_gesaess",
+    "st_waden"
+   ],
+   "done": [
+    "st_bizeps",
+    "st_brust",
+    "st_latissimus",
+    "st_schulter",
+    "st_trizeps",
+    "st_hamstring",
+    "st_hueftbeuger",
+    "st_quad",
+    "st_gesaess",
+    "st_waden"
+   ],
+   "completed": true,
+   "durationSec": 762,
+   "t": 1795896358230
   }
  ],
  "favorites": [],
@@ -388,8 +427,24 @@
    "t": 1795546761797
   },
   "romanian_deadlift": {
+   "kg": 4,
+   "t": 1795895541438
+  },
+  "floor_press": {
+   "kg": 4,
+   "t": 1795895529086
+  },
+  "upright_row": {
+   "kg": 4,
+   "t": 1795895547779
+  },
+  "farmers_carry": {
+   "kg": 4,
+   "t": 1795895557319
+  },
+  "reverse_fly": {
    "kg": 3,
-   "t": 1795546793067
+   "t": 1795895589412
   }
  },
  "ratings": {
@@ -500,7 +555,7 @@
   "gorilla_walk": 2,
   "carioca": 4,
   "lateral_shuffle": 4,
-  "liegestuetz_rotation": 3,
+  "liegestuetz_rotation": 4,
   "trizepsheben": 5,
   "wall_slide": 5,
   "scapular_pushup": 3,
@@ -603,9 +658,9 @@
    "t": 1795546784576
   },
   "romanian_deadlift": {
-   "offset": 5,
+   "offset": 10,
    "last": "leicht",
-   "t": 1795546788578
+   "t": 1795895537082
   },
   "glute_bridge": {
    "offset": 0,
@@ -616,6 +671,56 @@
    "offset": 5,
    "last": "leicht",
    "t": 1795546804503
+  },
+  "seitlicher_ausfallschritt": {
+   "offset": 5,
+   "last": "leicht",
+   "t": 1795895523837
+  },
+  "floor_press": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1795895532830
+  },
+  "upright_row": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1795895550743
+  },
+  "long_lever_plank": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1795895564621
+  },
+  "farmers_carry": {
+   "offset": 5,
+   "last": "leicht",
+   "t": 1795895561569
+  },
+  "liegestuetz_rotation": {
+   "offset": -5,
+   "last": "schwer",
+   "t": 1795895574980
+  },
+  "negativ_liegestuetz": {
+   "offset": -5,
+   "last": "schwer",
+   "t": 1795895577783
+  },
+  "y_raise": {
+   "offset": -5,
+   "last": "schwer",
+   "t": 1795895585355
+  },
+  "reverse_fly": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1795895590331
+  },
+  "trizepsheben": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1795895592695
   }
  }
 }
