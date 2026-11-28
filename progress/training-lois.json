@@ -1,8 +1,9 @@
 {
  "version": 1,
- "updatedAt": 1795606634363,
+ "updatedAt": 1795890189058,
  "settings": {
   "areas": [
+   "upper",
    "full"
   ],
   "style": "circuit",
