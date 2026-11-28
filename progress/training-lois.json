@@ -1,12 +1,12 @@
 {
  "version": 1,
- "updatedAt": 1795890189058,
+ "updatedAt": 1795895508582,
  "settings": {
   "areas": [
    "upper",
    "full"
   ],
-  "style": "circuit",
+  "style": "classic",
   "kieserSeconds": 120,
   "programType": "random",
   "sound": true,
@@ -16,10 +16,12 @@
   "gear": {
    "KH": true,
    "KB": false,
-   "Band": true,
+   "Band": false,
    "Stange": false,
-   "Stuhl": true
-  }
+   "Stuhl": false
+  },
+  "classicSets": 3,
+  "hiitRounds": 2
  },
  "sessions": [
   {
@@ -326,6 +328,49 @@
    "completed": true,
    "durationSec": 1128,
    "t": 1795547944844
+  },
+  {
+   "id": "s17958937600963h01",
+   "date": "2026-11-28T19:22:40.096Z",
+   "kind": "strength",
+   "areaIds": [
+    "full",
+    "upper"
+   ],
+   "modeId": "classic",
+   "programType": "random",
+   "exerciseIds": [
+    "seitlicher_ausfallschritt",
+    "floor_press",
+    "romanian_deadlift",
+    "upright_row",
+    "farmers_carry",
+    "long_lever_plank",
+    "liegestuetz_rotation",
+    "negativ_liegestuetz",
+    "y_raise",
+    "reverse_fly",
+    "trizepsheben"
+   ],
+   "done": [
+    "seitlicher_ausfallschritt",
+    "floor_press",
+    "romanian_deadlift",
+    "upright_row",
+    "farmers_carry",
+    "long_lever_plank",
+    "liegestuetz_rotation",
+    "negativ_liegestuetz",
+    "y_raise",
+    "reverse_fly",
+    "trizepsheben"
+   ],
+   "completed": true,
+   "durationSec": 1748,
+   "t": 1795895508582,
+   "kg": {
+    "romanian_deadlift": 3
+   }
   }
  ],
  "favorites": [],
