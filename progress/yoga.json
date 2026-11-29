@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1795955948097,
+ "updatedAt": 1795959094057,
  "settings": {
   "areas": [
    "upper"
@@ -26,6 +26,15 @@
    "name": "Morgen – Guter Start",
    "completed": false,
    "secs": 120
+  },
+  {
+   "id": "ymx1vkylb55hp",
+   "date": "2026-11-29T13:28:59.423Z",
+   "kind": "yoga",
+   "routine": "morgen",
+   "name": "Morgen – Guter Start",
+   "completed": false,
+   "secs": 113
   }
  ],
  "favorites": [],
