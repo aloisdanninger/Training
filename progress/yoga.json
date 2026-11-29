@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1795978746606,
+ "updatedAt": 1795979340252,
  "settings": {
   "areas": [
    "upper"
@@ -16,7 +16,7 @@
   "hiitRest": 15,
   "programType": "random",
   "sound": false,
-  "yogaRoutine": "abend",
+  "yogaRoutine": "vinyasa",
   "yogaBreath": 8,
   "yogaPracticeBreaths": 4,
   "yogaWatch": true,
@@ -95,10 +95,29 @@
    "name": "Abend – Sanft loslassen",
    "completed": true,
    "secs": 588
+  },
+  {
+   "id": "ymx27l48snsnv",
+   "date": "2026-11-29T19:05:02.140Z",
+   "kind": "yoga",
+   "routine": "morgen",
+   "name": "Morgen – Guter Start",
+   "completed": false,
+   "secs": 506
+  },
+  {
+   "id": "ymx27nkp38n6d",
+   "date": "2026-11-29T19:06:56.775Z",
+   "kind": "yoga",
+   "routine": "vinyasa",
+   "name": "Vinyasa Flow",
+   "completed": false,
+   "secs": 81
   }
  ],
  "favorites": [],
  "weights": {},
  "ratings": {},
- "levels": {}
+ "levels": {},
+ "sides": {}
 }
