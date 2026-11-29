@@ -183,6 +183,7 @@ summary{cursor:pointer;font-weight:600;padding:12px 0}
 .gcell svg{width:100%;background:var(--bg);border-radius:8px}
 .hist{list-style:none;margin:0;padding:0}.hist li{padding:8px 0;border-bottom:1px solid var(--line)}.hist small{display:block;color:var(--muted)}
 #ovFig{width:100%;background:var(--bg);border-radius:14px}
+.ovpractice{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px}.ovpractice h2{margin-top:0}.ovpractice .btn.big{width:100%;margin-top:8px}
 .ovbody ol,.ovbody ul{margin:0;padding-left:1.3em}
 body.night{--bg:#000;--card:#000;--fg:#6b7a99;--muted:#46536f;--line:#1a2236;--fig:#8a97b4;--accent:#2a4a80;--accent-fg:#cfd8ec;--headfill:#000;
   --yb-n1:#3d5280;--yb-n2:#26355a;--yb-c1:#435a8a;--yb-c2:#2a3a62;--yb-f1:#26314c;--yb-f2:#1b2439;--yb-h1:#8a4d33;--yb-h2:#6a3522;
@@ -279,7 +280,12 @@ body.night .controls .btn{background:#0a0f1c}
     <button id="ovClose" class="btn">✕ Schließen</button>
     <h1 id="ovName"></h1><p id="ovSa" class="muted ysa"></p>
     <div class="ovbody">
-      <div><svg id="ovFig" viewBox="0 0 300 190" aria-hidden="true"></svg><div class="row"><button id="ovPlay" class="btn">↻ Nochmal</button><button id="ovSpeak" class="btn">🔊 Anleitung hören</button></div></div>
+      <div><svg id="ovFig" viewBox="0 0 300 190" aria-hidden="true"></svg><div class="row"><button id="ovPlay" class="btn">↻ Nochmal</button><button id="ovSpeak" class="btn">🔊 Kurz erklären</button></div>
+        <div class="ovpractice"><h2>Probeübung mit Sprachführung</h2>
+          <p class="muted small">Geführt hinein, halten, und zurück in die Grundhaltung<span id="ovSided"></span>.</p>
+          <div class="seg" id="ovBreaths" aria-label="Atemzüge halten"></div>
+          <label class="switch"><input type="checkbox" id="ovWatch"><span>⚠️ Hinweise zu häufigen Fehlern ansagen</span></label>
+          <button id="ovPractice" class="btn primary big">▶ Probeübung starten</button></div></div>
       <div><p id="ovEffect" class="lead"></p><h2>So geht es</h2><ol id="ovHow"></ol><h2>Häufige Fehler</h2><ul id="ovMist"></ul><h2>Leichter</h2><p id="ovEasy"></p></div>
     </div>
   </div>
@@ -944,6 +950,94 @@ App.YData = (function () {
 })();
 
 
+/* ===== y22-data-practice.js ===== */
+/* ==========================================================================
+   y22-data-practice.js  –  Yoga: Probeübung je Haltung (Daten) + gesprochene Fehlerhinweise
+   Je Haltung:
+     start  Grundhaltung, in der die Probeübung beginnt und endet
+     in     [[Haltung, Text], …]  Weg in die Haltung; der letzte Eintrag ist die Haltung selbst (wird gehalten)
+     out    [[Haltung, Text], …]  Weg zurück; der letzte Eintrag ist die Grundhaltung
+     watch  gesprochene Hinweise zu den häufigen Fehlern (Option "Hinweise zu häufigen Fehlern")
+     sided  beidseitig üben; {vorn}/{hinten} im Text = rechts/links je Seite
+   Die Felder werden in die Haltungen (App.YData.byId) übernommen.
+   ========================================================================== */
+(function () {
+  const PR = {
+    berg: { start: 'berg',
+      in: [['berg', 'Stell dich an das vordere Ende der Matte. Die Füße stehen hüftbreit und parallel, das Gewicht ist gleichmäßig auf beiden Füßen. Die Knie sind locker, das Becken ist neutral, der Bauch leicht aktiv. Lass die Schultern nach hinten unten sinken, die Arme hängen locker. Der Scheitel wächst zur Decke, der Blick geht geradeaus.']],
+      out: [['berg', 'Löse die Spannung. Bewege sanft die Schultern und lass den Atem frei fließen.']],
+      watch: ['Drücke die Knie nicht durch, lass sie ganz leicht gebeugt.', 'Vermeide ein Hohlkreuz: das Steißbein sinkt sanft nach unten.', 'Die Schultern bleiben weit weg von den Ohren.'] },
+    'arme-hoch': { start: 'berg',
+      in: [['arme-hoch', 'Mit dem Einatmen führe die Arme seitlich in einem großen Bogen nach oben. Die Handflächen zeigen zueinander. Die Schultern bleiben weg von den Ohren, die Rippen schieben nicht nach vorn.']],
+      out: [['berg', 'Mit dem Ausatmen lass die Arme seitlich langsam sinken, zurück in die Berghaltung.']],
+      watch: ['Halte den Bauch leicht aktiv, damit kein Hohlkreuz entsteht.', 'Zieh die Schultern nicht zu den Ohren, lass sie sinken.'] },
+    gebet: { start: 'berg',
+      in: [['gebet', 'Bring die Handflächen vor der Brustmitte zusammen. Die Daumen berühren leicht das Brustbein, die Ellbogen hängen locker. Schließe die Augen und atme ruhig.']],
+      out: [['berg', 'Öffne die Augen, löse die Hände und lass die Arme neben den Körper sinken.']],
+      watch: ['Lass die Schultern sinken, die Ellbogen hängen locker.', 'Drücke die Hände nur sanft aneinander.'] },
+    vorbeuge: { start: 'berg',
+      in: [['vorbeuge', 'Lege die Hände an die Hüften. Mit dem Ausatmen beuge dich aus der Hüfte nach vorn, der Rücken bleibt zuerst lang. Lass die Knie weich, dann lass Oberkörper, Kopf und Arme hängen. Das Gewicht geht leicht nach vorn auf die Fußballen.']],
+      out: [['berg', 'Beuge die Knie etwas mehr. Rolle dich mit dem Einatmen langsam Wirbel für Wirbel auf, der Kopf kommt zuletzt. Du stehst wieder in der Berghaltung.']],
+      watch: ['Drücke die Knie nicht durch, sie dürfen gebeugt sein.', 'Zieh dich nicht mit den Armen nach unten, lass die Schwerkraft arbeiten.', 'Der Nacken ist locker, der Kopf hängt.'] },
+    'halbe-vorbeuge': { start: 'berg',
+      in: [['vorbeuge', 'Mit dem Ausatmen beuge dich aus der Hüfte nach vorn in die Vorbeuge, die Knie sind weich.'],
+        ['halbe-vorbeuge', 'Leg die Hände an die Schienbeine. Mit dem Einatmen mach den Rücken lang, flach wie ein Tisch. Das Brustbein zieht nach vorn, der Blick geht schräg nach vorn unten.']],
+      out: [['vorbeuge', 'Mit dem Ausatmen lass dich wieder nach vorn hängen.'],
+        ['berg', 'Beuge die Knie und rolle dich Wirbel für Wirbel auf, der Kopf kommt zuletzt.']],
+      watch: ['Halte den Rücken lang und flach, nicht rund.', 'Überstrecke den Nacken nicht, der Blick geht schräg nach unten.'] },
+    tisch: { start: 'kind',
+      in: [['tisch', 'Komm aus der Kindhaltung nach vorn in den Vierfüßlerstand. Die Hände sind unter den Schultern, die Finger gespreizt. Die Knie stehen unter den Hüften. Der Rücken ist lang und gerade, der Nacken in Verlängerung, der Blick geht zwischen die Hände.']],
+      out: [['kind', 'Schiebe das Gesäß zurück auf die Fersen und leg die Stirn ab. Ruhe dich in der Kindhaltung aus.']],
+      watch: ['Drück dich aktiv aus den Händen, damit die Schultern nicht einsinken.', 'Halte den Rücken gerade, ohne Hohlkreuz. Der Bauch ist leicht aktiv.'] },
+    kuh: { start: 'tisch',
+      in: [['kuh', 'Mit dem Einatmen lass den Bauch Richtung Boden sinken. Die Brust öffnet sich nach vorn, der Blick geht nach vorn oben. Die Schultern bleiben weg von den Ohren.']],
+      out: [['tisch', 'Mit dem Ausatmen kehre zurück in den geraden Rücken, den Vierfüßlerstand.']],
+      watch: ['Überstrecke den Nacken nicht, der Blick geht nur leicht nach vorn.', 'Die Bewegung kommt aus der Wirbelsäule, die Arme bleiben gestreckt.'] },
+    katze: { start: 'tisch',
+      in: [['katze', 'Mit dem Ausatmen runde den Rücken zur Decke. Das Kinn sinkt zur Brust, das Steißbein rollt ein. Drück die Hände in die Matte.']],
+      out: [['tisch', 'Mit dem Einatmen komm zurück in den geraden Rücken.']],
+      watch: ['Die Arme bleiben gestreckt, drück dich aus den Händen weg.', 'Verteile die Rundung gleichmäßig über den ganzen Rücken.'] },
+    hund: { start: 'tisch',
+      in: [['hund', 'Stelle die Zehen auf. Mit dem Ausatmen schiebe die Hüfte nach oben und hinten. Die Hände sind schulterbreit, die Finger gespreizt, die Arme lang. Die Knie dürfen gebeugt bleiben, wichtig ist ein langer Rücken. Die Fersen streben Richtung Boden, der Kopf hängt zwischen den Armen.']],
+      out: [['tisch', 'Mit dem Ausatmen setze die Knie sanft ab, zurück in den Vierfüßlerstand.'],
+        ['kind', 'Schiebe das Gesäß zu den Fersen und ruhe in der Kindhaltung.']],
+      watch: ['Beuge lieber die Knie, als den Rücken rund zu machen.', 'Schieb die Schultern weg von den Ohren.', 'Drück die ganze Handfläche in die Matte, auch die Fingerwurzeln.'] },
+    kind: { start: 'tisch',
+      in: [['kind', 'Öffne die Knie etwas, wenn es angenehmer ist. Mit dem Ausatmen lass das Gesäß zurück auf die Fersen sinken. Die Arme sind lang nach vorn gestreckt, die Stirn ruht auf der Matte. Atme in den Rücken.']],
+      out: [['tisch', 'Mit dem Einatmen komm langsam nach vorn in den Vierfüßlerstand.']],
+      watch: ['Lass das Gesäß Richtung Fersen sinken. Eine Decke dazwischen hilft.', 'Lass die Schultern los, die Stirn ruht schwer.'] },
+    sphinx: { start: 'kind',
+      in: [['sphinx', 'Gleite nach vorn auf den Bauch. Die Beine liegen lang und hüftbreit, die Fußrücken am Boden. Lege die Unterarme parallel ab, die Ellbogen unter den Schultern. Mit dem Einatmen hebe die Brust. Die Schultern sinken weg von den Ohren, der Nacken ist lang.']],
+      out: [['kind', 'Mit dem Ausatmen lege die Brust ab. Drück dich über den Vierfüßlerstand zurück in die Kindhaltung.']],
+      watch: ['Zieh die Schultern weg von den Ohren, die Brust schiebt nach vorn.', 'Drück das Becken sanft in den Boden und spanne leicht den Bauch an. So schützt du den unteren Rücken.'] },
+    'knie-brust': { start: 'savasana',
+      in: [['knie-brust', 'Zieh mit dem Ausatmen beide Knie zur Brust. Umfasse die Schienbeine oder die Knie mit den Händen. Schultern und Hinterkopf bleiben am Boden, der Nacken ist lang. Wenn es dir gut tut, wiege sanft hin und her.']],
+      out: [['savasana', 'Stelle die Füße nacheinander ab und strecke die Beine lang aus.']],
+      watch: ['Hebe den Kopf nicht an, der Hinterkopf bleibt am Boden.', 'Zieh die Knie nur so weit, wie es angenehm ist.'] },
+    bruecke: { start: 'savasana',
+      in: [['bruecke', 'Stelle die Füße hüftbreit auf, die Fersen nah am Gesäß, die Arme liegen neben dem Körper. Mit dem Einatmen drücke die Füße in den Boden und hebe das Becken Wirbel für Wirbel, so weit es angenehm ist. Die Knie bleiben über den Fersen.']],
+      out: [['savasana', 'Mit dem Ausatmen rolle den Rücken Wirbel für Wirbel ab, zuletzt das Becken. Strecke dann die Beine lang aus.']],
+      watch: ['Die Knie zeigen nach vorn, lass sie nicht nach außen fallen.', 'Dreh den Kopf nicht zur Seite, der Nacken bleibt lang.', 'Die Kraft kommt aus den Füßen und dem Gesäß, nicht aus dem Nacken.'] },
+    'beine-wand': { start: 'savasana',
+      in: [['beine-wand', 'Setz dich seitlich nah an die Wand. Rolle dich auf den Rücken und schwinge die Beine an der Wand nach oben. Das Gesäß ist nah an der Wand. Die Arme liegen locker neben dem Körper, die Handflächen nach oben. Schließe die Augen.']],
+      out: [['knie-brust', 'Beuge die Knie und zieh sie zur Brust.'],
+        ['savasana', 'Rolle dich zur Seite oder strecke die Beine auf der Matte lang aus.']],
+      watch: ['Rutsch nah genug an die Wand, damit die Beine ohne Kraft lehnen.', 'Spanne nichts an, lass die Beine schwer werden.'] },
+    savasana: { start: 'savasana',
+      in: [['savasana', 'Leg dich flach auf den Rücken. Die Beine liegen hüftbreit, die Füße fallen nach außen. Die Arme liegen etwas vom Körper entfernt, die Handflächen zeigen nach oben. Schließe die Augen und lass jeden Muskel los.']],
+      out: [['savasana', 'Vertiefe langsam den Atem. Bewege Finger und Zehen und strecke dich. Rolle dich auf die rechte Seite und komm in deinem Tempo hoch.']],
+      watch: ['Lass Gesicht, Kiefer und Schultern ganz weich werden.', 'Kommt Unruhe, bleib liegen und kehre einfach zum Atem zurück.'] },
+    ausfall: { start: 'berg', sided: true,
+      in: [['vorbeuge', 'Beuge dich nach vorn, beuge die Knie und bring die Hände neben die Füße.'],
+        ['ausfall', 'Mach mit dem {hinten}en Bein einen großen Schritt nach hinten und setze das Knie ab. Das {vorn}e Knie steht über dem Knöchel. Mit dem Einatmen richte dich auf, hebe die Arme und lass das Becken sanft nach vorn unten sinken.']],
+      out: [['vorbeuge', 'Bring die Hände neben den vorderen Fuß, stelle die hinteren Zehen auf und setze den {hinten}en Fuß nach vorn.'],
+        ['berg', 'Rolle dich Wirbel für Wirbel auf in die Berghaltung.']],
+      watch: ['Das vordere Knie bleibt über dem Knöchel, nicht davor.', 'Spanne den Bauch leicht an, damit kein Hohlkreuz entsteht.', 'Leg eine Decke unter das hintere Knie, wenn es drückt.'] }
+  };
+  Object.keys(PR).forEach(id => { const p = App.YData.byId[id]; if (p) p.practice = PR[id]; });
+})();
+
+
 /* ===== y25-data-routines.js ===== */
 /* ==========================================================================
    y25-data-routines.js  –  Yoga: feste Abläufe (Daten)
@@ -1001,6 +1095,44 @@ App.YData.ROUTINES = (function () {
         { p: 'savasana', b: 18, say: 'Lass die Beine sinken. Leg dich flach auf den Rücken. Die Handflächen zeigen nach oben. Schließe die Augen, lass den Atem frei fließen und lass jeden Muskel los.' }
       ]) }
   ];
+})();
+
+
+/* ===== y27-practice.js ===== */
+/* ==========================================================================
+   y27-practice.js  –  Yoga: Probeübung einer einzelnen Haltung als kleiner Ablauf
+   build(id, {breaths}) -> Routine-Objekt für YFlow/Start:
+     Ausgangshaltung -> geführter Weg hinein -> Halten (feste Atemzüge) -> geführter Weg zurück in die Grundhaltung,
+     bei einseitigen Haltungen für rechts und links.
+   ========================================================================== */
+App.YPractice = (function () {
+  const D = App.YData;
+  /** geschätzte Sprechdauer (s) eines Textes – gleiche Formel wie in y50. */
+  const est = t => App.YFlow.speechSecs(t);
+
+  function build(id, o) {
+    o = o || {};
+    const P = D.byId[id], n = Math.max(2, o.breaths || 6);
+    const pr = P.practice || { start: P.prev || id, in: [[id, P.say]], out: [[P.prev || id, 'Löse die Haltung langsam mit dem Ausatmen und komm zurück.']] };
+    const sides = pr.sided ? [['rechts', 'recht', 'link'], ['links', 'link', 'recht']] : [[null]];
+    const fill = (t, sd) => sd[0] ? t.replace(/\{vorn\}/g, sd[1]).replace(/\{hinten\}/g, sd[2]) : t;
+    const startP = D.byId[pr.start], steps = [];
+    if (pr.start !== pr.in[0][0]) steps.push({ p: pr.start, b: 2, fixed: true, say: 'Beginne in der Ausgangshaltung, ' + startP.de + '. ' + startP.say });
+    sides.forEach((sd, k) => {
+      pr.in.forEach((e, i) => {
+        const last = i === pr.in.length - 1, text = (k > 0 && i === 0 ? 'Jetzt die andere Seite. ' : '') + fill(e[1], sd);
+        steps.push({ p: e[0], b: last ? n : 0, fixed: true, ms: est(text) + 1, say: text, side: sd[0] || undefined });
+      });
+      pr.out.forEach(e => { const text = fill(e[1], sd); steps.push({ p: e[0], b: 2, fixed: true, ms: est(text) + 1, say: text, side: sd[0] || undefined }); });
+    });
+    return {
+      id: 'probe-' + id, name: 'Probeübung: ' + P.de, icon: '🧘', kind: 'probe', practice: true, pose: id,
+      intro: 'Probeübung ' + P.de + '. Ich führe dich hinein, du hältst die Haltung ' + n + ' Atemzüge' + (pr.sided ? ' auf jeder Seite' : '') + ', und danach kommen wir gemeinsam zurück in die Grundhaltung.',
+      outro: 'Gut gemacht. Spüre noch kurz nach, wie sich die Haltung angefühlt hat.',
+      steps: steps
+    };
+  }
+  return { build: build };
 })();
 
 
@@ -1433,38 +1565,66 @@ App.Speech = (function () {
 /* ==========================================================================
    y50-flow.js  –  Yoga: aus einem Ablauf (Routine) die Timer-Blöcke mit gesprochenen Hinweisen bauen
    build(routine, opt) -> { blocks, total, steps }
-   opt: { factor, breath (s je Atemzug), move (s Übergang), guide: 'voll'|'kurz'|'still', knee, wrist }
-   Block: { duration, motion(t)->{from,to,k}, kind:'intro'|'move'|'hold'|'outro', step, cues:[{t, text, low}] }
+   opt: { factor, breath (s je Atemzug), move (s Übergang), guide: 'voll'|'kurz'|'still', knee, wrist,
+          watch (Hinweise zu häufigen Fehlern ansagen) }
+   Block: { duration, motion(t)->{from,to,k}, kind:'intro'|'move'|'hold'|'outro', step, cues:[{t, text, low, cut}] }
+   Schritt-Felder zusätzlich: fixed (Atemzüge nicht mit der Länge skalieren), ms (Mindestdauer des Übergangs in s,
+   damit die Ansage ausgesprochen ist, bevor die nächste Haltung beginnt).
+   Wichtige Hinweise werden zeitlich so gelegt, dass sie sich nicht überschneiden (geschätzte Sprechdauer).
    ========================================================================== */
 App.YFlow = (function () {
   const D = () => App.YData;
   /* Atemwörter als kleine Phrasen: einzelne Wörter klingen bei Gerätestimmen flach und abgehackt */
   const WORDS = { ein: 'und ein …', aus: 'und aus …' };
+  /** geschätzte Sprechdauer in Sekunden (ca. 13 Zeichen/s bei Tempo 0,85). */
+  function speechSecs(text) {
+    const r = App.Speech && App.Speech.rate ? App.Speech.rate() : 0.85;
+    return (text || '').length / 13 * (0.85 / r) + 0.8;
+  }
 
   function steps(routine, factor) {
     return routine.steps.map(s => {
-      const b = s.b === 0 ? 0 : Math.max(2, Math.round(s.b * factor));
+      const b = s.b === 0 ? 0 : s.fixed ? s.b : Math.max(2, Math.round(s.b * factor));
       return Object.assign({}, s, { b: b });
     });
   }
 
+  /** Wichtige Hinweise (nicht low) nacheinander legen; was nicht mehr in den Block passt, entfällt. */
+  function space(cues, startFree, dur) {
+    let free = startFree;
+    const out = [];
+    cues.sort((a, b) => a.t - b.t).forEach(c => {
+      if (c.low) { out.push(c); return; }
+      if (c.cut) { out.push(c); free = c.t + speechSecs(c.text); return; }
+      const t = Math.max(c.t, free);
+      if (t + speechSecs(c.text) > dur + 1) return;
+      out.push(Object.assign(c, { t: t })); free = t + speechSecs(c.text) + 0.6;
+    });
+    return out.sort((a, b) => a.t - b.t);
+  }
+
   function build(routine, opt) {
-    opt = Object.assign({ factor: 1, breath: 6, move: 4, guide: 'voll', knee: false, wrist: false }, opt);
+    opt = Object.assign({ factor: 1, breath: 6, move: 4, guide: 'voll', knee: false, wrist: false, watch: false }, opt);
     const st = steps(routine, opt.factor), blocks = [], pose = id => D().byId[id], full = opt.guide === 'voll', quiet = opt.guide === 'still';
     const first = st[0].p;
     const still = id => () => ({ from: id, to: id, k: 1 });
     // Einleitung (Sprache vor dem ersten Halten)
-    blocks.push({ kind: 'intro', step: -1, duration: quiet ? 3 : 12, motion: still(first), cues: quiet ? [] : [{ t: 0.3, text: routine.intro }] });
+    blocks.push({ kind: 'intro', step: -1, duration: quiet ? 3 : Math.max(12, speechSecs(routine.intro) + 1.5), motion: still(first), cues: quiet ? [] : [{ t: 0.3, text: routine.intro }] });
     let prev = first;
     st.forEach((s, i) => {
       const P = pose(s.p), spoken = quiet ? '' : full ? (s.say || P.say) : P.de + (s.side ? ', ' + s.side : '') + '.';
-      const mv = s.b === 0 ? opt.breath * (s.m || 0.5) : (prev === s.p ? 0 : (s.m ? s.m * opt.breath : opt.move));
+      let mv = s.b === 0 ? opt.breath * (s.m || 0.5) : (prev === s.p ? 0 : (s.m ? s.m * opt.breath : opt.move));
+      if (mv > 0 && s.ms && spoken && full) mv = Math.max(mv, s.ms);
+      let carry = 0;   // Sprechzeit, die vom Übergang in das Halten hineinreicht
       if (mv > 0) {
         const from = prev, to = s.p;
         blocks.push({ kind: 'move', step: i, duration: mv, motion: t => ({ from: from, to: to, k: t / mv }), cues: spoken ? [{ t: 0.1, text: spoken, cut: true }] : [] });
+        if (spoken) carry = Math.max(0, 0.1 + speechSecs(spoken) - mv);
       }
       if (s.b > 0) {
-        const dur = s.b * opt.breath, cues = [];
+        let dur = s.b * opt.breath;
+        if (s.ms && mv === 0 && spoken && full) dur = Math.max(dur, s.ms + opt.breath);
+        const cues = [];
         if (mv === 0 && spoken) cues.push({ t: 0.1, text: spoken, cut: true });
         if (!quiet) {
           const hints = [];
@@ -1472,6 +1632,11 @@ App.YFlow = (function () {
           if (opt.wrist && P.wristHint) hints.push(P.wristHint);
           if (full && hints.length) cues.push({ t: opt.breath * 1.5, text: hints.join(' ') });
           if (full) (P.tips || []).forEach(tp => { if (tp[0] < s.b - 1) cues.push({ t: tp[0] * opt.breath + opt.breath * 0.15, text: tp[1] }); });
+          /* Hinweise zu häufigen Fehlern: ab dem zweiten Atemzug, jeweils mit etwas Abstand */
+          if (opt.watch && P.practice && P.practice.watch && s.b >= 3) {
+            const W = P.practice.watch, gap = Math.max(1.5, (s.b - 1.5) / (W.length + 0.5));
+            W.forEach((w, k) => { const at = (1.3 + k * gap) * opt.breath; if (at < dur - opt.breath) cues.push({ t: at, text: (k === 0 ? 'Achte darauf: ' : '') + w }); });
+          }
           for (let n = 0; n < s.b; n++) {
             const left = s.b - n;
             if (n > 0 && s.b >= 4 && left <= 3 && left >= 2 && full) cues.push({ t: n * opt.breath + opt.breath * 0.05, text: left === 3 ? 'Noch drei Atemzüge.' : 'Noch zwei Atemzüge.', low: true });
@@ -1479,12 +1644,11 @@ App.YFlow = (function () {
           }
           if (!full && s.b >= 4) cues.push({ t: dur - opt.breath * 1.5, text: 'Noch ein Atemzug.', low: true });
         }
-        cues.sort((a, b) => a.t - b.t);
-        blocks.push({ kind: 'hold', step: i, duration: dur, motion: still(s.p), cues: cues });
+        blocks.push({ kind: 'hold', step: i, duration: dur, motion: still(s.p), cues: space(cues, carry, dur) });
       }
       prev = s.p;
     });
-    blocks.push({ kind: 'outro', step: st.length, duration: quiet ? 3 : 14, motion: still(prev), cues: quiet ? [] : [{ t: 0.3, text: routine.outro }] });
+    blocks.push({ kind: 'outro', step: st.length, duration: quiet ? 3 : Math.max(14, speechSecs(routine.outro) + 3), motion: still(prev), cues: quiet ? [] : [{ t: 0.3, text: routine.outro }] });
     blocks.forEach(b => { b.cues.forEach(c => { c.t = Math.min(c.t, Math.max(0, b.duration - 0.2)); }); });
     return { blocks: blocks, steps: st, total: blocks.reduce((a, b) => a + b.duration, 0) };
   }
@@ -1492,7 +1656,7 @@ App.YFlow = (function () {
   /** Sekunden, die der Ablauf mit den gegebenen Einstellungen dauert (ohne Aufbauen der Blöcke zu brauchen). */
   const seconds = (routine, opt) => build(routine, opt).total;
 
-  return { build: build, seconds: seconds };
+  return { build: build, seconds: seconds, speechSecs: speechSecs };
 })();
 
 
@@ -1504,7 +1668,7 @@ App.YFlow = (function () {
 App.YUI = (function () {
   const $ = id => document.getElementById(id);
   const D = App.YData, S = App.Store, C = App.Config.yoga, Sp = App.Speech;
-  const FILTERS = [['yogaKnee', '🦵 Knieschonend'], ['yogaWrist', '✋ Handgelenke schonen']];
+  const FILTERS = [['yogaKnee', '🦵 Knieschonend'], ['yogaWrist', '✋ Handgelenke schonen'], ['yogaWatch', '⚠️ Hinweise zu häufigen Fehlern']];
   const GUIDES = [['voll', 'Voll'], ['kurz', 'Kurz'], ['still', 'Still']];
   const GUIDE_INFO = { voll: 'Ausführliche Anleitung mit Atemführung – auch mit geschlossenen Augen im Dunkeln machbar.', kurz: 'Nur der Name der Haltung und wenige Hinweise.', still: 'Keine Sprache, nur Gong. Du folgst dem Bild.' };
   const TABS = { ueben: 'Yoga', lernen: 'Haltungen', verlauf: 'Verlauf', profil: 'Profil & Einstellungen' }, TAB_KEY = 'yoga-tab';
@@ -1513,7 +1677,10 @@ App.YUI = (function () {
   const st = () => S.settings();
   const num = (v, d) => (typeof v === 'number' && !isNaN(v) ? v : d);
   const length = () => C.lengths.filter(l => l.id === st().yogaLength)[0] || C.lengths[1];
-  const opts = () => ({ factor: length().factor, breath: num(st().yogaBreath, C.breath.def), move: C.moveSeconds, guide: st().yogaGuide || 'voll', knee: !!st().yogaKnee, wrist: !!st().yogaWrist });
+  const opts = () => ({ factor: length().factor, breath: num(st().yogaBreath, C.breath.def), move: C.moveSeconds, guide: st().yogaGuide || 'voll', knee: !!st().yogaKnee, wrist: !!st().yogaWrist, watch: !!st().yogaWatch });
+  /* Einstellungen der laufenden Einheit (Probeübung: immer volle Sprachführung, feste Länge) */
+  let ro = null;
+  const runOpts = r => r.practice ? Object.assign(opts(), { factor: 1, guide: 'voll' }) : opts();
   const rid = () => st().yogaRoutine || D.ROUTINES[0].id;
   const rt = id => D.ROUTINES.filter(r => r.id === id)[0] || D.ROUTINES[0];
   const mins = s => Math.max(1, Math.round(s / 60));
@@ -1583,7 +1750,19 @@ App.YUI = (function () {
     };
     cancelAnimationFrame(ovRaf); ovRaf = requestAnimationFrame(loop);
     $('ovPlay').onclick = () => { t0 = 0; };
-    $('ovSpeak').onclick = () => { Sp.unlock(p.say); };
+    $('ovSpeak').onclick = () => { Sp.unlock(p.de + '. ' + p.how.join(' ')); };
+    /* Probeübung: Haltedauer und Fehlerhinweise wählen, dann als geführter Mini-Ablauf starten */
+    $('ovSided').textContent = p.practice && p.practice.sided ? ', beide Seiten' : '';
+    const nb = () => num(st().yogaPracticeBreaths, 6);
+    const drawB = () => {
+      $('ovBreaths').textContent = '';
+      [4, 6, 8, 12].forEach(n => { const b = document.createElement('button'); b.className = 'btn choice'; b.textContent = n + ' Atemzüge'; b.setAttribute('aria-pressed', String(n === nb())); b.onclick = () => { S.setSettings({ yogaPracticeBreaths: n }); drawB(); }; $('ovBreaths').appendChild(b); });
+    };
+    drawB();
+    $('ovWatch').checked = !!st().yogaWatch;
+    $('ovWatch').onchange = e => S.setSettings({ yogaWatch: e.target.checked });
+    /* kein Sp.cancel() hier: cancel direkt vor speak verschluckt auf dem iPad die erste Ansage (unlock bricht selbst ab, falls nötig) */
+    $('ovPractice').onclick = () => { cancelAnimationFrame(ovRaf); $('overlay').hidden = true; start(App.YPractice.build(p.id, { breaths: nb() })); };
   }
   function closePose() { cancelAnimationFrame(ovRaf); Sp.cancel(); $('overlay').hidden = true; }
 
@@ -1656,12 +1835,13 @@ App.YUI = (function () {
   }
 
   /* ---------------- Einheit ---------------- */
-  function start() {
-    routine = rt(rid()); flow = App.YFlow.build(routine, opts());
+  /** custom: fertiges Routine-Objekt (Probeübung); sonst die gewählte Einheit. */
+  function start(custom) {
+    routine = custom && custom.steps ? custom : rt(rid()); ro = runOpts(routine); flow = App.YFlow.build(routine, ro);
     // iOS: erster Satz muss hörbar direkt aus dem Tippen kommen -> ersten Sprachhinweis hier sprechen, im Takt dann überspringen
     const c0 = flow.blocks[0] && flow.blocks[0].cues[0];
     primed = c0 && c0.t < 0.5 ? c0.text : null;
-    if (Sp.isOn() && opts().guide !== 'still') Sp.unlock(primed || routine.name);
+    if (Sp.isOn() && ro.guide !== 'still') Sp.unlock(primed || routine.name);
     App.Audio.setEnabled(S.sound()); App.Audio.unlock(); App.Audio.setVolume(1);
     player = App.YAnim.createPlayer($('fig'), routine.steps.map(s => s.p));
     rec = { id: 'y' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: new Date().toISOString(), kind: 'yoga', routine: routine.id, name: routine.name, completed: false, secs: 0 };
@@ -1690,7 +1870,7 @@ App.YUI = (function () {
     $('tProgress').textContent = b.kind === 'intro' ? 'Einstimmen' : b.kind === 'outro' ? 'Nachspüren' : 'Haltung ' + (i + 1) + ' / ' + steps.length;
     const nx = steps[i + 1]; $('tNext').textContent = b.kind === 'outro' ? '' : nx ? 'Danach: ' + D.byId[nx.p].de + (nx.side ? ' (' + nx.side + ')' : '') : 'Danach: Ende';
     if (b.kind === 'intro') $('tSay').textContent = routine.intro; else if (b.kind === 'outro') $('tSay').textContent = routine.outro;
-    else if (b.kind === 'move' || (b.cues[0] && b.cues[0].t < 1)) $('tSay').textContent = opts().guide === 'still' ? '' : (s.say || P.say);
+    else if (b.kind === 'move' || (b.cues[0] && b.cues[0].t < 1)) $('tSay').textContent = ro.guide === 'still' ? '' : (s.say || P.say);
   }
   function tick(s) {
     const b = s.block, m = s.motion;
@@ -1700,7 +1880,7 @@ App.YUI = (function () {
     $('tTotal').textContent = 'noch ' + fmt(flow.total - done);
     rec.secs = Math.round(done);
     // Atemanzeige: einatmen = Kreis wächst, ausatmen = schrumpft
-    const br = opts().breath;
+    const br = ro.breath;
     if (b.kind === 'hold' || (b.kind === 'move' && b.step >= 0 && flow.steps[b.step].b === 0)) {
       const ph = (s.elapsed % br) / br, inh = ph < 0.45, k = inh ? ph / 0.45 : 1 - (ph - 0.45) / 0.55;
       const bs = (0.55 + 0.45 * k).toFixed(2);
@@ -1710,7 +1890,7 @@ App.YUI = (function () {
     while (fired < b.cues.length && b.cues[fired].t <= s.elapsed) {
       const c = b.cues[fired++];
       if (primed && c.text === primed) primed = null; else Sp.speak(c.text, { low: !!c.low, cut: !!c.cut });
-      if (!c.low && b.kind !== 'intro' && b.kind !== 'outro' && opts().guide !== 'still') $('tSay').textContent = c.text;
+      if (!c.low && b.kind !== 'intro' && b.kind !== 'outro' && ro.guide !== 'still') $('tSay').textContent = c.text;
     }
   }
   function finish() {
@@ -1723,7 +1903,7 @@ App.YUI = (function () {
     if (!confirm('Einheit beenden?')) return;
     timer.stop(); Sp.cancel(); releaseWake(); document.body.classList.remove('night');
     if (rec.secs > 60) S.addSession(rec);
-    show('home'); renderHome(); setTab('ueben');
+    show('home'); renderHome(); setTab(routine && routine.practice ? 'lernen' : 'ueben');
   }
   function jump(dir) {
     const b = curBlock(), n = Math.max(0, Math.min(flow.steps.length, (b.step < 0 ? -1 : b.step) + dir));
@@ -1741,7 +1921,7 @@ App.YUI = (function () {
     $('stopBtn').onclick = stop;
     $('nightBtn').onclick = () => { const on = document.body.classList.toggle('night'); $('nightBtn').textContent = on ? '☀ Hell' : '🌙 Dunkel'; };
     $('voiceBtn').onclick = () => { Sp.setOn(!Sp.isOn()); $('voiceBtn').textContent = Sp.isOn() ? '🔊 Stimme' : '🔇 Stimme'; };
-    $('dHome').onclick = () => { show('home'); renderHome(); setTab('ueben'); };
+    $('dHome').onclick = () => { show('home'); renderHome(); setTab(routine && routine.practice ? 'lernen' : 'ueben'); };
     $('ovClose').onclick = closePose;
     $('overlay').onclick = e => { if (e.target === $('overlay')) closePose(); };
     $('speechOn').onchange = e => Sp.setOn(e.target.checked);
@@ -1823,6 +2003,22 @@ App.YSelfTest = (function () {
     check('Flow: still = keine Sprache', App.YFlow.build(D.ROUTINES[0], { guide: 'still' }).blocks.every(b => !b.cues.length));
     const tm = App.Timer(f.blocks.slice(0, 3), {}); tm.advance(0); tm.advance(13);
     check('Timer läuft über Yoga-Blöcke', tm.state().index >= 1);
+    /* Probeübung je Haltung: Daten vollständig, Weg hinein endet in der Haltung, Ansagen überschneiden sich nicht */
+    const prBad = D.POSES.filter(p => { const q = p.practice; return !q || !D.byId[q.start] || !q.in.length || q.in[q.in.length - 1][0] !== p.id || !q.out.length || [q.start, 'berg', 'kind', 'savasana'].indexOf(q.out[q.out.length - 1][0]) < 0 || !(q.watch && q.watch.length) || q.in.concat(q.out).some(e => !D.byId[e[0]] || !e[1]); }).map(p => p.id);
+    check('Probeübung: alle Haltungen mit Einstieg, Rückweg und Fehlerhinweisen', !prBad.length, prBad.join());
+    const ov = [];
+    D.POSES.forEach(p => {
+      const r = App.YPractice.build(p.id, { breaths: 6 }), fl = App.YFlow.build(r, { guide: 'voll', watch: true });
+      fl.blocks.forEach(b => {
+        const imp = b.cues.filter(c => !c.low);
+        imp.forEach((c, k) => { const nx = imp[k + 1]; if (nx && c.t + App.YFlow.speechSecs(c.text) > nx.t + 0.01) ov.push(p.id + '/' + b.kind + b.step); });
+        if (b.kind === 'move' && imp[0] && App.YFlow.speechSecs(imp[0].text) > b.duration + 0.01) ov.push(p.id + '/zu kurz ' + b.step);
+      });
+      if (!fl.blocks.some(b => b.cues.some(c => /^Achte darauf/.test(c.text)))) ov.push(p.id + '/ohne Fehlerhinweis');
+    });
+    check('Probeübung: Ansagen ausgesprochen, ohne Überschneidung, mit Fehlerhinweisen', !ov.length, ov.slice(0, 6).join(' '));
+    const aus = App.YFlow.build(App.YPractice.build('ausfall', { breaths: 6 }), { guide: 'voll' });
+    check('Probeübung: einseitig = rechts und links, Text passt zur Seite', aus.steps.some(s => s.side === 'links' && /rechten Bein/.test(s.say)) && aus.steps.some(s => s.side === 'rechts' && /linken Bein/.test(s.say)));
     const pl = App.YAnim.createPlayer(document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
     let ok = true; try { D.POSES.forEach(p => pl.show(p.prev || p.id, p.id, 0.5)); } catch (e) { ok = false; out.push('  ' + e.message); }
     check('Animation: Übergänge zeichnen ohne Fehler', ok);

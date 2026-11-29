@@ -1,38 +1,66 @@
 /* ==========================================================================
    y50-flow.js  –  Yoga: aus einem Ablauf (Routine) die Timer-Blöcke mit gesprochenen Hinweisen bauen
    build(routine, opt) -> { blocks, total, steps }
-   opt: { factor, breath (s je Atemzug), move (s Übergang), guide: 'voll'|'kurz'|'still', knee, wrist }
-   Block: { duration, motion(t)->{from,to,k}, kind:'intro'|'move'|'hold'|'outro', step, cues:[{t, text, low}] }
+   opt: { factor, breath (s je Atemzug), move (s Übergang), guide: 'voll'|'kurz'|'still', knee, wrist,
+          watch (Hinweise zu häufigen Fehlern ansagen) }
+   Block: { duration, motion(t)->{from,to,k}, kind:'intro'|'move'|'hold'|'outro', step, cues:[{t, text, low, cut}] }
+   Schritt-Felder zusätzlich: fixed (Atemzüge nicht mit der Länge skalieren), ms (Mindestdauer des Übergangs in s,
+   damit die Ansage ausgesprochen ist, bevor die nächste Haltung beginnt).
+   Wichtige Hinweise werden zeitlich so gelegt, dass sie sich nicht überschneiden (geschätzte Sprechdauer).
    ========================================================================== */
 App.YFlow = (function () {
   const D = () => App.YData;
   /* Atemwörter als kleine Phrasen: einzelne Wörter klingen bei Gerätestimmen flach und abgehackt */
   const WORDS = { ein: 'und ein …', aus: 'und aus …' };
+  /** geschätzte Sprechdauer in Sekunden (ca. 13 Zeichen/s bei Tempo 0,85). */
+  function speechSecs(text) {
+    const r = App.Speech && App.Speech.rate ? App.Speech.rate() : 0.85;
+    return (text || '').length / 13 * (0.85 / r) + 0.8;
+  }
 
   function steps(routine, factor) {
     return routine.steps.map(s => {
-      const b = s.b === 0 ? 0 : Math.max(2, Math.round(s.b * factor));
+      const b = s.b === 0 ? 0 : s.fixed ? s.b : Math.max(2, Math.round(s.b * factor));
       return Object.assign({}, s, { b: b });
     });
   }
 
+  /** Wichtige Hinweise (nicht low) nacheinander legen; was nicht mehr in den Block passt, entfällt. */
+  function space(cues, startFree, dur) {
+    let free = startFree;
+    const out = [];
+    cues.sort((a, b) => a.t - b.t).forEach(c => {
+      if (c.low) { out.push(c); return; }
+      if (c.cut) { out.push(c); free = c.t + speechSecs(c.text); return; }
+      const t = Math.max(c.t, free);
+      if (t + speechSecs(c.text) > dur + 1) return;
+      out.push(Object.assign(c, { t: t })); free = t + speechSecs(c.text) + 0.6;
+    });
+    return out.sort((a, b) => a.t - b.t);
+  }
+
   function build(routine, opt) {
-    opt = Object.assign({ factor: 1, breath: 6, move: 4, guide: 'voll', knee: false, wrist: false }, opt);
+    opt = Object.assign({ factor: 1, breath: 6, move: 4, guide: 'voll', knee: false, wrist: false, watch: false }, opt);
     const st = steps(routine, opt.factor), blocks = [], pose = id => D().byId[id], full = opt.guide === 'voll', quiet = opt.guide === 'still';
     const first = st[0].p;
     const still = id => () => ({ from: id, to: id, k: 1 });
     // Einleitung (Sprache vor dem ersten Halten)
-    blocks.push({ kind: 'intro', step: -1, duration: quiet ? 3 : 12, motion: still(first), cues: quiet ? [] : [{ t: 0.3, text: routine.intro }] });
+    blocks.push({ kind: 'intro', step: -1, duration: quiet ? 3 : Math.max(12, speechSecs(routine.intro) + 1.5), motion: still(first), cues: quiet ? [] : [{ t: 0.3, text: routine.intro }] });
     let prev = first;
     st.forEach((s, i) => {
       const P = pose(s.p), spoken = quiet ? '' : full ? (s.say || P.say) : P.de + (s.side ? ', ' + s.side : '') + '.';
-      const mv = s.b === 0 ? opt.breath * (s.m || 0.5) : (prev === s.p ? 0 : (s.m ? s.m * opt.breath : opt.move));
+      let mv = s.b === 0 ? opt.breath * (s.m || 0.5) : (prev === s.p ? 0 : (s.m ? s.m * opt.breath : opt.move));
+      if (mv > 0 && s.ms && spoken && full) mv = Math.max(mv, s.ms);
+      let carry = 0;   // Sprechzeit, die vom Übergang in das Halten hineinreicht
       if (mv > 0) {
         const from = prev, to = s.p;
         blocks.push({ kind: 'move', step: i, duration: mv, motion: t => ({ from: from, to: to, k: t / mv }), cues: spoken ? [{ t: 0.1, text: spoken, cut: true }] : [] });
+        if (spoken) carry = Math.max(0, 0.1 + speechSecs(spoken) - mv);
       }
       if (s.b > 0) {
-        const dur = s.b * opt.breath, cues = [];
+        let dur = s.b * opt.breath;
+        if (s.ms && mv === 0 && spoken && full) dur = Math.max(dur, s.ms + opt.breath);
+        const cues = [];
         if (mv === 0 && spoken) cues.push({ t: 0.1, text: spoken, cut: true });
         if (!quiet) {
           const hints = [];
@@ -40,6 +68,11 @@ App.YFlow = (function () {
           if (opt.wrist && P.wristHint) hints.push(P.wristHint);
           if (full && hints.length) cues.push({ t: opt.breath * 1.5, text: hints.join(' ') });
           if (full) (P.tips || []).forEach(tp => { if (tp[0] < s.b - 1) cues.push({ t: tp[0] * opt.breath + opt.breath * 0.15, text: tp[1] }); });
+          /* Hinweise zu häufigen Fehlern: ab dem zweiten Atemzug, jeweils mit etwas Abstand */
+          if (opt.watch && P.practice && P.practice.watch && s.b >= 3) {
+            const W = P.practice.watch, gap = Math.max(1.5, (s.b - 1.5) / (W.length + 0.5));
+            W.forEach((w, k) => { const at = (1.3 + k * gap) * opt.breath; if (at < dur - opt.breath) cues.push({ t: at, text: (k === 0 ? 'Achte darauf: ' : '') + w }); });
+          }
           for (let n = 0; n < s.b; n++) {
             const left = s.b - n;
             if (n > 0 && s.b >= 4 && left <= 3 && left >= 2 && full) cues.push({ t: n * opt.breath + opt.breath * 0.05, text: left === 3 ? 'Noch drei Atemzüge.' : 'Noch zwei Atemzüge.', low: true });
@@ -47,12 +80,11 @@ App.YFlow = (function () {
           }
           if (!full && s.b >= 4) cues.push({ t: dur - opt.breath * 1.5, text: 'Noch ein Atemzug.', low: true });
         }
-        cues.sort((a, b) => a.t - b.t);
-        blocks.push({ kind: 'hold', step: i, duration: dur, motion: still(s.p), cues: cues });
+        blocks.push({ kind: 'hold', step: i, duration: dur, motion: still(s.p), cues: space(cues, carry, dur) });
       }
       prev = s.p;
     });
-    blocks.push({ kind: 'outro', step: st.length, duration: quiet ? 3 : 14, motion: still(prev), cues: quiet ? [] : [{ t: 0.3, text: routine.outro }] });
+    blocks.push({ kind: 'outro', step: st.length, duration: quiet ? 3 : Math.max(14, speechSecs(routine.outro) + 3), motion: still(prev), cues: quiet ? [] : [{ t: 0.3, text: routine.outro }] });
     blocks.forEach(b => { b.cues.forEach(c => { c.t = Math.min(c.t, Math.max(0, b.duration - 0.2)); }); });
     return { blocks: blocks, steps: st, total: blocks.reduce((a, b) => a + b.duration, 0) };
   }
@@ -60,5 +92,5 @@ App.YFlow = (function () {
   /** Sekunden, die der Ablauf mit den gegebenen Einstellungen dauert (ohne Aufbauen der Blöcke zu brauchen). */
   const seconds = (routine, opt) => build(routine, opt).total;
 
-  return { build: build, seconds: seconds };
+  return { build: build, seconds: seconds, speechSecs: speechSecs };
 })();

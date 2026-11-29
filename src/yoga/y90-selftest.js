@@ -35,6 +35,22 @@ App.YSelfTest = (function () {
     check('Flow: still = keine Sprache', App.YFlow.build(D.ROUTINES[0], { guide: 'still' }).blocks.every(b => !b.cues.length));
     const tm = App.Timer(f.blocks.slice(0, 3), {}); tm.advance(0); tm.advance(13);
     check('Timer läuft über Yoga-Blöcke', tm.state().index >= 1);
+    /* Probeübung je Haltung: Daten vollständig, Weg hinein endet in der Haltung, Ansagen überschneiden sich nicht */
+    const prBad = D.POSES.filter(p => { const q = p.practice; return !q || !D.byId[q.start] || !q.in.length || q.in[q.in.length - 1][0] !== p.id || !q.out.length || [q.start, 'berg', 'kind', 'savasana'].indexOf(q.out[q.out.length - 1][0]) < 0 || !(q.watch && q.watch.length) || q.in.concat(q.out).some(e => !D.byId[e[0]] || !e[1]); }).map(p => p.id);
+    check('Probeübung: alle Haltungen mit Einstieg, Rückweg und Fehlerhinweisen', !prBad.length, prBad.join());
+    const ov = [];
+    D.POSES.forEach(p => {
+      const r = App.YPractice.build(p.id, { breaths: 6 }), fl = App.YFlow.build(r, { guide: 'voll', watch: true });
+      fl.blocks.forEach(b => {
+        const imp = b.cues.filter(c => !c.low);
+        imp.forEach((c, k) => { const nx = imp[k + 1]; if (nx && c.t + App.YFlow.speechSecs(c.text) > nx.t + 0.01) ov.push(p.id + '/' + b.kind + b.step); });
+        if (b.kind === 'move' && imp[0] && App.YFlow.speechSecs(imp[0].text) > b.duration + 0.01) ov.push(p.id + '/zu kurz ' + b.step);
+      });
+      if (!fl.blocks.some(b => b.cues.some(c => /^Achte darauf/.test(c.text)))) ov.push(p.id + '/ohne Fehlerhinweis');
+    });
+    check('Probeübung: Ansagen ausgesprochen, ohne Überschneidung, mit Fehlerhinweisen', !ov.length, ov.slice(0, 6).join(' '));
+    const aus = App.YFlow.build(App.YPractice.build('ausfall', { breaths: 6 }), { guide: 'voll' });
+    check('Probeübung: einseitig = rechts und links, Text passt zur Seite', aus.steps.some(s => s.side === 'links' && /rechten Bein/.test(s.say)) && aus.steps.some(s => s.side === 'rechts' && /linken Bein/.test(s.say)));
     const pl = App.YAnim.createPlayer(document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
     let ok = true; try { D.POSES.forEach(p => pl.show(p.prev || p.id, p.id, 0.5)); } catch (e) { ok = false; out.push('  ' + e.message); }
     check('Animation: Übergänge zeichnen ohne Fehler', ok);

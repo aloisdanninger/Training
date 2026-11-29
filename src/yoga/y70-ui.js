@@ -5,7 +5,7 @@
 App.YUI = (function () {
   const $ = id => document.getElementById(id);
   const D = App.YData, S = App.Store, C = App.Config.yoga, Sp = App.Speech;
-  const FILTERS = [['yogaKnee', '🦵 Knieschonend'], ['yogaWrist', '✋ Handgelenke schonen']];
+  const FILTERS = [['yogaKnee', '🦵 Knieschonend'], ['yogaWrist', '✋ Handgelenke schonen'], ['yogaWatch', '⚠️ Hinweise zu häufigen Fehlern']];
   const GUIDES = [['voll', 'Voll'], ['kurz', 'Kurz'], ['still', 'Still']];
   const GUIDE_INFO = { voll: 'Ausführliche Anleitung mit Atemführung – auch mit geschlossenen Augen im Dunkeln machbar.', kurz: 'Nur der Name der Haltung und wenige Hinweise.', still: 'Keine Sprache, nur Gong. Du folgst dem Bild.' };
   const TABS = { ueben: 'Yoga', lernen: 'Haltungen', verlauf: 'Verlauf', profil: 'Profil & Einstellungen' }, TAB_KEY = 'yoga-tab';
@@ -14,7 +14,10 @@ App.YUI = (function () {
   const st = () => S.settings();
   const num = (v, d) => (typeof v === 'number' && !isNaN(v) ? v : d);
   const length = () => C.lengths.filter(l => l.id === st().yogaLength)[0] || C.lengths[1];
-  const opts = () => ({ factor: length().factor, breath: num(st().yogaBreath, C.breath.def), move: C.moveSeconds, guide: st().yogaGuide || 'voll', knee: !!st().yogaKnee, wrist: !!st().yogaWrist });
+  const opts = () => ({ factor: length().factor, breath: num(st().yogaBreath, C.breath.def), move: C.moveSeconds, guide: st().yogaGuide || 'voll', knee: !!st().yogaKnee, wrist: !!st().yogaWrist, watch: !!st().yogaWatch });
+  /* Einstellungen der laufenden Einheit (Probeübung: immer volle Sprachführung, feste Länge) */
+  let ro = null;
+  const runOpts = r => r.practice ? Object.assign(opts(), { factor: 1, guide: 'voll' }) : opts();
   const rid = () => st().yogaRoutine || D.ROUTINES[0].id;
   const rt = id => D.ROUTINES.filter(r => r.id === id)[0] || D.ROUTINES[0];
   const mins = s => Math.max(1, Math.round(s / 60));
@@ -84,7 +87,19 @@ App.YUI = (function () {
     };
     cancelAnimationFrame(ovRaf); ovRaf = requestAnimationFrame(loop);
     $('ovPlay').onclick = () => { t0 = 0; };
-    $('ovSpeak').onclick = () => { Sp.unlock(p.say); };
+    $('ovSpeak').onclick = () => { Sp.unlock(p.de + '. ' + p.how.join(' ')); };
+    /* Probeübung: Haltedauer und Fehlerhinweise wählen, dann als geführter Mini-Ablauf starten */
+    $('ovSided').textContent = p.practice && p.practice.sided ? ', beide Seiten' : '';
+    const nb = () => num(st().yogaPracticeBreaths, 6);
+    const drawB = () => {
+      $('ovBreaths').textContent = '';
+      [4, 6, 8, 12].forEach(n => { const b = document.createElement('button'); b.className = 'btn choice'; b.textContent = n + ' Atemzüge'; b.setAttribute('aria-pressed', String(n === nb())); b.onclick = () => { S.setSettings({ yogaPracticeBreaths: n }); drawB(); }; $('ovBreaths').appendChild(b); });
+    };
+    drawB();
+    $('ovWatch').checked = !!st().yogaWatch;
+    $('ovWatch').onchange = e => S.setSettings({ yogaWatch: e.target.checked });
+    /* kein Sp.cancel() hier: cancel direkt vor speak verschluckt auf dem iPad die erste Ansage (unlock bricht selbst ab, falls nötig) */
+    $('ovPractice').onclick = () => { cancelAnimationFrame(ovRaf); $('overlay').hidden = true; start(App.YPractice.build(p.id, { breaths: nb() })); };
   }
   function closePose() { cancelAnimationFrame(ovRaf); Sp.cancel(); $('overlay').hidden = true; }
 
@@ -157,12 +172,13 @@ App.YUI = (function () {
   }
 
   /* ---------------- Einheit ---------------- */
-  function start() {
-    routine = rt(rid()); flow = App.YFlow.build(routine, opts());
+  /** custom: fertiges Routine-Objekt (Probeübung); sonst die gewählte Einheit. */
+  function start(custom) {
+    routine = custom && custom.steps ? custom : rt(rid()); ro = runOpts(routine); flow = App.YFlow.build(routine, ro);
     // iOS: erster Satz muss hörbar direkt aus dem Tippen kommen -> ersten Sprachhinweis hier sprechen, im Takt dann überspringen
     const c0 = flow.blocks[0] && flow.blocks[0].cues[0];
     primed = c0 && c0.t < 0.5 ? c0.text : null;
-    if (Sp.isOn() && opts().guide !== 'still') Sp.unlock(primed || routine.name);
+    if (Sp.isOn() && ro.guide !== 'still') Sp.unlock(primed || routine.name);
     App.Audio.setEnabled(S.sound()); App.Audio.unlock(); App.Audio.setVolume(1);
     player = App.YAnim.createPlayer($('fig'), routine.steps.map(s => s.p));
     rec = { id: 'y' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: new Date().toISOString(), kind: 'yoga', routine: routine.id, name: routine.name, completed: false, secs: 0 };
@@ -191,7 +207,7 @@ App.YUI = (function () {
     $('tProgress').textContent = b.kind === 'intro' ? 'Einstimmen' : b.kind === 'outro' ? 'Nachspüren' : 'Haltung ' + (i + 1) + ' / ' + steps.length;
     const nx = steps[i + 1]; $('tNext').textContent = b.kind === 'outro' ? '' : nx ? 'Danach: ' + D.byId[nx.p].de + (nx.side ? ' (' + nx.side + ')' : '') : 'Danach: Ende';
     if (b.kind === 'intro') $('tSay').textContent = routine.intro; else if (b.kind === 'outro') $('tSay').textContent = routine.outro;
-    else if (b.kind === 'move' || (b.cues[0] && b.cues[0].t < 1)) $('tSay').textContent = opts().guide === 'still' ? '' : (s.say || P.say);
+    else if (b.kind === 'move' || (b.cues[0] && b.cues[0].t < 1)) $('tSay').textContent = ro.guide === 'still' ? '' : (s.say || P.say);
   }
   function tick(s) {
     const b = s.block, m = s.motion;
@@ -201,7 +217,7 @@ App.YUI = (function () {
     $('tTotal').textContent = 'noch ' + fmt(flow.total - done);
     rec.secs = Math.round(done);
     // Atemanzeige: einatmen = Kreis wächst, ausatmen = schrumpft
-    const br = opts().breath;
+    const br = ro.breath;
     if (b.kind === 'hold' || (b.kind === 'move' && b.step >= 0 && flow.steps[b.step].b === 0)) {
       const ph = (s.elapsed % br) / br, inh = ph < 0.45, k = inh ? ph / 0.45 : 1 - (ph - 0.45) / 0.55;
       const bs = (0.55 + 0.45 * k).toFixed(2);
@@ -211,7 +227,7 @@ App.YUI = (function () {
     while (fired < b.cues.length && b.cues[fired].t <= s.elapsed) {
       const c = b.cues[fired++];
       if (primed && c.text === primed) primed = null; else Sp.speak(c.text, { low: !!c.low, cut: !!c.cut });
-      if (!c.low && b.kind !== 'intro' && b.kind !== 'outro' && opts().guide !== 'still') $('tSay').textContent = c.text;
+      if (!c.low && b.kind !== 'intro' && b.kind !== 'outro' && ro.guide !== 'still') $('tSay').textContent = c.text;
     }
   }
   function finish() {
@@ -224,7 +240,7 @@ App.YUI = (function () {
     if (!confirm('Einheit beenden?')) return;
     timer.stop(); Sp.cancel(); releaseWake(); document.body.classList.remove('night');
     if (rec.secs > 60) S.addSession(rec);
-    show('home'); renderHome(); setTab('ueben');
+    show('home'); renderHome(); setTab(routine && routine.practice ? 'lernen' : 'ueben');
   }
   function jump(dir) {
     const b = curBlock(), n = Math.max(0, Math.min(flow.steps.length, (b.step < 0 ? -1 : b.step) + dir));
@@ -242,7 +258,7 @@ App.YUI = (function () {
     $('stopBtn').onclick = stop;
     $('nightBtn').onclick = () => { const on = document.body.classList.toggle('night'); $('nightBtn').textContent = on ? '☀ Hell' : '🌙 Dunkel'; };
     $('voiceBtn').onclick = () => { Sp.setOn(!Sp.isOn()); $('voiceBtn').textContent = Sp.isOn() ? '🔊 Stimme' : '🔇 Stimme'; };
-    $('dHome').onclick = () => { show('home'); renderHome(); setTab('ueben'); };
+    $('dHome').onclick = () => { show('home'); renderHome(); setTab(routine && routine.practice ? 'lernen' : 'ueben'); };
     $('ovClose').onclick = closePose;
     $('overlay').onclick = e => { if (e.target === $('overlay')) closePose(); };
     $('speechOn').onchange = e => Sp.setOn(e.target.checked);

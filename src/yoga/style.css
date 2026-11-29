@@ -33,6 +33,7 @@
 .gcell svg{width:100%;background:var(--bg);border-radius:8px}
 .hist{list-style:none;margin:0;padding:0}.hist li{padding:8px 0;border-bottom:1px solid var(--line)}.hist small{display:block;color:var(--muted)}
 #ovFig{width:100%;background:var(--bg);border-radius:14px}
+.ovpractice{margin-top:12px;padding:12px;border:1px solid var(--line);border-radius:14px}.ovpractice h2{margin-top:0}.ovpractice .btn.big{width:100%;margin-top:8px}
 .ovbody ol,.ovbody ul{margin:0;padding-left:1.3em}
 body.night{--bg:#000;--card:#000;--fg:#6b7a99;--muted:#46536f;--line:#1a2236;--fig:#8a97b4;--accent:#2a4a80;--accent-fg:#cfd8ec;--headfill:#000;
   --yb-n1:#3d5280;--yb-n2:#26355a;--yb-c1:#435a8a;--yb-c2:#2a3a62;--yb-f1:#26314c;--yb-f2:#1b2439;--yb-h1:#8a4d33;--yb-h2:#6a3522;

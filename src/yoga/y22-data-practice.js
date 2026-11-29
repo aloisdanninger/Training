@@ -1,0 +1,85 @@
+/* ==========================================================================
+   y22-data-practice.js  –  Yoga: Probeübung je Haltung (Daten) + gesprochene Fehlerhinweise
+   Je Haltung:
+     start  Grundhaltung, in der die Probeübung beginnt und endet
+     in     [[Haltung, Text], …]  Weg in die Haltung; der letzte Eintrag ist die Haltung selbst (wird gehalten)
+     out    [[Haltung, Text], …]  Weg zurück; der letzte Eintrag ist die Grundhaltung
+     watch  gesprochene Hinweise zu den häufigen Fehlern (Option "Hinweise zu häufigen Fehlern")
+     sided  beidseitig üben; {vorn}/{hinten} im Text = rechts/links je Seite
+   Die Felder werden in die Haltungen (App.YData.byId) übernommen.
+   ========================================================================== */
+(function () {
+  const PR = {
+    berg: { start: 'berg',
+      in: [['berg', 'Stell dich an das vordere Ende der Matte. Die Füße stehen hüftbreit und parallel, das Gewicht ist gleichmäßig auf beiden Füßen. Die Knie sind locker, das Becken ist neutral, der Bauch leicht aktiv. Lass die Schultern nach hinten unten sinken, die Arme hängen locker. Der Scheitel wächst zur Decke, der Blick geht geradeaus.']],
+      out: [['berg', 'Löse die Spannung. Bewege sanft die Schultern und lass den Atem frei fließen.']],
+      watch: ['Drücke die Knie nicht durch, lass sie ganz leicht gebeugt.', 'Vermeide ein Hohlkreuz: das Steißbein sinkt sanft nach unten.', 'Die Schultern bleiben weit weg von den Ohren.'] },
+    'arme-hoch': { start: 'berg',
+      in: [['arme-hoch', 'Mit dem Einatmen führe die Arme seitlich in einem großen Bogen nach oben. Die Handflächen zeigen zueinander. Die Schultern bleiben weg von den Ohren, die Rippen schieben nicht nach vorn.']],
+      out: [['berg', 'Mit dem Ausatmen lass die Arme seitlich langsam sinken, zurück in die Berghaltung.']],
+      watch: ['Halte den Bauch leicht aktiv, damit kein Hohlkreuz entsteht.', 'Zieh die Schultern nicht zu den Ohren, lass sie sinken.'] },
+    gebet: { start: 'berg',
+      in: [['gebet', 'Bring die Handflächen vor der Brustmitte zusammen. Die Daumen berühren leicht das Brustbein, die Ellbogen hängen locker. Schließe die Augen und atme ruhig.']],
+      out: [['berg', 'Öffne die Augen, löse die Hände und lass die Arme neben den Körper sinken.']],
+      watch: ['Lass die Schultern sinken, die Ellbogen hängen locker.', 'Drücke die Hände nur sanft aneinander.'] },
+    vorbeuge: { start: 'berg',
+      in: [['vorbeuge', 'Lege die Hände an die Hüften. Mit dem Ausatmen beuge dich aus der Hüfte nach vorn, der Rücken bleibt zuerst lang. Lass die Knie weich, dann lass Oberkörper, Kopf und Arme hängen. Das Gewicht geht leicht nach vorn auf die Fußballen.']],
+      out: [['berg', 'Beuge die Knie etwas mehr. Rolle dich mit dem Einatmen langsam Wirbel für Wirbel auf, der Kopf kommt zuletzt. Du stehst wieder in der Berghaltung.']],
+      watch: ['Drücke die Knie nicht durch, sie dürfen gebeugt sein.', 'Zieh dich nicht mit den Armen nach unten, lass die Schwerkraft arbeiten.', 'Der Nacken ist locker, der Kopf hängt.'] },
+    'halbe-vorbeuge': { start: 'berg',
+      in: [['vorbeuge', 'Mit dem Ausatmen beuge dich aus der Hüfte nach vorn in die Vorbeuge, die Knie sind weich.'],
+        ['halbe-vorbeuge', 'Leg die Hände an die Schienbeine. Mit dem Einatmen mach den Rücken lang, flach wie ein Tisch. Das Brustbein zieht nach vorn, der Blick geht schräg nach vorn unten.']],
+      out: [['vorbeuge', 'Mit dem Ausatmen lass dich wieder nach vorn hängen.'],
+        ['berg', 'Beuge die Knie und rolle dich Wirbel für Wirbel auf, der Kopf kommt zuletzt.']],
+      watch: ['Halte den Rücken lang und flach, nicht rund.', 'Überstrecke den Nacken nicht, der Blick geht schräg nach unten.'] },
+    tisch: { start: 'kind',
+      in: [['tisch', 'Komm aus der Kindhaltung nach vorn in den Vierfüßlerstand. Die Hände sind unter den Schultern, die Finger gespreizt. Die Knie stehen unter den Hüften. Der Rücken ist lang und gerade, der Nacken in Verlängerung, der Blick geht zwischen die Hände.']],
+      out: [['kind', 'Schiebe das Gesäß zurück auf die Fersen und leg die Stirn ab. Ruhe dich in der Kindhaltung aus.']],
+      watch: ['Drück dich aktiv aus den Händen, damit die Schultern nicht einsinken.', 'Halte den Rücken gerade, ohne Hohlkreuz. Der Bauch ist leicht aktiv.'] },
+    kuh: { start: 'tisch',
+      in: [['kuh', 'Mit dem Einatmen lass den Bauch Richtung Boden sinken. Die Brust öffnet sich nach vorn, der Blick geht nach vorn oben. Die Schultern bleiben weg von den Ohren.']],
+      out: [['tisch', 'Mit dem Ausatmen kehre zurück in den geraden Rücken, den Vierfüßlerstand.']],
+      watch: ['Überstrecke den Nacken nicht, der Blick geht nur leicht nach vorn.', 'Die Bewegung kommt aus der Wirbelsäule, die Arme bleiben gestreckt.'] },
+    katze: { start: 'tisch',
+      in: [['katze', 'Mit dem Ausatmen runde den Rücken zur Decke. Das Kinn sinkt zur Brust, das Steißbein rollt ein. Drück die Hände in die Matte.']],
+      out: [['tisch', 'Mit dem Einatmen komm zurück in den geraden Rücken.']],
+      watch: ['Die Arme bleiben gestreckt, drück dich aus den Händen weg.', 'Verteile die Rundung gleichmäßig über den ganzen Rücken.'] },
+    hund: { start: 'tisch',
+      in: [['hund', 'Stelle die Zehen auf. Mit dem Ausatmen schiebe die Hüfte nach oben und hinten. Die Hände sind schulterbreit, die Finger gespreizt, die Arme lang. Die Knie dürfen gebeugt bleiben, wichtig ist ein langer Rücken. Die Fersen streben Richtung Boden, der Kopf hängt zwischen den Armen.']],
+      out: [['tisch', 'Mit dem Ausatmen setze die Knie sanft ab, zurück in den Vierfüßlerstand.'],
+        ['kind', 'Schiebe das Gesäß zu den Fersen und ruhe in der Kindhaltung.']],
+      watch: ['Beuge lieber die Knie, als den Rücken rund zu machen.', 'Schieb die Schultern weg von den Ohren.', 'Drück die ganze Handfläche in die Matte, auch die Fingerwurzeln.'] },
+    kind: { start: 'tisch',
+      in: [['kind', 'Öffne die Knie etwas, wenn es angenehmer ist. Mit dem Ausatmen lass das Gesäß zurück auf die Fersen sinken. Die Arme sind lang nach vorn gestreckt, die Stirn ruht auf der Matte. Atme in den Rücken.']],
+      out: [['tisch', 'Mit dem Einatmen komm langsam nach vorn in den Vierfüßlerstand.']],
+      watch: ['Lass das Gesäß Richtung Fersen sinken. Eine Decke dazwischen hilft.', 'Lass die Schultern los, die Stirn ruht schwer.'] },
+    sphinx: { start: 'kind',
+      in: [['sphinx', 'Gleite nach vorn auf den Bauch. Die Beine liegen lang und hüftbreit, die Fußrücken am Boden. Lege die Unterarme parallel ab, die Ellbogen unter den Schultern. Mit dem Einatmen hebe die Brust. Die Schultern sinken weg von den Ohren, der Nacken ist lang.']],
+      out: [['kind', 'Mit dem Ausatmen lege die Brust ab. Drück dich über den Vierfüßlerstand zurück in die Kindhaltung.']],
+      watch: ['Zieh die Schultern weg von den Ohren, die Brust schiebt nach vorn.', 'Drück das Becken sanft in den Boden und spanne leicht den Bauch an. So schützt du den unteren Rücken.'] },
+    'knie-brust': { start: 'savasana',
+      in: [['knie-brust', 'Zieh mit dem Ausatmen beide Knie zur Brust. Umfasse die Schienbeine oder die Knie mit den Händen. Schultern und Hinterkopf bleiben am Boden, der Nacken ist lang. Wenn es dir gut tut, wiege sanft hin und her.']],
+      out: [['savasana', 'Stelle die Füße nacheinander ab und strecke die Beine lang aus.']],
+      watch: ['Hebe den Kopf nicht an, der Hinterkopf bleibt am Boden.', 'Zieh die Knie nur so weit, wie es angenehm ist.'] },
+    bruecke: { start: 'savasana',
+      in: [['bruecke', 'Stelle die Füße hüftbreit auf, die Fersen nah am Gesäß, die Arme liegen neben dem Körper. Mit dem Einatmen drücke die Füße in den Boden und hebe das Becken Wirbel für Wirbel, so weit es angenehm ist. Die Knie bleiben über den Fersen.']],
+      out: [['savasana', 'Mit dem Ausatmen rolle den Rücken Wirbel für Wirbel ab, zuletzt das Becken. Strecke dann die Beine lang aus.']],
+      watch: ['Die Knie zeigen nach vorn, lass sie nicht nach außen fallen.', 'Dreh den Kopf nicht zur Seite, der Nacken bleibt lang.', 'Die Kraft kommt aus den Füßen und dem Gesäß, nicht aus dem Nacken.'] },
+    'beine-wand': { start: 'savasana',
+      in: [['beine-wand', 'Setz dich seitlich nah an die Wand. Rolle dich auf den Rücken und schwinge die Beine an der Wand nach oben. Das Gesäß ist nah an der Wand. Die Arme liegen locker neben dem Körper, die Handflächen nach oben. Schließe die Augen.']],
+      out: [['knie-brust', 'Beuge die Knie und zieh sie zur Brust.'],
+        ['savasana', 'Rolle dich zur Seite oder strecke die Beine auf der Matte lang aus.']],
+      watch: ['Rutsch nah genug an die Wand, damit die Beine ohne Kraft lehnen.', 'Spanne nichts an, lass die Beine schwer werden.'] },
+    savasana: { start: 'savasana',
+      in: [['savasana', 'Leg dich flach auf den Rücken. Die Beine liegen hüftbreit, die Füße fallen nach außen. Die Arme liegen etwas vom Körper entfernt, die Handflächen zeigen nach oben. Schließe die Augen und lass jeden Muskel los.']],
+      out: [['savasana', 'Vertiefe langsam den Atem. Bewege Finger und Zehen und strecke dich. Rolle dich auf die rechte Seite und komm in deinem Tempo hoch.']],
+      watch: ['Lass Gesicht, Kiefer und Schultern ganz weich werden.', 'Kommt Unruhe, bleib liegen und kehre einfach zum Atem zurück.'] },
+    ausfall: { start: 'berg', sided: true,
+      in: [['vorbeuge', 'Beuge dich nach vorn, beuge die Knie und bring die Hände neben die Füße.'],
+        ['ausfall', 'Mach mit dem {hinten}en Bein einen großen Schritt nach hinten und setze das Knie ab. Das {vorn}e Knie steht über dem Knöchel. Mit dem Einatmen richte dich auf, hebe die Arme und lass das Becken sanft nach vorn unten sinken.']],
+      out: [['vorbeuge', 'Bring die Hände neben den vorderen Fuß, stelle die hinteren Zehen auf und setze den {hinten}en Fuß nach vorn.'],
+        ['berg', 'Rolle dich Wirbel für Wirbel auf in die Berghaltung.']],
+      watch: ['Das vordere Knie bleibt über dem Knöchel, nicht davor.', 'Spanne den Bauch leicht an, damit kein Hohlkreuz entsteht.', 'Leg eine Decke unter das hintere Knie, wenn es drückt.'] }
+  };
+  Object.keys(PR).forEach(id => { const p = App.YData.byId[id]; if (p) p.practice = PR[id]; });
+})();
