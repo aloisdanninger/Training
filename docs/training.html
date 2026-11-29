@@ -1718,7 +1718,8 @@ App.Audio = (function () {
     finish: [[523, 0.15, 0.18], [659, 0.15, 0.18], [784, 0.15, 0.18], [1047, 0.35, 0]]
   };
   /** iOS 16.4+: 'ambient' mischt die Pings über laufende Musik/Podcasts (statt sie zu unterbrechen). */
-  function mixWithOthers() { try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) { /* optional */ } }
+  /* Yoga-App: App.Config.audioSession = 'playback', sonst schaltet 'ambient' auf dem iPad (Stummschalter) die Sprachausgabe stumm. */
+  function mixWithOthers() { try { if (navigator.audioSession) navigator.audioSession.type = (App.Config && App.Config.audioSession) || 'ambient'; } catch (e) { /* optional */ } }
   mixWithOthers();   // schon beim Laden, damit auch die Home-Bildschirm-App (iPad) laufende Musik nicht unterbricht
   function fresh() { try { if (ctx) ctx.close(); } catch (e) { /* egal */ } ctx = null; bus = null; ctx = new (window.AudioContext || window.webkitAudioContext)(); }
   function unlock() {

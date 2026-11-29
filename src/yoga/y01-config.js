@@ -5,6 +5,8 @@
    ========================================================================== */
 App.Config.storageKey = 'yoga-state-v1';
 App.Config.github = Object.assign({}, App.Config.github, { path: 'progress/yoga.json' });
+/* iPad/iPhone: 'playback' = Sprache und Töne auch bei Stummschalter hörbar (statt 'ambient' der Kraft-App). */
+App.Config.audioSession = 'playback';
 App.Config.yoga = {
   /* Dauer eines Atemzugs in Sekunden (ein + aus) – Tempo der Anleitung */
   breath: { min: 4, max: 9, def: 6 },
@@ -12,7 +14,7 @@ App.Config.yoga = {
   moveSeconds: 4,
   /* Länge der Einheit: Faktor auf die Atemzüge je Haltung */
   lengths: [{ id: 'short', label: 'Kurz', factor: 0.75 }, { id: 'normal', label: 'Standard', factor: 1 }, { id: 'long', label: 'Lang', factor: 1.3 }],
-  /* Geometrie der Strichfigur (SVG-Einheiten). torso = unterer + oberer Rücken */
+  /* Geometrie der Gliederpuppe (SVG-Einheiten). torso = unterer + oberer Rücken */
   body: { torsoLow: 16, torsoUp: 20, neck: 13, upperArm: 21, foreArm: 22, thigh: 31, shin: 29, foot: 11, head: 10 },
   stage: { w: 300, h: 190, floorY: 160 }
 };

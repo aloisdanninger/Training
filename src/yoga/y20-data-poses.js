@@ -25,7 +25,7 @@ App.YData = (function () {
       mistakes: ['Knie durchgedrückt', 'Hohlkreuz', 'Schultern hochgezogen'], easy: 'Mit dem Rücken an einer Wand stehen.',
       say: 'Berghaltung. Stell dich aufrecht hin, die Füße hüftbreit. Die Schultern sind weich, die Arme hängen locker. Spüre den Boden unter den Füßen.',
       tips: [[3, 'Das Gewicht ruht gleichmäßig auf beiden Füßen. Der Scheitel wächst zur Decke.']],
-      pose: P(0, { a: [178, 178], touch: ['feet', 'heels'], pin: 'foot', px: 0 }) },
+      pose: P(0, { a: [178, 178], touch: ['feet', 'heels'], pin: 'foot', px: 0 }), view2: 'front', stretch: [] },
 
     { id: 'arme-hoch', prev: 'berg', de: 'Arme heben', sa: 'Urdhva Hastasana', tags: ['stehen'],
       effect: 'Streckt Körperseiten und Schultern, weckt auf',
@@ -33,7 +33,7 @@ App.YData = (function () {
       mistakes: ['Hohlkreuz', 'Schultern zu den Ohren'], easy: 'Arme nur bis auf Schulterhöhe heben.',
       say: 'Mit dem Einatmen die Arme seitlich nach oben heben. Die Handflächen zeigen zueinander.',
       tips: [[2, 'Strecke dich lang. Die Schultern bleiben weich.']],
-      pose: P(0, { a: [4, 4], hd: -8, touch: ['feet', 'heels'], pin: 'foot', px: 0 }) },
+      pose: P(0, { a: [4, 4], hd: -8, az: [10, 9], touch: ['feet', 'heels'], pin: 'foot', px: 0 }), view2: 'front', stretch: ['shoulders', 'flanks'] },
 
     { id: 'gebet', prev: 'arme-hoch', de: 'Hände vor der Brust', sa: 'Anjali Mudra', tags: ['stehen'],
       effect: 'Sammelt, beruhigt, Abschluss',
@@ -41,7 +41,7 @@ App.YData = (function () {
       mistakes: ['Schultern hochgezogen'], easy: 'Im Sitzen auf einem Stuhl.',
       say: 'Bring die Hände vor der Brust zusammen. Schließe die Augen. Spüre deinen Atem und den Boden unter dir.',
       tips: [[3, 'Spüre nach: Wie fühlt sich dein Körper jetzt an?']],
-      pose: P(0, { a: [172, 28], hd: 4, touch: ['feet', 'heels'], pin: 'foot', px: 0 }) },
+      pose: P(0, { a: [172, 28], hd: 4, az: [12, 1.7], touch: ['feet', 'heels'], pin: 'foot', px: 0 }), view2: 'front', stretch: [] },
 
     { id: 'vorbeuge', prev: 'berg', de: 'Vorbeuge', sa: 'Uttanasana', tags: ['stehen', 'vorbeuge'],
       effect: 'Dehnt hintere Beine und Rücken, beruhigt',
@@ -49,7 +49,7 @@ App.YData = (function () {
       mistakes: ['Knie durchgedrückt', 'Rücken mit Gewalt runterziehen'], easy: 'Knie stärker beugen, Hände auf einen Block oder Stuhl.',
       say: 'Mit dem Ausatmen aus der Hüfte nach vorn beugen. Lass die Knie weich, den Kopf und die Arme hängen.',
       tips: [[2, 'Lass den Nacken ganz locker. Mit jedem Ausatmen darfst du ein bisschen loslassen.'], [4, 'Wenn es sich gut anfühlt, bewege die Knie ganz leicht hin und her.']],
-      pose: P(150, { c: 25, l: [200, 175], hd: 175, h: [30, 0, 1], touch: ['feet', 'heels'], pin: 'foot', px: 0 }) },
+      pose: P(120, { c: 50, l: [172, 172], hd: 182, h: [8, 0, 1], az: [11, 9], touch: ['feet', 'heels'], pin: 'foot', px: 0 }), stretch: ['hamstrings', 'back'] },
 
     { id: 'halbe-vorbeuge', prev: 'vorbeuge', de: 'Halbe Vorbeuge', sa: 'Ardha Uttanasana', tags: ['stehen', 'vorbeuge'],
       effect: 'Streckt den Rücken, aktiviert die Rückenmuskeln',
@@ -57,7 +57,7 @@ App.YData = (function () {
       mistakes: ['Rücken rund', 'Nacken überstreckt'], easy: 'Hände auf die Oberschenkel stützen.',
       say: 'Mit dem Einatmen die Hände auf die Schienbeine, den Rücken lang machen und nach vorn schauen.',
       tips: [[2, 'Der Rücken ist lang, die Brust zieht nach vorn.']],
-      pose: P(94, { a: [212, 212], hd: 58, l: [178, 182], touch: ['feet', 'heels'], pin: 'foot', px: 0 }) },
+      pose: P(94, { a: [205, 205], hd: 58, l: [172, 176], az: [11, 8], touch: ['feet', 'heels'], pin: 'foot', px: 0 }), stretch: ['hamstrings'] },
 
     /* ---------------------------- Vierfüßler ---------------------------- */
     { id: 'tisch', prev: 'kind', de: 'Vierfüßlerstand', sa: 'Bharmanasana', tags: ['vierfuss'],
@@ -67,7 +67,7 @@ App.YData = (function () {
       say: 'Komm in den Vierfüßlerstand. Die Hände sind unter den Schultern, die Knie unter den Hüften.',
       tips: [[2, 'Der Rücken ist lang. Drücke die Hände sanft in die Matte.']],
       kneeHint: 'Leg dir eine gefaltete Decke unter die Knie.', wristHint: 'Stütze dich auf die Fäuste oder die Unterarme, wenn die Handgelenke schmerzen.',
-      pose: P(70, { l: [180, 270], f: 270, h: [0, 0, 1], hd: 85, touch: ['hands', 'knees', 'feet'], pin: 'hand', px: 0 }) },
+      pose: P(80, { l: [180, 267], f: 258, h: [0, 0, 1], hd: 85, az: [10, 9.5], touch: ['hands', 'knees', 'feet'], pin: 'hand', px: 0 }), view2: 'front', stretch: [] },
 
     { id: 'kuh', prev: 'tisch', de: 'Kuh', sa: 'Bitilasana', tags: ['vierfuss', 'ruecken'],
       effect: 'Mobilisiert die Wirbelsäule, öffnet die Brust',
@@ -76,7 +76,7 @@ App.YData = (function () {
       say: 'Einatmen: Bauch sinkt, die Brust öffnet sich, der Blick geht nach vorn.',
       tips: [],
       kneeHint: 'Leg dir eine gefaltete Decke unter die Knie.', wristHint: 'Stütze dich auf die Fäuste oder die Unterarme.',
-      pose: P(95, { c: -45, l: [180, 270], f: 270, h: [0, 0, 1], hd: -12, touch: ['hands', 'knees', 'feet'], pin: 'hand', px: 0 }) },
+      pose: P(95, { c: -45, l: [180, 267], f: 258, h: [0, 0, 1], hd: -12, az: [10, 9.5], touch: ['hands', 'knees', 'feet'], pin: 'hand', px: 0 }), stretch: ['belly', 'chest'] },
 
     { id: 'katze', prev: 'tisch', de: 'Katze', sa: 'Marjaryasana', tags: ['vierfuss', 'ruecken'],
       effect: 'Dehnt den oberen Rücken, mobilisiert die Wirbelsäule',
@@ -85,7 +85,7 @@ App.YData = (function () {
       say: 'Ausatmen: Rücken rund machen, den Kopf hängen lassen.',
       tips: [],
       kneeHint: 'Leg dir eine gefaltete Decke unter die Knie.', wristHint: 'Stütze dich auf die Fäuste oder die Unterarme.',
-      pose: P(55, { c: 30, l: [180, 270], f: 270, h: [0, 0, 1], hd: 125, touch: ['hands', 'knees', 'feet'], pin: 'hand', px: 0 }) },
+      pose: P(55, { c: 30, l: [180, 267], f: 258, h: [0, 0, 1], hd: 125, az: [10, 9.5], touch: ['hands', 'knees', 'feet'], pin: 'hand', px: 0 }), stretch: ['back'] },
 
     { id: 'hund', prev: 'tisch', de: 'Herabschauender Hund', sa: 'Adho Mukha Svanasana', tags: ['vierfuss', 'umkehr'],
       effect: 'Dehnt Rückseite von Beinen und Rücken, kräftigt Arme und Schultern',
@@ -94,7 +94,7 @@ App.YData = (function () {
       say: 'Mit dem Ausatmen die Zehen aufstellen und die Hüfte nach oben und hinten schieben. Die Knie dürfen gebeugt bleiben. Der Rücken ist lang.',
       tips: [[2, 'Drücke die Hände in die Matte und schiebe die Hüfte weit nach hinten oben.'], [4, 'Die Fersen strecken sich zum Boden, der Nacken ist locker.']],
       kneeHint: 'Knie leicht gebeugt lassen.', wristHint: 'Hände weit spreizen und den Druck über die Fingerspitzen verteilen.',
-      pose: P(147, { l: [198, 198], hd: 160, h: [30, 0, 1], touch: ['hands', 'feet'], pin: 'hand', px: 0 }) },
+      pose: P(147, { l: [198, 198], hd: 160, h: [30, 0, 1], az: [10, 9.5], touch: ['hands', 'feet'], pin: 'hand', px: 0 }), stretch: ['hamstrings', 'calves', 'shoulders'] },
 
     { id: 'kind', prev: 'tisch', de: 'Kindhaltung', sa: 'Balasana', tags: ['vierfuss', 'ruhe'],
       effect: 'Entspannt Rücken und Hüften, beruhigt',
@@ -103,7 +103,7 @@ App.YData = (function () {
       say: 'Setz dich zurück auf die Fersen und leg die Stirn ab. Die Arme sind lang nach vorn gestreckt. Atme in den Rücken.',
       tips: [[2, 'Mit jedem Ausatmen sinkt du ein Stück tiefer.'], [4, 'Spüre, wie sich dein Rücken beim Einatmen weitet.']],
       kneeHint: 'Leg eine Decke zwischen Gesäß und Fersen.', wristHint: 'Arme neben den Körper legen.',
-      pose: P(100, { c: -4, l: [118, 270], f: 270, h: [48, 0, 1], hd: 125, touch: ['head'], pin: 'hand', px: 0 }) },
+      pose: P(92, { c: 12, l: [125, 270], f: 258, h: [36, 0, 1], hd: 125, az: [9, 8], touch: ['head', 'knees'], pin: 'hand', px: 0 }), stretch: ['back', 'hips'] },
 
     /* ---------------------------- Boden ---------------------------- */
     { id: 'sphinx', prev: 'kind', de: 'Sphinx', sa: 'Salamba Bhujangasana', tags: ['boden', 'rueckbeuge'],
@@ -112,7 +112,7 @@ App.YData = (function () {
       mistakes: ['Schultern hochgezogen', 'Hohlkreuz zu stark'], easy: 'Ellbogen weiter nach vorn, Brust weniger heben.',
       say: 'Leg dich auf den Bauch, die Unterarme unter die Schultern. Mit dem Einatmen die Brust heben. Die Schultern sind weich.',
       tips: [[2, 'Drücke die Unterarme sanft in die Matte. Der Nacken bleibt lang.'], [4, 'Atme in die Brust hinein.']],
-      pose: P(65, { c: -25, l: [270, 270], f: 270, g: 270, a: [180, 90], hd: 14, touch: ['hip', 'forearms', 'knees', 'feet'], pin: 'hip', px: 0 }) },
+      pose: P(77, { c: -27, l: [264, 267], f: 258, a: [180, 90], hd: 14, az: [10, 9], touch: ['hip', 'forearms', 'knees', 'feet'], pin: 'hip', px: 0 }), stretch: ['belly'] },
 
     { id: 'knie-brust', prev: 'savasana', de: 'Knie zur Brust', sa: 'Apanasana', tags: ['boden', 'ruhe'],
       effect: 'Entspannt den unteren Rücken und die Hüften',
@@ -120,7 +120,7 @@ App.YData = (function () {
       mistakes: ['Kopf zieht nach vorn'], easy: 'Nur ein Knie zur Brust ziehen.',
       say: 'Leg dich auf den Rücken. Zieh beide Knie zur Brust und umfasse sie mit den Händen. Der Nacken bleibt lang.',
       tips: [[2, 'Mit dem Ausatmen sanft die Knie näher heranziehen.'], [4, 'Spüre, wie sich der untere Rücken auf der Matte ausbreitet.']],
-      pose: P(270, { l: [330, 170], a: [60, 100], hd: 290, touch: ['head'], pin: 'hip', px: 0 }) },
+      pose: P(270, { l: [330, 170], a: [60, 100], hd: 277, az: [11, 8], touch: ['head', 'hip'], pin: 'hip', px: 0 }), stretch: ['lowback', 'hips'] },
 
     { id: 'bruecke', prev: 'savasana', de: 'Schulterbrücke', sa: 'Setu Bandhasana', tags: ['boden', 'rueckbeuge'],
       effect: 'Kräftigt Gesäß und Rücken, öffnet Hüftbeuger und Brust',
@@ -128,7 +128,7 @@ App.YData = (function () {
       mistakes: ['Knie fallen nach außen', 'Nacken überlastet'], easy: 'Becken nur wenig heben, Block unter das Kreuzbein.',
       say: 'Leg dich auf den Rücken, die Füße aufgestellt. Mit dem Einatmen drücke die Füße in den Boden und hebe das Becken.',
       tips: [[2, 'Drücke die Füße in die Matte. Das Gesäß ist aktiv, aber nicht hart.'], [4, 'Die Brust öffnet sich, der Nacken bleibt lang.']],
-      pose: P(230, { l: [80, 175], a: [90, 90], hd: 305, touch: ['feet', 'back', 'head'], pin: 'foot', px: 0 }) },
+      pose: P(236, { l: [80, 175], a: [97, 92], hd: 283, touch: ['feet', 'back', 'head'], pin: 'foot', px: 0 }), stretch: ['hipflexors', 'chest'] },
 
     { id: 'beine-wand', prev: 'savasana', wall: 9, de: 'Beine hoch', sa: 'Viparita Karani', tags: ['boden', 'ruhe'],
       effect: 'Entspannt Beine und Rücken, beruhigt das Nervensystem',
@@ -136,7 +136,7 @@ App.YData = (function () {
       mistakes: ['Zu weit weg von der Wand'], easy: 'Beine auf einem Stuhl oder Sofa ablegen.',
       say: 'Leg dich auf den Rücken und strecke die Beine nach oben. Du darfst sie an eine Wand legen. Lass alles los.',
       tips: [[3, 'Lass das Gewicht der Beine abgeben. Dein Atem fließt ruhig.']],
-      pose: P(270, { l: [0, 0], f: 330, g: 330, a: [90, 90], hd: 270, touch: ['head'], pin: 'hip', px: 0 }) },
+      pose: P(270, { l: [0, 0], f: 330, g: 330, a: [90, 90], hd: 277, az: [15, 18], touch: ['head', 'hip'], pin: 'hip', px: 0 }), stretch: ['hamstrings'] },
 
     { id: 'savasana', prev: 'knie-brust', de: 'Endentspannung', sa: 'Savasana', tags: ['boden', 'ruhe'],
       effect: 'Tiefenentspannung, Nachspüren',
@@ -144,7 +144,7 @@ App.YData = (function () {
       mistakes: ['Zu früh aufstehen'], easy: 'Rolle unter den Knien.',
       say: 'Leg dich flach auf den Rücken. Die Beine sind locker, die Handflächen zeigen nach oben. Lass den Atem frei fließen und lass jeden Muskel los.',
       tips: [[4, 'Lass den Boden dich tragen.']],
-      pose: P(270, { l: [92, 92], f: 100, g: 100, a: [96, 96], hd: 270, touch: ['head'], pin: 'hip', px: 0 }) },
+      pose: P(270, { l: [92, 92], f: 100, g: 100, a: [96, 96], hd: 277, az: [17, 22], lz: [8, 12], fo: 4, touch: ['head', 'hip'], pin: 'hip', px: 0 }), view2: 'top', stretch: [] },
 
     /* ---------------------------- Ausfallschritt ---------------------------- */
     { id: 'ausfall', prev: 'berg', de: 'Tiefer Ausfallschritt', sa: 'Anjaneyasana', tags: ['stehen', 'hueften'],
@@ -154,7 +154,7 @@ App.YData = (function () {
       say: 'Mit dem Einatmen die Arme heben und das Becken sanft nach vorn unten sinken lassen. Das vordere Knie bleibt über dem Knöchel.',
       tips: [[2, 'Das Becken sinkt langsam nach unten. Der Oberkörper bleibt aufrecht.'], [4, 'Spüre die Dehnung an der Vorderseite der Hüfte.']],
       kneeHint: 'Leg eine gefaltete Decke unter das hintere Knie.',
-      pose: P(0, { a: [4, 4], l: [90, 180], r: [201, 270], g: 270, hd: -5, touch: ['feet', 'knees'], pin: 'foot', px: 0 }) }
+      pose: P(0, { a: [4, 4], l: [90, 180], r: [201, 267], g: 258, hd: -5, az: [10, 9], touch: ['feet', 'knees'], pin: 'foot', px: 0 }), view2: 'front', stretch: ['hipflexor'] }
   ];
 
   const byId = {};

@@ -9,7 +9,7 @@ App.YUI = (function () {
   const GUIDES = [['voll', 'Voll'], ['kurz', 'Kurz'], ['still', 'Still']];
   const GUIDE_INFO = { voll: 'Ausführliche Anleitung mit Atemführung – auch mit geschlossenen Augen im Dunkeln machbar.', kurz: 'Nur der Name der Haltung und wenige Hinweise.', still: 'Keine Sprache, nur Gong. Du folgst dem Bild.' };
   const TABS = { ueben: 'Yoga', lernen: 'Haltungen', verlauf: 'Verlauf', profil: 'Profil & Einstellungen' }, TAB_KEY = 'yoga-tab';
-  let timer = null, flow = null, routine = null, base = 0, fired = 0, player = null, rec = null, wakeLock = null, noSleep = null, wakeWanted = false, ovRaf = 0;
+  let timer = null, flow = null, routine = null, base = 0, fired = 0, player = null, rec = null, wakeLock = null, noSleep = null, wakeWanted = false, ovRaf = 0, primed = null;
 
   const st = () => S.settings();
   const num = (v, d) => (typeof v === 'number' && !isNaN(v) ? v : d);
@@ -84,7 +84,7 @@ App.YUI = (function () {
     };
     cancelAnimationFrame(ovRaf); ovRaf = requestAnimationFrame(loop);
     $('ovPlay').onclick = () => { t0 = 0; };
-    $('ovSpeak').onclick = () => { Sp.unlock(); Sp.speak(p.say); };
+    $('ovSpeak').onclick = () => { Sp.unlock(p.say); };
   }
   function closePose() { cancelAnimationFrame(ovRaf); Sp.cancel(); $('overlay').hidden = true; }
 
@@ -149,7 +149,11 @@ App.YUI = (function () {
   /* ---------------- Einheit ---------------- */
   function start() {
     routine = rt(rid()); flow = App.YFlow.build(routine, opts());
-    Sp.unlock(); App.Audio.setEnabled(S.sound()); App.Audio.setVolume(1);
+    // iOS: erster Satz muss hörbar direkt aus dem Tippen kommen -> ersten Sprachhinweis hier sprechen, im Takt dann überspringen
+    const c0 = flow.blocks[0] && flow.blocks[0].cues[0];
+    primed = c0 && c0.t < 0.5 ? c0.text : null;
+    if (Sp.isOn() && opts().guide !== 'still') Sp.unlock(primed || routine.name);
+    App.Audio.setEnabled(S.sound()); App.Audio.unlock(); App.Audio.setVolume(1);
     player = App.YAnim.createPlayer($('fig'), routine.steps.map(s => s.p));
     rec = { id: 'y' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: new Date().toISOString(), kind: 'yoga', routine: routine.id, name: routine.name, completed: false, secs: 0 };
     show('train'); requestWake(); runFrom(0); $('pauseBtn').textContent = 'Pause';
@@ -190,11 +194,13 @@ App.YUI = (function () {
     const br = opts().breath;
     if (b.kind === 'hold' || (b.kind === 'move' && b.step >= 0 && flow.steps[b.step].b === 0)) {
       const ph = (s.elapsed % br) / br, inh = ph < 0.45, k = inh ? ph / 0.45 : 1 - (ph - 0.45) / 0.55;
-      $('breathDot').style.setProperty('--bs', (0.55 + 0.45 * k).toFixed(2)); $('breathTxt').textContent = inh ? 'ein' : 'aus';
-    } else { $('breathDot').style.setProperty('--bs', '.6'); $('breathTxt').textContent = ''; }
+      const bs = (0.55 + 0.45 * k).toFixed(2);
+      $('breathDot').style.setProperty('--bs', bs); $('fig').style.setProperty('--bs', bs); $('breathTxt').textContent = inh ? 'ein' : 'aus';
+    } else { $('breathDot').style.setProperty('--bs', '.6'); $('fig').style.setProperty('--bs', '1'); $('breathTxt').textContent = ''; }
     // Sprachhinweise nach Zeit abarbeiten
     while (fired < b.cues.length && b.cues[fired].t <= s.elapsed) {
-      const c = b.cues[fired++]; Sp.speak(c.text, { low: !!c.low });
+      const c = b.cues[fired++];
+      if (primed && c.text === primed) primed = null; else Sp.speak(c.text, { low: !!c.low });
       if (!c.low && b.kind !== 'intro' && b.kind !== 'outro' && opts().guide !== 'still') $('tSay').textContent = c.text;
     }
   }
@@ -233,7 +239,11 @@ App.YUI = (function () {
     $('sound').onchange = e => S.setSound(e.target.checked);
     $('voiceSel').onchange = e => Sp.setVoice(e.target.value);
     $('rate').oninput = e => { Sp.setRate(e.target.value); $('rateLbl').textContent = 'Sprechtempo ' + (+e.target.value).toFixed(2).replace('.', ','); };
-    $('voiceTest').onclick = () => { Sp.unlock(); Sp.speak('Guten Morgen. Atme ein und lass mit dem Ausatmen die Schultern sinken.'); };
+    $('voiceTest').onclick = () => {
+      Sp.unlock('Guten Morgen. Atme ein und lass mit dem Ausatmen die Schultern sinken.');
+      $('voiceInfo').textContent = 'Test läuft …';
+      setTimeout(() => { $('voiceInfo').textContent = Sp.status() + '. Kein Ton? Lautstärke prüfen; iPad: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch, Stimme laden.'; }, 2500);
+    };
     if (Sp.supported) { try { window.speechSynthesis.addEventListener('voiceschanged', () => { if (!$('tab-profil').hidden) renderProfile(); }); } catch (e) { /* ignorieren */ } }
     $('syncBtn').onclick = function () {
       if (!App.Sync.hasToken()) { const t = prompt('GitHub Fine-grained Token (Contents: Read & Write für Repo ' + App.Config.github.repo + ') – gleicher Token wie in der Training-App:', ''); if (!t) return; App.Sync.setToken(t.trim()); }

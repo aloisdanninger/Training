@@ -39,7 +39,7 @@ def main():
     if "--shots" in sys.argv:
         out = ROOT / "tests" / "out"
         out.mkdir(exist_ok=True)
-        for name, hash_, size in [("yoga-home", "", "700,1300"), ("yoga-poses", "#geom", "1100,2900")]:
+        for name, hash_, size in [("yoga-home", "", "700,1300"), ("yoga-poses", "#geom", "1100,3150")]:
             run(["--window-size=" + size, "--virtual-time-budget=3000", "--screenshot=" + str(out / (name + ".png")), PAGE + hash_])
         print("Screenshots in", out)
     sys.exit(0 if t and "PASS" in t.group(1) else 1)
