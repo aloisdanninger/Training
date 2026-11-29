@@ -2460,7 +2460,10 @@ App.YUI = (function () {
   function musicInfo() {
     const m = App.Config.audioSession !== 'playback';
     $('music').checked = m;
-    $('musicInfo').textContent = m
+    const rec = App.YVoice && App.YVoice.available();
+    $('musicInfo').textContent = m && !rec
+      ? 'Achtung: Es ist noch keine aufgenommene Stimme vorhanden. Die eingebaute Stimme von iPhone/iPad hält Musik bei jeder Ansage an (das lässt iOS nicht anders zu). Gong und Pings mischen sich mit der Musik. Für Musik mit Anleitung: Sprachanleitung „Still“ wählen, bis die Aufnahmen da sind.'
+      : m
       ? 'Musik zuerst in Spotify/Apple Music starten, dann hier das Yoga. Stimme und Gong liegen über der Musik. Wichtig: Stummmodus (Glocke im Kontrollzentrum) aus, sonst bleibt die Stimme still.'
       : 'Stimme ist auch im Stummmodus hörbar, andere Musik wird beim Start aber angehalten.';
   }
