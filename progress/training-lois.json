@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1795977814608,
+ "updatedAt": 1795977880952,
  "settings": {
   "areas": [
    "upper",
@@ -666,7 +666,7 @@
   "romanian_deadlift": 5,
   "glute_bridge": 5,
   "ausfallschritt": 5,
-  "st_waden": 4,
+  "st_waden": 5,
   "st_hamstring": 5,
   "st_gesaess": 5,
   "st_quad": 5,
@@ -929,5 +929,6 @@
    "last": "leicht",
    "t": 1795977121673
   }
- }
+ },
+ "sides": {}
 }
