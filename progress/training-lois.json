@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1795977067052,
+ "updatedAt": 1795977814608,
  "settings": {
   "areas": [
    "upper",
@@ -531,12 +531,50 @@
    ],
    "completed": true,
    "durationSec": 1660,
-   "t": 1795977067051,
+   "t": 1795977101979,
    "kg": {
     "floor_press": 4,
     "bent_over_row": 4,
-    "romanian_deadlift": 4
+    "romanian_deadlift": 4,
+    "arnold_press": 2,
+    "trizeps_kickback": 3,
+    "goblet_squat": 4
    }
+  },
+  {
+   "id": "s1795977127513sb49",
+   "date": "2026-11-29T18:32:07.513Z",
+   "kind": "stretch",
+   "areaIds": [],
+   "modeId": "stretch",
+   "programType": "stretch",
+   "exerciseIds": [
+    "st_latissimus",
+    "st_schulter",
+    "st_trizeps",
+    "st_bizeps",
+    "st_brust",
+    "st_hueftbeuger",
+    "st_quad",
+    "st_gesaess",
+    "st_waden",
+    "st_hamstring"
+   ],
+   "done": [
+    "st_latissimus",
+    "st_schulter",
+    "st_trizeps",
+    "st_bizeps",
+    "st_brust",
+    "st_hueftbeuger",
+    "st_quad",
+    "st_gesaess",
+    "st_waden",
+    "st_hamstring"
+   ],
+   "completed": true,
+   "durationSec": 687,
+   "t": 1795977814608
   }
  ],
  "favorites": [],
@@ -572,6 +610,18 @@
   "reverse_fly": {
    "kg": 3,
    "t": 1795895589412
+  },
+  "arnold_press": {
+   "kg": 2,
+   "t": 1795977072121
+  },
+  "trizeps_kickback": {
+   "kg": 3,
+   "t": 1795977096726
+  },
+  "goblet_squat": {
+   "kg": 4,
+   "t": 1795977101979
   }
  },
  "ratings": {
@@ -612,7 +662,7 @@
   "m_arm_circles": 5,
   "knie_liegestuetz": 5,
   "trizeps_ueberkopf": 5,
-  "kniebeuge": 5,
+  "kniebeuge": 4,
   "romanian_deadlift": 5,
   "glute_bridge": 5,
   "ausfallschritt": 5,
@@ -730,9 +780,9 @@
    "t": 1795546745847
   },
   "bent_over_row": {
-   "offset": 0,
-   "last": "richtig",
-   "t": 1795546754187
+   "offset": 5,
+   "last": "leicht",
+   "t": 1795977083462
   },
   "kurzhantelrudern": {
    "offset": 0,
@@ -780,14 +830,14 @@
    "t": 1795546762877
   },
   "kniebeuge": {
-   "offset": 5,
-   "last": "leicht",
-   "t": 1795546784576
-  },
-  "romanian_deadlift": {
    "offset": 10,
    "last": "leicht",
-   "t": 1795895537082
+   "t": 1795977108064
+  },
+  "romanian_deadlift": {
+   "offset": 15,
+   "last": "leicht",
+   "t": 1795977113747
   },
   "glute_bridge": {
    "offset": 0,
@@ -807,7 +857,7 @@
   "floor_press": {
    "offset": 0,
    "last": "richtig",
-   "t": 1795895532830
+   "t": 1795977077672
   },
   "upright_row": {
    "offset": 0,
@@ -848,6 +898,36 @@
    "offset": 0,
    "last": "richtig",
    "t": 1795895592695
+  },
+  "arnold_press": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1795977073104
+  },
+  "aussenrotation_band": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1795977090832
+  },
+  "trizeps_kickback": {
+   "offset": 5,
+   "last": "leicht",
+   "t": 1795977094857
+  },
+  "goblet_squat": {
+   "offset": 5,
+   "last": "leicht",
+   "t": 1795977099939
+  },
+  "heel_to_toe": {
+   "offset": 5,
+   "last": "leicht",
+   "t": 1795977124107
+  },
+  "wadenheben_gebeugt": {
+   "offset": 5,
+   "last": "leicht",
+   "t": 1795977121673
   }
  }
 }
