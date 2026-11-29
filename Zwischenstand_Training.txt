@@ -158,3 +158,8 @@ Nicht committen: Training-token.txt, 20261123_151638474_iOS.jpg, "Medizinische T
 - Beim Screenshot-Skripten: Oberkörper ist Standard-vorgewählt (Klick auf Bereich würde abwählen); Skript per
   setTimeout (~200 ms) nach DOMContentLoaded einspritzen; explizite Windows-Ausgabepfade verwenden
   (Bash-Funktion mit "\\$3.png" legte eine Datei "out$3.png" an).
+
+Animationsstil (Strichfigur / Yoga-Stil)
+- Profil-Tab -> "Animationsstil": Strichfigur (Standard) oder Yoga-Stil (3D-Gliederpuppe mit Matte und Schatten). Gespeichert je Profil (settings.animStyle).
+- src/js/45-animation-yoga.js bildet die Strichfigur-Posen auf das Yoga-Körpermodell (y10-body.js) ab und nutzt den Zeichner y30-animation.js; beide werden vom Build auch in training.html eingebunden. Gemeinsames CSS: src/css/yoga-body.css.
+- 40-animation.js: createPlayer wählt je setExercise den Stil. Zubehör (Wand, Stufe, Stange, Gewichte, Seil, Faszienrolle) wird als 3D-Objekt gezeichnet; Frontalansicht = Oberkörper zum Betrachter gedreht.

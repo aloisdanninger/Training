@@ -30,7 +30,7 @@ App.Animation = (function () {
   const poly = (e, pts) => e.setAttribute('points', pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '));
   const dir = (ang, len) => [Math.sin(ang * R) * len, -Math.cos(ang * R) * len];
 
-  function createPlayer(svg) {
+  function createStick(svg) {
     svg.setAttribute('viewBox', '0 0 ' + C.stage.w + ' ' + C.stage.h);
     svg.textContent = '';
     const g = {
@@ -149,5 +149,15 @@ App.Animation = (function () {
     return { setExercise: setExercise, render: render };
   }
 
-  return { createPlayer: createPlayer };
+  /** Animationsstil wählbar (Profil -> Einstellungen): 'stick' = Strichfigur, 'yoga' = 3D-Gliederpuppe (45-animation-yoga.js). */
+  const styleNow = () => { try { return App.Store.settings().animStyle === 'yoga' && App.AnimationYoga ? 'yoga' : 'stick'; } catch (e) { return 'stick'; } };
+  function createPlayer(svg) {
+    let impl = null, last = 0;
+    return {
+      setExercise: function (e) { impl = (styleNow() === 'yoga' ? App.AnimationYoga : { createPlayer: createStick }).createPlayer(svg); impl.setExercise(e); impl.render(last); },
+      render: function (p) { last = p; if (impl) impl.render(p); }
+    };
+  }
+
+  return { createPlayer: createPlayer, createStick: createStick };
 })();

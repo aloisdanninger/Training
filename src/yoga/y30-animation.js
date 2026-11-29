@@ -207,11 +207,12 @@ App.YAnim = (function () {
     return { q: q, off: pl.off, cx: (minX + maxX) / 2, minX: minX, maxX: maxX, wall: d.wall, stretch: d.stretch || [], view2: d.view2 || null };
   }
 
-  function createPlayer(svg, poseIds) {
+  function createPlayer(svg, poseIds, opts) {
     svg.textContent = '';
     const gid = 'yg' + (++uid), cache = {}, get = id => cache[id] || (cache[id] = placed(id));
     let lo = 1e9, hi = -1e9;
     (poseIds || Object.keys(App.YData.byId)).forEach(id => { const p = get(id); lo = Math.min(lo, p.minX); hi = Math.max(hi, p.maxX); });
+    if (opts && opts.span) { lo = opts.span[0]; hi = opts.span[1]; }
     { const m = (lo + hi) / 2, half = Math.max(70, (hi - lo) / 2 + 22); lo = m - half; hi = m + half; }   // Matte ≈ 1,8 m lang
     /* Farbverläufe (Licht von oben) */
     const defs = el(svg, 'defs');
@@ -238,7 +239,9 @@ App.YAnim = (function () {
       const a = proj([x, F, -MW + 3]), b = proj([x, F, MW - 3]);
       el(gLines, 'line', { x1: f1(a[0]), y1: f1(a[1]), x2: f1(b[0]), y2: f1(b[1]) });
     }
+    const gProps = el(svg, 'g', { 'class': 'y-props' });   // Zusatzobjekte hinter der Figur (Wand, Stufe, Rolle ...)
     const mainView = makeView(svg, 'main', gid);
+    const gFront = el(svg, 'g', { 'class': 'y-front' });   // Zusatzobjekte vor der Figur (Gewichte)
     /* Einblendungen in Bildschirm-Koordinaten (wandern mit der Kamera) */
     const gUI = el(svg, 'g', { 'class': 'y-ui' });
     const gInset = el(gUI, 'g', { 'class': 'y-inset' });
@@ -253,10 +256,11 @@ App.YAnim = (function () {
     const legTxt = el(gLegend, 'text', { x: 20, y: 4.5 });
 
     /** Zeichnet den Übergang von Haltung fromId nach toId (k = 0..1). */
-    function show(fromId, toId, k) {
+    function show(fromId, toId, k, ext) {
       const A = get(fromId), B = get(toId || fromId), e = ease(k == null ? 1 : k);
       const q = e <= 0 ? A.q : e >= 1 ? B.q : Y.mix(A.q, B.q, e), j = Y.joints(q);
-      const off = [lerp(A.off[0], B.off[0], e), S.floorY - Y.lowest(j)], cx = lerp(A.cx, B.cx, e);
+      let off = [lerp(A.off[0], B.off[0], e), S.floorY - Y.lowest(j)], cx = lerp(A.cx, B.cx, e);
+      if (ext && ext.adjust) { const r = ext.adjust(q, j, off, e); off = r.off; if (r.cx != null) cx = r.cx; }
       const M = model(q, j, off), T = e < 0.5 ? A : B;
       /* Kamera folgt der Figur */
       const c = proj([cx, F, 0]), vx = c[0] - VW / 2, vy = c[1] - VH * 0.9;
@@ -271,6 +275,7 @@ App.YAnim = (function () {
       const hot = {}, names = [];
       T.stretch.forEach(r => { (REG[r] || []).forEach(p => { hot[p] = 1; }); if (LABEL[r]) names.push(LABEL[r]); });
       mainView.draw(M, hot);
+      if (ext && ext.decorate) { gProps.textContent = ''; gFront.textContent = ''; ext.decorate({ proj: proj, F: F, off: off, j: j, q: q, gProps: gProps, gFront: gFront, el: el, f1: f1, capPath: capPath, circPath: circPath, MW: MW }); }
       gLegend.style.display = names.length ? '' : 'none';
       /* Legende: große Schrift (kleine Handys), bei Bedarf umbrechen */
       const lines = [], full = names.length ? 'Dehnung: ' + names.join(' · ') : '';

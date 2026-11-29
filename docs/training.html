@@ -149,6 +149,24 @@ summary{cursor:pointer;font-weight:600;padding:12px 0}
   #done .btn:not(.big),#done .kg select{min-height:36px;font-size:.85rem;padding:4px 10px}
   .kg{gap:6px}
 }
+/* ===== Gliederpuppe (Yoga-Stil, gemeinsam für Yoga- und Training-App) ===== */
+/* Gliederpuppe: Farben (nah kräftig, fern heller), Hervorhebung warm */
+:root{--yb-n1:#8db0ea;--yb-n2:#4c6fae;--yb-c1:#9ab9ec;--yb-c2:#5576b4;--yb-f1:#c9d6ee;--yb-f2:#97aad0;--yb-h1:#ffb27f;--yb-h2:#e5603a;
+  --yb-line:#26395f;--yb-hair:#3a3d4d;--yb-vert:#fff;--y-mat1:#79c2ad;--y-mat2:#4e9583;--y-floor:#d9d2c4;--y-wallc:#c9c1b2}
+@media (prefers-color-scheme:dark){:root{--y-floor:#2a2f3a;--y-wallc:#353b48;--yb-f1:#7f93bb;--yb-f2:#5d719a}}
+.ys-n1{stop-color:var(--yb-n1)}.ys-n2{stop-color:var(--yb-n2)}.ys-c1{stop-color:var(--yb-c1)}.ys-c2{stop-color:var(--yb-c2)}
+.ys-f1{stop-color:var(--yb-f1)}.ys-f2{stop-color:var(--yb-f2)}.ys-h1{stop-color:var(--yb-h1)}.ys-h2{stop-color:var(--yb-h2)}
+.y-p{stroke:var(--yb-line);stroke-width:1.5;stroke-opacity:.7;paint-order:stroke;stroke-linejoin:round}
+.y-hot{stroke:none;opacity:calc((var(--bs,1) - .55) * 1.1 + .2)}
+.y-eye{fill:var(--yb-line)}.y-hair{fill:var(--yb-hair);stroke:var(--yb-line);stroke-width:.8;paint-order:stroke}
+.y-vert{fill:var(--yb-vert);stroke:var(--yb-line);stroke-width:.6;opacity:.7}.y-vert.hot{fill:var(--yb-h1);stroke:var(--yb-h2)}
+.ys-fl{stop-color:var(--y-floor)}.y-wall{fill:var(--y-wallc);opacity:.8}
+.y-mat{fill:var(--y-mat1)}.y-matside{fill:var(--y-mat2)}.y-matlines line{stroke:#fff;stroke-width:.8;opacity:.35}
+.y-shadow{fill:#000}
+.y-box{fill:var(--y-wallc);stroke:var(--yb-line);stroke-width:.8;stroke-opacity:.6}.y-box2{fill:var(--y-mat2);stroke:var(--yb-line);stroke-width:.8;stroke-opacity:.6}
+.y-bar{stroke:var(--yb-line);stroke-width:2.6;stroke-linecap:round;fill:none}.y-weight{fill:var(--accent);stroke:var(--yb-line);stroke-width:.8;stroke-opacity:.7}
+.y-rope{stroke:var(--accent);stroke-width:1.6;stroke-dasharray:4 3;fill:none}.y-roller{fill:var(--accent);fill-opacity:.55;stroke:var(--accent);stroke-width:1.4}
+.y-rollmark{stroke:var(--yb-line);stroke-width:1.6;stroke-linecap:round;opacity:.7}
 
 </style>
 </head>
@@ -202,6 +220,7 @@ summary{cursor:pointer;font-weight:600;padding:12px 0}
     <p id="syncInfo" class="muted small"></p></section>
   <section id="secFilter"><h2>Rahmenbedingungen</h2><div id="filters" class="chips"></div>
     <h2>Vorhandenes Material</h2><div id="gear" class="chips"></div></section>
+  <section><h2>Animationsstil</h2><div id="animStyle" class="seg"></div><p class="muted small">Strichfigur = schlicht und schnell. Yoga-Stil = plastische 3D-Figur mit Matte und Schatten (wie in der Yoga-App).</p></section>
   <section><h2>Ton</h2><div class="row wrap"><label class="switch"><input type="checkbox" id="sound"><span>🔔 Akustische Signale</span></label>
     <label class="slider" style="flex:1;min-width:160px">Lautstärke der Pings<input type="range" id="vol" min="0.1" max="1" step="0.1" aria-label="Lautstärke der Pings"></label></div></section>
   </div>
@@ -331,6 +350,8 @@ App.Config = {
   /* Schwierigkeitsbewertung: zu leicht = +levelStep s, zu schwer = -levelStep s (je Übung, kumulativ, begrenzt) */
   levelStep: 5, levelMax: 60, minSeconds: 10,
   /* Geometrie der Strichfigur (SVG-Einheiten) */
+  /* Yoga-Gliederpuppe (3D-Stil): Geometrie der Puppe und Bühne; die Yoga-App überschreibt das in y01-config.js */
+  yoga: { body: { torsoLow: 16, torsoUp: 20, neck: 13, upperArm: 21, foreArm: 22, thigh: 31, shin: 29, foot: 11, head: 10 }, stage: { w: 300, h: 190, floorY: 160 } },
   body: { torso: 40, neck: 13, upperArm: 22, foreArm: 20, thigh: 27, shin: 26 },
   stage: { w: 240, h: 200, floorY: 172 }
 };
@@ -1553,6 +1574,498 @@ App.Timer = function (blocks, cb) {
 };
 
 
+/* ===== y10-body.js ===== */
+/* ==========================================================================
+   y10-body.js  –  Yoga: Körpermodell der Gliederpuppe (reine Geometrie, ohne DOM)
+   Bewegung in der Bildebene, Figur blickt nach rechts. Winkel in Grad, ABSOLUT gemessen:
+   0 = nach oben, 90 = nach rechts (vorn), 180 = nach unten, 270 = nach links (hinten).
+   Die Tiefe (z, zum Betrachter = +) kommt über Seitenabstände und Drehungen dazu -> 3D-Darstellung in y30.
+
+   Pose-Felder (Y.P(t, {...})):
+     t   unterer Rücken (Becken -> Rückenmitte)     c   Krümmung: oberer Rücken = t + c
+     hd  Kopfrichtung (Standard = oberer Rücken)
+     a   [Oberarm, Unterarm] der nahen Seite     b  ferne Seite (Standard = a)
+     h   [dx, Höhe, Beuge] nahe Hand erreicht einen Punkt dx neben der Schulter, Höhe über dem Boden (Arm-IK);
+         Beuge +1 = Ellbogen nach hinten/außen (Uhrzeigersinn), -1 = Ellbogen nach vorn/oben
+     hb  dasselbe für die ferne Hand
+     grab [nah, fern]  Hand greift einen Beinpunkt derselben Seite: 'ankle' | 'knee' | 'toe' | 'shin' (null = frei)
+     gb  [Beuge nah, Beuge fern] für grab (Standard 1)
+     l   [Oberschenkel, Unterschenkel] nah    r  fern (Standard = l)
+     f/g Fußrichtung nah/fern (Standard = Unterschenkel - 90°, Zehen nach vorn)
+     hn  Handrichtung (Standard: flach nach vorn, wenn die Hand aufliegt, sonst Verlängerung des Unterarms)
+     az  [Ellbogen, Hand] seitlicher Abstand zur Mitte (Standard [12, 13]; Gebetshände z. B. [12, 1.6])   bz  ferne Seite
+     lz  [Knie, Knöchel] seitlicher Abstand (Standard [6, 6] = hüftbreit)   rz  ferne Seite   fo  Fußspitzen nach außen
+     ty  Drehung des Oberkörpers um die Wirbelsäule (Grad; -90 = Brust zum Betrachter, z. B. Krieger II, Dreieck)
+     py  Drehung des Beckens (Standard 0; offene Hüfte = -90)    hy  Kopfdrehung (-90 = Gesicht zum Betrachter)
+         Bei Drehung liegen die Schultern/Hüftgelenke in der Bildebene: nah (+) = Rückseite, fern (-) = Vorderseite.
+     pin 'foot' | 'hand' | 'knee' | 'hip' – welcher Körperpunkt an der Matte fest bleibt (Standard: automatisch)
+     px  Matten-Position (x) dieses Punktes (Standard 0)
+     touch  Liste der Bodenkontakte zur Selbstprüfung: hands feet heels knees hip back head forearms
+   Seitliche Abstände verkürzen die Glieder in der Bildebene (3D-Länge bleibt gleich).
+   Der Boden wird immer so gesetzt, dass der tiefste Punkt der Figur (inkl. Körperdicke) aufliegt.
+   ========================================================================== */
+App.YPose = (function () {
+  const B = App.Config.yoga.body, R = Math.PI / 180;
+  /* Körperdicke (Radius) an den Punkten – gleiche Werte nutzt der Zeichner (y30) */
+  const RAD = { hip: 8, mid: 7, neck: 7.5, head: 9.5, knee: 4.6, ankle: 3.2, toe: 2.1, elbow: 3.3, wrist: 2.6 };
+  const SH = 8.5, HP = 5.5;   // halbe Schulter- und Hüftbreite
+  const v = (ang, len) => [Math.sin(ang * R) * len, -Math.cos(ang * R) * len];
+  const add = (p, q) => [p[0] + q[0], p[1] + q[1]];
+  const lerp = (x, y, k) => x + (y - x) * k;
+  const lerp2 = (x, y, k) => [lerp(x[0], y[0], k), lerp(x[1], y[1], k)];
+  /** Länge eines Glieds in der Bildebene, wenn es dz in die Tiefe geht. */
+  const segLen = (L, dz) => Math.sqrt(Math.max(L * L * 0.09, L * L - dz * dz));
+
+  /** Kurzschreibweise zum Anlegen einer Pose. */
+  function P(t, o) { return Object.assign({ t: t }, o || {}); }
+
+  /** Fuß: Knöchel -> Zehenspitze; Sohle liegt 1 Einheit tiefer als die Knöchelachse (Richtung f+90). */
+  const footTip = (ankle, f) => add(add(ankle, v(f, B.foot)), v(f + 90, 1.1));
+
+  /** Gelenk seitlich der Wirbelsäule (Schulter, Hüfte): Lage in der Bildebene + Tiefe, abhängig von der Drehung. */
+  function lateral(center, spineAng, yaw, half, sg) {
+    const s = Math.sin(yaw * R), c = Math.cos(yaw * R), n = v(spineAng + 90, 1);
+    return { p: [center[0] + sg * half * s * n[0], center[1] + sg * half * s * n[1]], z: sg * half * c };
+  }
+
+  /** Körper ohne Arme: Becken im Ursprung. */
+  function trunkAndLegs(p) {
+    const hip = [0, 0], mid = add(hip, v(p.t, B.torsoLow)), neck = add(mid, v(p.t + (p.c || 0), B.torsoUp));
+    const hd = p.hd == null ? p.t + (p.c || 0) : p.hd, head = add(neck, v(hd, B.neck));
+    const py = p.py || 0, fo = p.fo || 0;
+    const leg = (q, f, lzv, sg) => {
+      const H = lateral(hip, p.t, py, HP, sg), zK = H.z + sg * (lzv[0] - HP), zA = H.z + sg * (lzv[1] - HP);
+      const k = add(H.p, v(q[0], segLen(B.thigh, zK - H.z))), a = add(k, v(q[1], segLen(B.shin, zA - zK)));
+      return { pts: [H.p, k, a, footTip(a, f == null ? q[1] - 90 : f)], z: [H.z, zK, zA, zA + sg * fo] };
+    };
+    const l = p.l || [180, 180], r = p.r || l, lz = p.lz || [6, 6], rz = p.rz || lz;
+    const N = leg(l, p.f, lz, 1), F = leg(r, p.g, rz, -1);
+    return { hip: hip, mid: mid, neck: neck, head: head,
+      near: { leg: N.pts, legZ: N.z }, far: { leg: F.pts, legZ: F.z } };
+  }
+
+  /** Schulter und Arm-Tiefen einer Seite. */
+  function shoulder(j, q, sg) {
+    const S = lateral(j.neck, q.t + (q.c || 0), q.ty || 0, SH, sg), zv = sg > 0 ? q.az : (q.bz || q.az);
+    const zE = S.z + sg * (zv[0] - SH), zH = S.z + sg * (zv[1] - SH);
+    return { p: S.p, z: S.z, zE: zE, zH: zH, L1: segLen(B.upperArm, zE - S.z), L2: segLen(B.foreArm, zH - zE) };
+  }
+  const arm = (S, q) => { const e = add(S.p, v(q[0], S.L1)); return [S.p, e, add(e, v(q[1], S.L2))]; };
+
+  /** Zwei-Gelenk-IK: Winkel [Oberarm, Unterarm] so, dass die Hand den Punkt d (relativ zur Schulter) erreicht. */
+  function ik(d, bend, L1, L2) {
+    const dist0 = Math.hypot(d[0], d[1]);
+    const dist = Math.max(Math.abs(L1 - L2) + 0.01, Math.min(L1 + L2 - 0.001, dist0));
+    const base = Math.atan2(d[0], -d[1]) / R;
+    const A = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + dist * dist - L2 * L2) / (2 * L1 * dist)))) / R;
+    const up = base + (bend >= 0 ? A : -A), e = v(up, L1), w = [d[0] - e[0], d[1] - e[1]];
+    return [up, Math.atan2(w[0], -w[1]) / R];
+  }
+  const LEGPT = { knee: L => L[1], ankle: L => L[2], toe: L => L[3], shin: L => lerp2(L[1], L[2], 0.55) };
+
+  /** Ergänzt Defaults und löst die Hand-IK auf (braucht den Boden: tiefster Punkt von Rumpf und Beinen). */
+  function resolve(p) {
+    const q = Object.assign({ a: [180, 180], l: [180, 180], az: [12, 13], lz: [6, 6], fo: 0, ty: 0, py: 0, hy: 0 }, p);
+    if (q.g == null && !q.r && q.f != null) q.g = q.f;   // gleiche Fußstellung beidseitig, wenn nur f angegeben
+    q.r = q.r || q.l; q.c = q.c || 0; q.bz = q.bz || q.az; q.rz = q.rz || q.lz;
+    const j = trunkAndLegs(q), floor = lowest(j), gb = q.gb || [1, 1];
+    const solve = (sg, target, bend) => { const S = shoulder(j, q, sg); return ik([target[0] - S.p[0], target[1] - S.p[1]], bend, S.L1, S.L2); };
+    const handAt = (sg, h) => { const S = shoulder(j, q, sg); return solve(sg, [S.p[0] + h[0], floor - RAD.wrist - (h[1] || 0)], h[2] == null ? 1 : h[2]); };
+    if (q.h) q.a = handAt(1, q.h);
+    if (q.grab && q.grab[0]) q.a = solve(1, LEGPT[q.grab[0]](j.near.leg), gb[0]);
+    if (q.hb) q.b = handAt(-1, q.hb);
+    else if (q.grab && q.grab[1]) q.b = solve(-1, LEGPT[q.grab[1]](j.far.leg), gb[1]);
+    q.b = q.b || q.a;
+    return q;
+  }
+
+  /** Vorwärtskinematik: alle Gelenkpunkte (Becken im Ursprung) einer aufgelösten Pose. */
+  function joints(q) {
+    const j = trunkAndLegs(q);
+    [['near', 1, q.a], ['far', -1, q.b]].forEach(o => {
+      const S = shoulder(j, q, o[1]);
+      j[o[0]].arm = arm(S, o[2]); j[o[0]].armZ = [S.z, S.zE, S.zH];
+    });
+    return j;
+  }
+
+  /** Interpolation zweier aufgelöster Posen (k = 0..1). Winkel werden linear gemischt. */
+  function mix(A, B2, k) {
+    const m = (x, y) => lerp2(x, y, k), hdOf = q => q.hd == null ? q.t + q.c : q.hd;
+    const o = { t: lerp(A.t, B2.t, k), c: lerp(A.c, B2.c, k), hd: lerp(hdOf(A), hdOf(B2), k),
+      a: m(A.a, B2.a), b: m(A.b, B2.b), l: m(A.l, B2.l), r: m(A.r, B2.r),
+      az: m(A.az, B2.az), bz: m(A.bz, B2.bz), lz: m(A.lz, B2.lz), rz: m(A.rz, B2.rz), fo: lerp(A.fo || 0, B2.fo || 0, k),
+      ty: lerp(A.ty || 0, B2.ty || 0, k), py: lerp(A.py || 0, B2.py || 0, k), hy: lerp(A.hy || 0, B2.hy || 0, k),
+      f: lerp(footOf(A, 'near'), footOf(B2, 'near'), k), g: lerp(footOf(A, 'far'), footOf(B2, 'far'), k) };
+    if (A.hn != null || B2.hn != null) o.hnMix = [A.hn, B2.hn, k];
+    return o;
+  }
+  function footOf(q, side) { const f = side === 'near' ? q.f : q.g, s = side === 'near' ? q.l[1] : q.r[1]; return f == null ? s - 90 : f; }
+
+  /** Alle Punkte mit Auflageradius (für Bodenberührung). */
+  function bodyPoints(j) {
+    const out = [];
+    const put = (name, pt, r) => { if (pt) out.push({ name: name, p: pt, r: r }); };
+    put('hip', j.hip, RAD.hip); put('back', j.mid, RAD.mid); put('back', j.neck, RAD.neck); put('head', j.head, RAD.head);
+    ['near', 'far'].forEach(s => {
+      const L = j[s].leg, A = j[s].arm;
+      put('knees', L[1], RAD.knee); put('heels', L[2], RAD.ankle); put('feet', L[3], RAD.toe);
+      if (A) { put('forearms', A[1], RAD.elbow); put('hands', A[2], RAD.wrist); }
+    });
+    return out;
+  }
+  const lowest = j => Math.max.apply(null, bodyPoints(j).map(o => o.p[1] + o.r));
+
+  /** Automatischer Fixpunkt: Hand, wenn sie aufliegt, sonst Fuß (Ferse/Zehen), sonst Knie, sonst Becken. */
+  function autoPin(j) {
+    const low = lowest(j), on = (pt, r) => pt[1] + r >= low - 2;
+    if (on(j.near.arm[2], RAD.wrist)) return 'hand';
+    if (on(j.near.leg[2], RAD.ankle) || on(j.near.leg[3], RAD.toe)) return 'foot';
+    if (on(j.near.leg[1], RAD.knee)) return 'knee';
+    return 'hip';
+  }
+  function pinPoint(j, pin) {
+    return pin === 'hand' ? j.near.arm[2] : pin === 'foot' ? j.near.leg[2] : pin === 'knee' ? j.near.leg[1] : pin === 'head' ? j.head : j.hip;
+  }
+
+  /** Platzierung einer aufgelösten Pose: Verschiebung [ox, oy] in Matten-Koordinaten (Boden y = floorY). */
+  function place(q, floorY) {
+    const j = joints(q), pin = q.pin || autoPin(j), pp = pinPoint(j, pin);
+    return { off: [(q.px || 0) - pp[0], floorY - lowest(j)], pin: pin };
+  }
+
+  /** Selbstprüfung: liefert Abweichungen der geforderten Bodenkontakte (touch). */
+  function check(q) {
+    const j = joints(q), low = lowest(j), probs = [];
+    const byName = {}; bodyPoints(j).forEach(o => { (byName[o.name] = byName[o.name] || []).push(o); });
+    (q.touch || []).forEach(n => {
+      const best = Math.max.apply(null, (byName[n] || []).map(o => o.p[1] + o.r));
+      if (!(low - best <= 2.5)) probs.push(n + ' schwebt ' + (low - best).toFixed(1));
+    });
+    return probs;
+  }
+
+  return { P: P, resolve: resolve, joints: joints, mix: mix, place: place, check: check, bodyPoints: bodyPoints, lowest: lowest, footOf: footOf, lateral: lateral, RAD: RAD, SH: SH, HP: HP, v: v };
+})();
+
+
+/* ===== y30-animation.js ===== */
+/* ==========================================================================
+   y30-animation.js  –  Yoga: 3D-Gliederpuppe als SVG (ohne Bibliotheken)
+   createPlayer(svg, poseIds) -> { show(fromId, toId, k), still(id), placed(id) }
+   k = Fortschritt des Übergangs 0..1 (weich eingeblendet).
+
+   Darstellung:
+   - Körper aus konischen Kapseln (Rumpf, Becken, Schultergürtel, Arme, Hände, Beine, Füße, Kopf mit Gesicht/Haar),
+     echte Tiefe (z) -> leichte Schrägansicht von vorn-oben; nahe Körperseite kräftig, ferne Seite heller.
+   - Wirbelsäule als Wirbelkette (zeigt rund / lang / gebeugt).
+   - Matte, Boden, Kontaktschatten; Wand bei Bedarf.
+   - Zweite Ansicht (Pose-Feld view2: 'front' | 'top') als Einblendung links oben.
+   - Gedehnte Körperregion (Pose-Feld stretch) wird warm hervorgehoben und pulsiert mit dem Atem (CSS-Variable --bs).
+   ========================================================================== */
+App.YAnim = (function () {
+  const NS = 'http://www.w3.org/2000/svg', C = App.Config.yoga, S = C.stage, Y = App.YPose, RAD = Y.RAD, D2R = Math.PI / 180;
+  const el = (parent, tag, attrs) => { const e = document.createElementNS(NS, tag); Object.keys(attrs || {}).forEach(k => e.setAttribute(k, attrs[k])); parent.appendChild(e); return e; };
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const ease = k => k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const angLerp = (a, b, k) => a + ((((b - a) % 360) + 540) % 360 - 180) * k;
+  const angOf = (p, q) => Math.atan2(q[0] - p[0], -(q[1] - p[1])) / D2R;
+  const at = (p, a, d) => { const w = Y.v(a, d); return [p[0] + w[0], p[1] + w[1]]; };
+  const mid2 = (p, q, k) => [lerp(p[0], q[0], k), lerp(p[1], q[1], k)];
+  let uid = 0;
+
+  /* Körperregionen (Pose-Feld stretch) -> Körperteile, Beschriftung */
+  const REG = {
+    hamstrings: ['nThigh', 'fThigh'], calves: ['nShin', 'fShin'], legs: ['nThigh', 'fThigh', 'nShin', 'fShin'],
+    back: ['torsoLow', 'torsoUp', 'spine'], lowback: ['torsoLow', 'spine'], spine: ['spine'],
+    chest: ['torsoUp', 'chest', 'girdle'], belly: ['torsoLow', 'chest'], flanks: ['torsoLow', 'chest'],
+    shoulders: ['girdle', 'nUA', 'fUA'], arms: ['nUA', 'fUA', 'nFA', 'fFA'],
+    hipflexor: ['fThigh', 'pelvis'], hipflexors: ['nThigh', 'fThigh', 'pelvis'], quads: ['nThigh', 'fThigh'], hips: ['pelvis'], neck: ['neck']
+  };
+  const LABEL = { hamstrings: 'Beinrückseiten', calves: 'Waden', legs: 'Beine', back: 'Rücken', lowback: 'unterer Rücken', spine: 'Wirbelsäule',
+    chest: 'Brust', belly: 'Bauch', flanks: 'Flanken', shoulders: 'Schultern', arms: 'Arme', hipflexor: 'Hüftbeuger (hinteres Bein)',
+    hipflexors: 'Hüftbeuger', quads: 'Oberschenkel vorn', hips: 'Gesäß', neck: 'Nacken' };
+  const VIEWNAME = { front: 'von vorn', top: 'von oben' };
+
+  /* Kameras: Welt x = vorn, y = unten (SVG), z = zum Betrachter. Ergebnis [x, y, Tiefe]. */
+  function projector(kind) {
+    if (kind === 'front') return p => [-p[2], p[1], p[0]];
+    if (kind === 'top') return p => [p[0], p[2], -p[1]];
+    const cy = Math.cos(20 * D2R), sy = Math.sin(20 * D2R), cp = Math.cos(13 * D2R), sp = Math.sin(13 * D2R);
+    return p => { const x = p[0] * cy - p[2] * sy, z = p[0] * sy + p[2] * cy, y = p[1] - S.floorY; return [x, y * cp + z * sp + S.floorY, z * cp - y * sp]; };
+  }
+
+  /* ---------- Pfade ---------- */
+  const f1 = n => n.toFixed(1);
+  function circPath(c, r) {
+    const pts = [];
+    for (let i = 0; i < 18; i++) { const t = i / 18 * 2 * Math.PI; pts.push(f1(c[0] + Math.cos(t) * r) + ' ' + f1(c[1] + Math.sin(t) * r)); }
+    return 'M' + pts.join('L') + 'Z';
+  }
+  /** Konische Kapsel (zwei Kreise + äußere Tangenten) als Polygon. */
+  function capPath(a, b, r1, r2) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+    if (L < Math.abs(r1 - r2) + 0.05) return circPath(r1 >= r2 ? a : b, Math.max(r1, r2));
+    const th = Math.atan2(dy, dx), sa = (r1 - r2) / L, be = Math.atan2(Math.sqrt(1 - sa * sa), sa), pts = [];
+    const arc = (c, r, a0, a1) => { const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 0.36)); for (let i = 0; i <= n; i++) { const t = a0 + (a1 - a0) * i / n; pts.push(f1(c[0] + Math.cos(t) * r) + ' ' + f1(c[1] + Math.sin(t) * r)); } };
+    arc(b, r2, th + be, th - be); arc(a, r1, th - be, th + be - 2 * Math.PI);
+    return 'M' + pts.join('L') + 'Z';
+  }
+
+  /* ---------- 3D-Modell einer (gemischten) Pose ---------- */
+  /** Liefert Kapseln (Welt-Koordinaten), Kopf-Daten, Kontaktpunkte, Wirbelsäule. off = Verschiebung auf die Matte. */
+  function model(q, j, off) {
+    const W = (p, z) => [p[0] + off[0], p[1] + off[1], z || 0];
+    const floorB = S.floorY - off[1];
+    const parts = [], contacts = [];
+    const cap = (key, a, b, r1, r2, side, torso) => parts.push({ key: key, a: a, b: b, r1: r1, r2: r2, side: side, torso: !!torso });
+    const ct = (p, r) => contacts.push({ p: p, r: r });
+    /* Rumpf */
+    /* Becken, Brustkorb und Schultergürtel folgen den Drehungen (py, ty): Gelenkpunkte kommen aus y10 */
+    const chest = mid2(j.mid, j.neck, 0.55), upAng = q.t + (q.c || 0);
+    const cN = Y.lateral(chest, upAng, q.ty || 0, 4.8, 1), cF = Y.lateral(chest, upAng, q.ty || 0, 4.8, -1);
+    cap('pelvis', W(j.near.leg[0], j.near.legZ[0]), W(j.far.leg[0], j.far.legZ[0]), 7.4, 7.4, 'c', true);
+    cap('torsoLow', W(j.hip), W(j.mid), RAD.hip, RAD.mid, 'c', true);
+    cap('chest', W(cN.p, cN.z), W(cF.p, cF.z), 6.8, 6.8, 'c', true);
+    cap('torsoUp', W(j.mid), W(j.neck), RAD.mid, RAD.neck, 'c', true);
+    cap('girdle', W(j.near.arm[0], j.near.armZ[0]), W(j.far.arm[0], j.far.armZ[0]), 5, 5, 'c', true);
+    cap('neck', W(j.neck), W(j.head), 3.9, 3.6, 'c');
+    ct(W(j.hip), RAD.hip); ct(W(j.mid), RAD.mid); ct(W(j.neck), RAD.neck); ct(W(j.head), RAD.head);
+    /* Seiten: n = nah (+z), f = fern (-z) */
+    [['n', 1, j.near, 'near'], ['f', -1, j.far, 'far']].forEach(o => {
+      const s = o[0], sg = o[1], A = o[2].arm, L = o[2].leg;
+      // Arm + Hand
+      const fore = angOf(A[1], A[2]), hgt = floorB - (A[2][1] + RAD.wrist);
+      const auto = angLerp(fore, 90, clamp(1 - hgt / 5, 0, 1));
+      let hn = q.hn != null ? q.hn : auto;
+      if (q.hnMix) hn = angLerp(q.hnMix[0] != null ? q.hnMix[0] : auto, q.hnMix[1] != null ? q.hnMix[1] : auto, q.hnMix[2]);
+      const AZ = o[2].armZ, LZ = o[2].legZ, zE = AZ[1], zH = AZ[2];
+      const sh = W(A[0], AZ[0]), el2 = W(A[1], zE), wr = W(A[2], zH), kn = W(at(A[2], hn, 5.2), zH), tip = W(at(A[2], hn, 9), zH);
+      cap(s + 'UA', sh, el2, 4.1, 3.3, s); cap(s + 'FA', el2, wr, 3.3, RAD.wrist, s);
+      cap(s + 'Palm', wr, kn, 2.7, 2.5, s); cap(s + 'Fing', kn, tip, 2.2, 1.6, s);
+      ct(el2, RAD.elbow); ct(wr, RAD.wrist); ct(tip, 1.6);
+      // Bein + Fuß
+      const f = Y.footOf(q, o[3]), zK = LZ[1], zA = LZ[2], zT = LZ[3];
+      const sole = at(L[2], f + 90, 1.1), heel = at(sole, f, -2.2), ball = at(sole, f, 7.4);
+      const hp = W(L[0], LZ[0]), knee = W(L[1], zK), ank = W(L[2], zA), bl = W(ball, lerp(zA, zT, 0.7)), toe = W(L[3], zT);
+      cap(s + 'Thigh', hp, knee, 6.4, RAD.knee, s); cap(s + 'Shin', knee, ank, RAD.knee, RAD.ankle, s);
+      cap(s + 'Heel', W(heel, zA), bl, 2.2, 2.2, s); cap(s + 'Instep', ank, bl, 3, 2.2, s); cap(s + 'Toes', bl, toe, RAD.toe, 1.8, s);
+      ct(knee, RAD.knee); ct(ank, RAD.ankle); ct(toe, RAD.toe); ct(W(heel, zA), 2.2);
+    });
+    /* Kopf: Mitte, Blickrichtung (hd + 90) und Scheitelrichtung (hd) */
+    const hd = q.hd == null ? q.t + q.c : q.hd;
+    /* face(vor, seitlich, hoch): Punkt am Kopf; Kopfdrehung hy dreht Blickrichtung und Ohren um die Scheitelachse */
+    const hyR = (q.hy || 0) * D2R, Fw = Y.v(hd + 90, 1), Up = Y.v(hd, 1);
+    const face = (fw, side, up) => {
+      const cf = Math.cos(hyR), sf = Math.sin(hyR);
+      const x = Fw[0] * (fw * cf + side * sf) + Up[0] * (up || 0), y = Fw[1] * (fw * cf + side * sf) + Up[1] * (up || 0), z = -fw * sf + side * cf;
+      return W([j.head[0] + x, j.head[1] + y], z);
+    };
+    const head = { c: W(j.head), hd: hd, at: (dirA, d, z) => W(at(j.head, dirA, d), z), face: face };
+    /* Wirbelsäule: Bogen Becken -> Nacken (durch Rückenmitte), etwas zur Rückseite versetzt */
+    const ctrl = [2 * j.mid[0] - (j.hip[0] + j.neck[0]) / 2, 2 * j.mid[1] - (j.hip[1] + j.neck[1]) / 2], spine = [];
+    const bez = u => [(1 - u) * (1 - u) * j.hip[0] + 2 * (1 - u) * u * ctrl[0] + u * u * j.neck[0], (1 - u) * (1 - u) * j.hip[1] + 2 * (1 - u) * u * ctrl[1] + u * u * j.neck[1]];
+    for (let i = 0; i <= 11; i++) {
+      const u = 0.04 + i / 11 * 0.96, p = bez(u), p2 = bez(Math.min(1, u + 0.02)), p0 = bez(Math.max(0, u - 0.02)), tg = angOf(p0, p2);
+      spine.push({ p: W(at(p, tg - 90, lerp(RAD.hip, RAD.neck, u) * 0.4)), r: lerp(1.8, 1.35, u) });
+    }
+    spine.push({ p: W(at(mid2(j.neck, j.head, 0.25), hd - 90, 1.5)), r: 1.35 }, { p: W(at(mid2(j.neck, j.head, 0.45), hd - 90, 1.3)), r: 1.25 });
+    return { parts: parts, head: head, contacts: contacts, spine: spine };
+  }
+
+  /* ---------- eine Ansicht (Hauptansicht oder Einblendung) ---------- */
+  function makeView(parent, kind, gid) {
+    const proj = projector(kind), main = kind === 'main';
+    const gShadow = main ? el(parent, 'g', { 'class': 'y-shadows' }) : null;
+    const g = el(parent, 'g', { 'class': 'y-body' }), pool = {}, shadows = [];
+    let order = '';
+    const fillOf = side => 'url(#' + gid + '-' + side + ')';
+    const node = (key, tag, cls) => pool[key] || (pool[key] = el(g, tag || 'path', { 'class': cls || 'y-p' }));
+
+    function draw(M, hot) {
+      const items = [];
+      const add = (key, d, depth, fill, cls) => items.push({ key: key, d: d, depth: depth, fill: fill, cls: cls });
+      /* Rumpf als eine Fläche (Umriss nur außen), dazu Glieder */
+      let tD = '', tz = 0, tn = 0;
+      M.parts.forEach(pt => {
+        const a = proj(pt.a), b = proj(pt.b), d = capPath(a, b, pt.r1, pt.r2), z = (a[2] + b[2]) / 2;
+        pt.d = d; pt.z = z;
+        if (pt.torso) { tD += d; if (pt.key !== 'girdle' && pt.key !== 'pelvis' && pt.key !== 'chest') { tz += z; tn++; } }
+        else add(pt.key, d, z, fillOf(pt.side));
+      });
+      const torsoZ = tz / tn;
+      add('torso', tD, torsoZ, fillOf('c'));
+      /* Hervorhebung (gedehnte Region) */
+      M.parts.forEach(pt => { if (hot[pt.key]) add('hot-' + pt.key, pt.d, (pt.torso ? torsoZ : pt.z) + 0.02, fillOf('h'), 'y-hot'); });
+      /* Kopf */
+      const H = M.head, hc = proj(H.c), hz = hc[2], R0 = RAD.head;
+      add('head', circPath(hc, R0), hz, fillOf('c'));
+      const nose = proj(H.face(R0 - 0.6, 0, 0));
+      if (nose[2] > hz - 4) add('nose', circPath(nose, 2), Math.max(nose[2], hz + 0.01), fillOf('c'));
+      [1, -1].forEach(sg => {
+        const eye = proj(H.face(6.6, sg * 3.6, 0)), ey2 = [eye[0], eye[1]], up = proj(H.at(H.hd, 2.4, 0));
+        const e2 = [ey2[0] + (up[0] - hc[0]), ey2[1] + (up[1] - hc[1])];
+        if (eye[2] > hz + 1) add('eye' + sg, circPath(e2, 1.15), eye[2] + 0.02, null, 'y-eye');
+        const ear = proj(H.face(0, sg * (R0 - 0.5), -0.5));
+        if (ear[2] > hz + 1) add('ear' + sg, circPath(ear, 2.3), ear[2], fillOf('c'));
+      });
+      { // Haar: Kappe zur Scheitel-/Hinterkopfseite
+        const up = proj(H.at(H.hd, R0, 0)), fw = proj(H.face(R0, 0, 0));
+        const cx = (up[0] - hc[0]) - 0.75 * (fw[0] - hc[0]), cy = (up[1] - hc[1]) - 0.75 * (fw[1] - hc[1]);
+        const th = Math.atan2(cy, cx), pts = [];
+        for (let i = 0; i <= 12; i++) { const t = th - 1.5 + 3 * i / 12; pts.push(f1(hc[0] + Math.cos(t) * (R0 + 0.4)) + ' ' + f1(hc[1] + Math.sin(t) * (R0 + 0.4))); }
+        add('hair', 'M' + pts.join('L') + 'Z', hz + 0.015, null, 'y-hair');
+      }
+      /* Wirbelsäule (Röntgenblick, nur Hauptansicht) */
+      if (main) add('spine', M.spine.map(v => circPath(proj(v.p), v.r)).join(''), torsoZ + 0.03, null, hot.spine ? 'y-vert hot' : 'y-vert');
+
+      /* Zeichnen in Tiefenreihenfolge */
+      items.forEach((it, i) => { it.i = i; });
+      items.sort((x, y) => x.depth - y.depth || x.i - y.i);
+      const used = {};
+      items.forEach(it => {
+        const n = node(it.key); used[it.key] = 1;
+        n.setAttribute('d', it.d);
+        const cls = it.cls || 'y-p'; if (n.getAttribute('class') !== cls) n.setAttribute('class', cls);
+        if (it.fill) { if (n.getAttribute('fill') !== it.fill) n.setAttribute('fill', it.fill); } else if (n.hasAttribute('fill')) n.removeAttribute('fill');
+      });
+      Object.keys(pool).forEach(k => { if (!used[k]) pool[k].setAttribute('d', ''); });
+      const ord = items.map(it => it.key).join(',');
+      if (ord !== order) { order = ord; items.forEach(it => g.appendChild(pool[it.key])); }
+
+      /* Kontaktschatten auf dem Boden */
+      if (gShadow) {
+        let n = 0;
+        M.contacts.forEach(c => {
+          const h = S.floorY - (c.p[1] + c.r);
+          if (h > 14) return;
+          const p = proj([c.p[0], S.floorY, c.p[2]]), rx = c.r * 1.3 + 1;
+          const e = shadows[n] || (shadows[n] = el(gShadow, 'ellipse', { 'class': 'y-shadow' })); n++;
+          e.setAttribute('cx', f1(p[0])); e.setAttribute('cy', f1(p[1])); e.setAttribute('rx', f1(rx)); e.setAttribute('ry', f1(rx * 0.3));
+          e.setAttribute('opacity', (0.3 * (1 - Math.max(0, h) / 14)).toFixed(2));
+        });
+        for (let i = n; i < shadows.length; i++) shadows[i].setAttribute('rx', 0);
+      }
+    }
+    return { draw: draw, proj: proj, g: g };
+  }
+
+  /* ---------- Platzierung der Haltungen ---------- */
+  function placed(id) {
+    const d = App.YData.byId[id], q = d.resolved, pl = Y.place(q, S.floorY), j = Y.joints(q);
+    let minX = 1e9, maxX = -1e9;
+    Y.bodyPoints(j).forEach(o => { minX = Math.min(minX, o.p[0] + pl.off[0] - o.r); maxX = Math.max(maxX, o.p[0] + pl.off[0] + o.r); });
+    return { q: q, off: pl.off, cx: (minX + maxX) / 2, minX: minX, maxX: maxX, wall: d.wall, stretch: d.stretch || [], view2: d.view2 || null };
+  }
+
+  function createPlayer(svg, poseIds, opts) {
+    svg.textContent = '';
+    const gid = 'yg' + (++uid), cache = {}, get = id => cache[id] || (cache[id] = placed(id));
+    let lo = 1e9, hi = -1e9;
+    (poseIds || Object.keys(App.YData.byId)).forEach(id => { const p = get(id); lo = Math.min(lo, p.minX); hi = Math.max(hi, p.maxX); });
+    if (opts && opts.span) { lo = opts.span[0]; hi = opts.span[1]; }
+    { const m = (lo + hi) / 2, half = Math.max(70, (hi - lo) / 2 + 22); lo = m - half; hi = m + half; }   // Matte ≈ 1,8 m lang
+    /* Farbverläufe (Licht von oben) */
+    const defs = el(svg, 'defs');
+    [['n', 'n'], ['f', 'f'], ['c', 'c'], ['h', 'h']].forEach(o => {
+      const lg = el(defs, 'linearGradient', { id: gid + '-' + o[0], x1: 0, y1: 0, x2: 0.3, y2: 1 });
+      el(lg, 'stop', { offset: 0, 'class': 'ys-' + o[1] + '1' }); el(lg, 'stop', { offset: 1, 'class': 'ys-' + o[1] + '2' });
+    });
+    const clip = el(el(defs, 'clipPath', { id: gid + '-clip' }), 'rect', { x: 6, y: 6, width: 100, height: 78, rx: 10 });
+    const proj = projector('main'), F = S.floorY, MW = 22, ZOOM = 1.18, VW = S.w / ZOOM, VH = S.h / ZOOM;
+    const poly = (e, pts) => e.setAttribute('points', pts.map(p => { const s = proj(p); return f1(s[0]) + ',' + f1(s[1]); }).join(' '));
+    /* Boden, Wand, Matte */
+    const fg = el(defs, 'linearGradient', { id: gid + '-fl', x1: 0, y1: 0, x2: 0, y2: 1 });
+    el(fg, 'stop', { offset: 0, 'class': 'ys-fl', 'stop-opacity': 0 }); el(fg, 'stop', { offset: 0.35, 'class': 'ys-fl', 'stop-opacity': 0.9 }); el(fg, 'stop', { offset: 1, 'class': 'ys-fl', 'stop-opacity': 1 });
+    const gFloor = el(svg, 'rect', { 'class': 'y-floor', fill: 'url(#' + gid + '-fl)', height: 200 });   // Boden mit waagrechtem Horizont
+    const gWall = el(svg, 'polygon', { 'class': 'y-wall' });
+    const gMatSide = el(svg, 'polygon', { 'class': 'y-matside' });
+    poly(gMatSide, [[lo, F, MW], [hi, F, MW], [hi, F + 2.5, MW], [lo, F + 2.5, MW]]);
+    const gMatEnd = el(svg, 'polygon', { 'class': 'y-matside' });
+    poly(gMatEnd, [[hi, F, -MW], [hi, F, MW], [hi, F + 2.5, MW], [hi, F + 2.5, -MW]]);
+    const gMat = el(svg, 'polygon', { 'class': 'y-mat' });
+    poly(gMat, [[lo, F, -MW], [hi, F, -MW], [hi, F, MW], [lo, F, MW]]);
+    const gLines = el(svg, 'g', { 'class': 'y-matlines' });
+    for (let x = Math.ceil((lo + 8) / 30) * 30; x <= hi - 8; x += 30) {
+      const a = proj([x, F, -MW + 3]), b = proj([x, F, MW - 3]);
+      el(gLines, 'line', { x1: f1(a[0]), y1: f1(a[1]), x2: f1(b[0]), y2: f1(b[1]) });
+    }
+    const gProps = el(svg, 'g', { 'class': 'y-props' });   // Zusatzobjekte hinter der Figur (Wand, Stufe, Rolle ...)
+    const mainView = makeView(svg, 'main', gid);
+    const gFront = el(svg, 'g', { 'class': 'y-front' });   // Zusatzobjekte vor der Figur (Gewichte)
+    /* Einblendungen in Bildschirm-Koordinaten (wandern mit der Kamera) */
+    const gUI = el(svg, 'g', { 'class': 'y-ui' });
+    const gInset = el(gUI, 'g', { 'class': 'y-inset' });
+    el(gInset, 'rect', { 'class': 'y-inbox', x: 6, y: 6, width: 100, height: 78, rx: 10 });
+    const gInClip = el(gInset, 'g', { 'clip-path': 'url(#' + gid + '-clip)' });
+    const gInWorld = el(gInClip, 'g');
+    const gInFloor = el(gInWorld, 'rect', { 'class': 'y-mat' });
+    const views = { front: makeView(gInWorld, 'front', gid), top: makeView(gInWorld, 'top', gid) };
+    const inLabel = el(gInset, 'text', { 'class': 'y-inlabel', x: 12, y: 79 });
+    const gLegend = el(gUI, 'g', { 'class': 'y-legend' });
+    el(gLegend, 'circle', { cx: 12, cy: 0, r: 5, fill: 'url(#' + gid + '-h)' });
+    const legTxt = el(gLegend, 'text', { x: 20, y: 4.5 });
+
+    /** Zeichnet den Übergang von Haltung fromId nach toId (k = 0..1). */
+    function show(fromId, toId, k, ext) {
+      const A = get(fromId), B = get(toId || fromId), e = ease(k == null ? 1 : k);
+      const q = e <= 0 ? A.q : e >= 1 ? B.q : Y.mix(A.q, B.q, e), j = Y.joints(q);
+      let off = [lerp(A.off[0], B.off[0], e), S.floorY - Y.lowest(j)], cx = lerp(A.cx, B.cx, e);
+      if (ext && ext.adjust) { const r = ext.adjust(q, j, off, e); off = r.off; if (r.cx != null) cx = r.cx; }
+      const M = model(q, j, off), T = e < 0.5 ? A : B;
+      /* Kamera folgt der Figur */
+      const c = proj([cx, F, 0]), vx = c[0] - VW / 2, vy = c[1] - VH * 0.9;
+      svg.setAttribute('viewBox', f1(vx) + ' ' + f1(vy) + ' ' + f1(VW) + ' ' + f1(VH));
+      gUI.setAttribute('transform', 'translate(' + f1(vx) + ' ' + f1(vy) + ') scale(' + (1 / ZOOM) + ')');
+      gFloor.setAttribute('x', f1(vx)); gFloor.setAttribute('width', f1(VW)); gFloor.setAttribute('y', f1(c[1] - 34));
+      /* Wand (nur hintere Hälfte, damit sie die Beine nicht verdeckt) */
+      const wd = A.wall != null ? A.wall : B.wall;
+      if (wd == null) gWall.setAttribute('points', '');
+      else { const wx = off[0] + j.hip[0] + wd; poly(gWall, [[wx, F + 2.5, -70], [wx, F - 115, -70], [wx, F - 115, -2], [wx, F + 2.5, -2]]); }
+      /* gedehnte Region */
+      const hot = {}, names = [];
+      T.stretch.forEach(r => { (REG[r] || []).forEach(p => { hot[p] = 1; }); if (LABEL[r]) names.push(LABEL[r]); });
+      mainView.draw(M, hot);
+      if (ext && ext.decorate) { gProps.textContent = ''; gFront.textContent = ''; ext.decorate({ proj: proj, F: F, off: off, j: j, q: q, gProps: gProps, gFront: gFront, el: el, f1: f1, capPath: capPath, circPath: circPath, MW: MW }); }
+      gLegend.style.display = names.length ? '' : 'none';
+      /* Legende: große Schrift (kleine Handys), bei Bedarf umbrechen */
+      const lines = [], full = names.length ? 'Dehnung: ' + names.join(' · ') : '';
+      if (full.length <= 30) lines.push(full);
+      else { let cur = 'Dehnung:'; names.forEach((n, i) => { const add = (i ? ' · ' : ' ') + n; if ((cur + add).length > 30 && i) { lines.push(cur); cur = n; } else cur += add; }); lines.push(cur); }
+      if (legTxt._t !== lines.join('|')) {
+        legTxt._t = lines.join('|'); legTxt.textContent = '';
+        lines.forEach((t, i) => { const s = el(legTxt, 'tspan', { x: 20, dy: i ? 14 : 0 }); s.textContent = t; });
+      }
+      /* zweite Ansicht */
+      const v2 = B.view2 && (e >= 0.5 || !A.view2) ? B.view2 : A.view2 || B.view2;
+      gInset.style.display = v2 ? '' : 'none';
+      gLegend.setAttribute('transform', 'translate(0 ' + (v2 ? 98 : 14) + ')');
+      Object.keys(views).forEach(n => { views[n].g.style.display = n === v2 ? '' : 'none'; });
+      if (v2) {
+        const V = views[v2]; V.draw(M, hot);
+        inLabel.textContent = VIEWNAME[v2];
+        let s, tx, ty;
+        if (v2 === 'front') {
+          s = 0.42; tx = 56 - s * (-0); ty = 72 - s * (F + 2.5);
+          const hx = V.proj(M.contacts[0].p)[0]; tx = 56 - s * hx;
+          gInFloor.setAttribute('x', f1(hx - MW - 4)); gInFloor.setAttribute('y', F); gInFloor.setAttribute('width', 2 * MW + 8); gInFloor.setAttribute('height', 2.5);
+        } else {
+          let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+          M.contacts.forEach(c2 => { const p = V.proj(c2.p); x0 = Math.min(x0, p[0] - c2.r); x1 = Math.max(x1, p[0] + c2.r); y0 = Math.min(y0, p[1] - c2.r); y1 = Math.max(y1, p[1] + c2.r); });
+          s = Math.min(0.5, 88 / (x1 - x0 + 8), 60 / (y1 - y0 + 8)); tx = 56 - s * (x0 + x1) / 2; ty = 43 - s * (y0 + y1) / 2;
+          gInFloor.setAttribute('x', f1(lo)); gInFloor.setAttribute('y', -MW); gInFloor.setAttribute('width', f1(hi - lo)); gInFloor.setAttribute('height', 2 * MW);
+        }
+        gInWorld.setAttribute('transform', 'translate(' + f1(tx) + ' ' + f1(ty) + ') scale(' + s + ')');
+      }
+    }
+    return { show: show, still: id => show(id, id, 1), placed: get };
+  }
+
+  return { createPlayer: createPlayer, ease: ease, REG: REG, LABEL: LABEL };
+})();
+
+
 /* ===== 40-animation.js ===== */
 /* ==========================================================================
    40-animation.js  –  ANIMATION: SVG-Strichfigur (reines SVG, keine Bilder)
@@ -1586,7 +2099,7 @@ App.Animation = (function () {
   const poly = (e, pts) => e.setAttribute('points', pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' '));
   const dir = (ang, len) => [Math.sin(ang * R) * len, -Math.cos(ang * R) * len];
 
-  function createPlayer(svg) {
+  function createStick(svg) {
     svg.setAttribute('viewBox', '0 0 ' + C.stage.w + ' ' + C.stage.h);
     svg.textContent = '';
     const g = {
@@ -1705,6 +2218,114 @@ App.Animation = (function () {
     return { setExercise: setExercise, render: render };
   }
 
+  /** Animationsstil wählbar (Profil -> Einstellungen): 'stick' = Strichfigur, 'yoga' = 3D-Gliederpuppe (45-animation-yoga.js). */
+  const styleNow = () => { try { return App.Store.settings().animStyle === 'yoga' && App.AnimationYoga ? 'yoga' : 'stick'; } catch (e) { return 'stick'; } };
+  function createPlayer(svg) {
+    let impl = null, last = 0;
+    return {
+      setExercise: function (e) { impl = (styleNow() === 'yoga' ? App.AnimationYoga : { createPlayer: createStick }).createPlayer(svg); impl.setExercise(e); impl.render(last); },
+      render: function (p) { last = p; if (impl) impl.render(p); }
+    };
+  }
+
+  return { createPlayer: createPlayer, createStick: createStick };
+})();
+
+
+/* ===== 45-animation-yoga.js ===== */
+/* ==========================================================================
+   45-animation-yoga.js  –  ANIMATION im Yoga-Stil (3D-Gliederpuppe, Matte, Schatten)
+   Gleiche Schnittstelle wie die Strichfigur (40-animation.js): createPlayer(svg) -> { setExercise(ex), render(p) }.
+   Die Strichfigur-Posen (05-pose.js) werden auf das Körpermodell der Yoga-App (y10-body.js) abgebildet und mit dem
+   Zeichner der Yoga-App (y30-animation.js) gerendert. Winkelkonvention ist identisch (0 = oben, 90 = vorn).
+   - Frontalansicht (view 'front'): Oberkörper, Becken und Kopf werden zum Betrachter gedreht (ty/py/hy = -90).
+   - Pose-Feld y (Zehenstand): hebt die Figur an.
+   - Zubehör (Wand, Stufe, Stange, Gewichte, Seil, Faszienrolle) wird als Zusatzobjekt in die 3D-Szene gezeichnet.
+   - Faszienrolle: Körperstelle liegt fest auf der Rolle (wie in der Strichfigur), die Figur gleitet darüber.
+   ========================================================================== */
+App.AnimationYoga = (function () {
+  const Y = App.YPose, YA = App.YAnim, S = App.Config.yoga.stage, lerp = (a, b, k) => a + (b - a) * k;
+  App.YData = App.YData || { byId: {} };
+  const ROLL_R = 8, ROLL_Y = 21, ROLL_Z = 14;   // Rollenradius, Höhe der Körperlinie über dem Boden, halbe Rollenbreite
+  const SEG = { shin: j => [j.near.leg[1], j.near.leg[2]], thigh: j => [j.near.leg[0], j.near.leg[1]], torso: j => [j.hip, j.neck],
+    upperArm: j => [j.near.arm[0], j.near.arm[1]], foreArm: j => [j.near.arm[1], j.near.arm[2]] };
+
+  /** Strichfigur-Pose (aufgelöst) -> Yoga-Pose (aufgelöst). */
+  function toPose(p, front) {
+    const o = { a: p.a, b: p.b, l: p.l, r: p.r, hd: p.hd };
+    if (front) { o.ty = -90; o.py = -90; o.hy = -90; }
+    return Y.resolve(Y.P(p.t, o));
+  }
+
+  function createPlayer(svg) {
+    let pl = null, A = null, B = null, ids = null, roll = null, props = [], pa = null, pb = null, jA = null, jB = null;
+
+    function setExercise(e) {
+      const sa = e.svgAnimation, front = sa.view === 'front';
+      A = App.Pose.resolve(sa.a); B = App.Pose.resolve(sa.b);
+      ids = ['t_' + e.id + '_a', 't_' + e.id + '_b'];
+      App.YData.byId[ids[0]] = { resolved: toPose(A, front) }; App.YData.byId[ids[1]] = { resolved: toPose(B, front) };
+      roll = sa.anchor === 'roller' && sa.roll ? sa.roll : null; props = sa.props || [];
+      pl = YA.createPlayer(svg, ids, roll ? { span: [-95, 95] } : null);
+      pa = pl.placed(ids[0]); pb = pl.placed(ids[1]); jA = Y.joints(pa.q); jB = Y.joints(pb.q);
+      render(0);
+    }
+
+    /** Platzierung je Bild: Zehenstand (y) und Faszienrolle. */
+    function adjust(k) {
+      return function (q, j, off) {
+        if (roll) {
+          const s = SEG[roll.seg](j), f = roll.f[0] + (roll.f[1] - roll.f[0]) * k, c = [lerp(s[0][0], s[1][0], f), lerp(s[0][1], s[1][1], f)];
+          return { off: [-c[0], S.floorY - ROLL_Y - c[1]], cx: 0 };
+        }
+        return { off: [off[0], off[1] + lerp(A.y || 0, B.y || 0, k)] };
+      };
+    }
+
+    /** Zusatzobjekte in die 3D-Szene zeichnen. */
+    function decorate() {
+      return function (c) {
+        const P = c.proj, F = c.F, el = c.el, f1 = c.f1, off = c.off, j = c.j;
+        const sp = p => { const s = P(p); return f1(s[0]) + ',' + f1(s[1]); };
+        const poly = (g, cls, pts) => el(g, 'polygon', { 'class': cls, points: pts.map(sp).join(' ') });
+        const wp = (p, z) => [p[0] + off[0], p[1] + off[1], z || 0];
+        const hand = [wp(j.near.arm[2], j.near.armZ[2]), wp(j.far.arm[2], j.far.armZ[2])];
+        if (roll) {
+          const g = c.gProps, cy = F - ROLL_R, a = P([0, cy, -ROLL_Z]), b = P([0, cy, ROLL_Z]);
+          el(g, 'path', { 'class': 'y-roller', d: c.capPath(a, b, ROLL_R, ROLL_R) });
+          const ang = ((off[0] - pa.off[0]) / ROLL_R) * 0.9, m = [Math.sin(ang) * (ROLL_R - 2), Math.cos(ang) * (ROLL_R - 2)], ctr = P([0, cy, ROLL_Z]);
+          el(g, 'line', { 'class': 'y-rollmark', x1: f1(ctr[0] - m[0]), y1: f1(ctr[1] - m[1]), x2: f1(ctr[0] + m[0]), y2: f1(ctr[1] + m[1]) });
+        }
+        props.forEach(function (pr) {
+          if (pr === 'wall') { const x = pa.minX - 3; poly(c.gProps, 'y-wall', [[x, F + 2.5, -70], [x, F - 115, -70], [x, F - 115, -2], [x, F + 2.5, -2]]); }
+          else if (pr === 'wallB') { const x = pb.off[0] + jB.near.arm[2][0] + 3; poly(c.gProps, 'y-wall', [[x, F + 2.5, -70], [x, F - 115, -70], [x, F - 115, -2], [x, F + 2.5, -2]]); }
+          else if (pr === 'step') {
+            const an = [jA.near.leg[2][0] + pa.off[0], jA.near.leg[2][1] + pa.off[1]], top = Math.min(F - 4, an[1] + 4.5), x0 = an[0] - 22, x1 = an[0] + 22, z = 14;
+            poly(c.gProps, 'y-box2', [[x1, top, -z], [x1, top, z], [x1, F, z], [x1, F, -z]]);
+            poly(c.gProps, 'y-box', [[x0, top, z], [x1, top, z], [x1, F, z], [x0, F, z]]);
+            poly(c.gProps, 'y-box', [[x0, top, -z], [x1, top, -z], [x1, top, z], [x0, top, z]]);
+          } else if (pr === 'bar') {
+            const h = [jA.near.arm[2][0] + pa.off[0], jA.near.arm[2][1] + pa.off[1] - 2], a = P([h[0], h[1], -22]), b = P([h[0], h[1], 22]);
+            el(c.gProps, 'line', { 'class': 'y-bar', x1: f1(a[0]), y1: f1(a[1]), x2: f1(b[0]), y2: f1(b[1]) });
+          } else if (pr === 'kb') { const s = P([hand[0][0], hand[0][1] + 4, hand[0][2]]); el(c.gFront, 'circle', { 'class': 'y-weight', r: 6.5, cx: f1(s[0]), cy: f1(s[1]) }); }
+          else if (pr === 'dumbbell') hand.forEach(h => { const s = P([h[0], h[1] + 1, h[2]]); el(c.gFront, 'circle', { 'class': 'y-weight', r: 4.6, cx: f1(s[0]), cy: f1(s[1]) }); });
+          else if (pr.rope) {
+            const hp = [jA.hip[0] + pa.off[0], jA.hip[1] + pa.off[1]], an = P([hp[0] + (pr.rope[0] - 150), F - (160 - pr.rope[1]), 0]), s = P(hand[0]);
+            el(c.gProps, 'line', { 'class': 'y-rope', x1: f1(s[0]), y1: f1(s[1]), x2: f1(an[0]), y2: f1(an[1]) });
+            el(c.gProps, 'circle', { 'class': 'y-weight', r: 3, cx: f1(an[0]), cy: f1(an[1]) });
+          }
+        });
+      };
+    }
+
+    function render(p) {
+      if (!pl) return;
+      const k = Math.max(0, Math.min(1, p)), e = YA.ease(k);
+      pl.show(ids[0], ids[1], k, { adjust: adjust(e), decorate: decorate() });
+    }
+    return { setExercise: setExercise, render: render };
+  }
+
   return { createPlayer: createPlayer };
 })();
 
@@ -1792,7 +2413,7 @@ App.Profile = (function () {
 
 App.Store = (function () {
   const KEY = App.Profile.storageKey(), DEV = App.Config.storageKey;   // KEY: Daten je Profil, DEV: Geräteeinstellungen (Ton)
-  const defaults = () => ({ version: 1, updatedAt: 0, settings: { areas: ['upper'], style: 'kieser', kieserSeconds: App.Config.kieser.def, classicSets: App.Config.classic.sets.def, classicSeconds: App.Config.classic.seconds.def,
+  const defaults = () => ({ version: 1, updatedAt: 0, settings: { animStyle: 'stick', areas: ['upper'], style: 'kieser', kieserSeconds: App.Config.kieser.def, classicSets: App.Config.classic.sets.def, classicSeconds: App.Config.classic.seconds.def,
       circuitRounds: App.Config.circuit.rounds.def, circuitSeconds: App.Config.circuit.seconds.def,
       hiitRounds: App.Config.hiit.rounds.def, hiitWork: App.Config.hiit.work.def, hiitRest: App.Config.hiit.rest.def, programType: 'random', sound: false },
     sessions: [], favorites: [], weights: {}, ratings: {}, levels: {}, sides: {} });   // sides: { id: { on: true|false, t } } = Seitenwechsel-Markierung (überschreibt die Voreinstellung)
@@ -2163,6 +2784,8 @@ App.UI = (function () {
     renderStyleOpts(st);
     const pt = $('ptype'); pt.textContent = '';
     PTYPES.forEach(p => pt.appendChild(btn(p.label, 'choice', st.programType === p.id, () => { S.setSettings({ programType: p.id }); renderHome(); })));
+    const as = $('animStyle'); as.textContent = '';
+    [['stick', '✏️ Strichfigur'], ['yoga', '🧘 Yoga-Stil (3D)']].forEach(o => as.appendChild(btn(o[1], 'choice', (S.settings().animStyle || 'stick') === o[0], () => { S.setSettings({ animStyle: o[0] }); renderHome(); })));
     $('sound').checked = S.sound();
     updateSummary();
     const st2 = $('stretches'); st2.textContent = '';
@@ -2798,6 +3421,15 @@ App.SelfTest = (function () {
     const ankle = p => { pl.render(p); const pts = svg.querySelectorAll('polyline')[2].getAttribute('points').trim().split(' '); return pts[pts.length - 1].split(',').map(Number); };
     const a0 = ankle(0), a5 = ankle(0.5), a1 = ankle(1);
     check('Kniebeuge: Fuß bleibt am Boden und an derselben Stelle', [a5, a1].every(a => Math.abs(a[0] - a0[0]) < 0.2 && Math.abs(a[1] - a0[1]) < 0.2), a0 + ' / ' + a5 + ' / ' + a1);
+
+    // Yoga-Stil: alle Übungen rendern ohne ungültige Werte
+    let yOk = true, yBad = '';
+    all.concat(D.FOAM).forEach(function (e) {
+      const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), yp = App.AnimationYoga.createPlayer(sv);
+      try { yp.setExercise(e); [0, 0.5, 1].forEach(k => yp.render(k)); } catch (x) { yOk = false; yBad += e.id + ':' + x.message + ' '; }
+      if (/NaN|undefined/.test(sv.innerHTML)) { yOk = false; yBad += e.id + ' NaN '; }
+    });
+    check('Yoga-Stil: alle Übungen werden gerendert', yOk, yBad.slice(0, 200));
 
     // Faszienrolle: Körperstelle bleibt auf der Rolle, Stütze (Hände/Füße/Knie) nahe am Boden
     let rollOk = true, rollInfo = '';

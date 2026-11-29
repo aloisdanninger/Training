@@ -149,8 +149,7 @@ summary{cursor:pointer;font-weight:600;padding:12px 0}
   #done .btn:not(.big),#done .kg select{min-height:36px;font-size:.85rem;padding:4px 10px}
   .kg{gap:6px}
 }
-
-/* ===== Yoga ===== */
+/* ===== Gliederpuppe (Yoga-Stil, gemeinsam für Yoga- und Training-App) ===== */
 /* Gliederpuppe: Farben (nah kräftig, fern heller), Hervorhebung warm */
 :root{--yb-n1:#8db0ea;--yb-n2:#4c6fae;--yb-c1:#9ab9ec;--yb-c2:#5576b4;--yb-f1:#c9d6ee;--yb-f2:#97aad0;--yb-h1:#ffb27f;--yb-h2:#e5603a;
   --yb-line:#26395f;--yb-hair:#3a3d4d;--yb-vert:#fff;--y-mat1:#79c2ad;--y-mat2:#4e9583;--y-floor:#d9d2c4;--y-wallc:#c9c1b2}
@@ -164,6 +163,12 @@ summary{cursor:pointer;font-weight:600;padding:12px 0}
 .ys-fl{stop-color:var(--y-floor)}.y-wall{fill:var(--y-wallc);opacity:.8}
 .y-mat{fill:var(--y-mat1)}.y-matside{fill:var(--y-mat2)}.y-matlines line{stroke:#fff;stroke-width:.8;opacity:.35}
 .y-shadow{fill:#000}
+.y-box{fill:var(--y-wallc);stroke:var(--yb-line);stroke-width:.8;stroke-opacity:.6}.y-box2{fill:var(--y-mat2);stroke:var(--yb-line);stroke-width:.8;stroke-opacity:.6}
+.y-bar{stroke:var(--yb-line);stroke-width:2.6;stroke-linecap:round;fill:none}.y-weight{fill:var(--accent);stroke:var(--yb-line);stroke-width:.8;stroke-opacity:.7}
+.y-rope{stroke:var(--accent);stroke-width:1.6;stroke-dasharray:4 3;fill:none}.y-roller{fill:var(--accent);fill-opacity:.55;stroke:var(--accent);stroke-width:1.4}
+.y-rollmark{stroke:var(--yb-line);stroke-width:1.6;stroke-linecap:round;opacity:.7}
+
+/* ===== Yoga ===== */
 .y-inbox{fill:var(--card);stroke:var(--line);stroke-width:1.2;opacity:.94}
 .y-inlabel{font:600 11px system-ui,sans-serif;fill:var(--muted)}
 .y-legend text{font:600 12px system-ui,sans-serif;fill:var(--yb-h2)}
@@ -339,6 +344,8 @@ App.Config = {
   /* Schwierigkeitsbewertung: zu leicht = +levelStep s, zu schwer = -levelStep s (je Übung, kumulativ, begrenzt) */
   levelStep: 5, levelMax: 60, minSeconds: 10,
   /* Geometrie der Strichfigur (SVG-Einheiten) */
+  /* Yoga-Gliederpuppe (3D-Stil): Geometrie der Puppe und Bühne; die Yoga-App überschreibt das in y01-config.js */
+  yoga: { body: { torsoLow: 16, torsoUp: 20, neck: 13, upperArm: 21, foreArm: 22, thigh: 31, shin: 29, foot: 11, head: 10 }, stage: { w: 300, h: 190, floorY: 160 } },
   body: { torso: 40, neck: 13, upperArm: 22, foreArm: 20, thigh: 27, shin: 26 },
   stage: { w: 240, h: 200, floorY: 172 }
 };
@@ -515,7 +522,7 @@ App.Profile = (function () {
 
 App.Store = (function () {
   const KEY = App.Profile.storageKey(), DEV = App.Config.storageKey;   // KEY: Daten je Profil, DEV: Geräteeinstellungen (Ton)
-  const defaults = () => ({ version: 1, updatedAt: 0, settings: { areas: ['upper'], style: 'kieser', kieserSeconds: App.Config.kieser.def, classicSets: App.Config.classic.sets.def, classicSeconds: App.Config.classic.seconds.def,
+  const defaults = () => ({ version: 1, updatedAt: 0, settings: { animStyle: 'stick', areas: ['upper'], style: 'kieser', kieserSeconds: App.Config.kieser.def, classicSets: App.Config.classic.sets.def, classicSeconds: App.Config.classic.seconds.def,
       circuitRounds: App.Config.circuit.rounds.def, circuitSeconds: App.Config.circuit.seconds.def,
       hiitRounds: App.Config.hiit.rounds.def, hiitWork: App.Config.hiit.work.def, hiitRest: App.Config.hiit.rest.def, programType: 'random', sound: false },
     sessions: [], favorites: [], weights: {}, ratings: {}, levels: {}, sides: {} });   // sides: { id: { on: true|false, t } } = Seitenwechsel-Markierung (überschreibt die Voreinstellung)
@@ -1879,11 +1886,12 @@ App.YAnim = (function () {
     return { q: q, off: pl.off, cx: (minX + maxX) / 2, minX: minX, maxX: maxX, wall: d.wall, stretch: d.stretch || [], view2: d.view2 || null };
   }
 
-  function createPlayer(svg, poseIds) {
+  function createPlayer(svg, poseIds, opts) {
     svg.textContent = '';
     const gid = 'yg' + (++uid), cache = {}, get = id => cache[id] || (cache[id] = placed(id));
     let lo = 1e9, hi = -1e9;
     (poseIds || Object.keys(App.YData.byId)).forEach(id => { const p = get(id); lo = Math.min(lo, p.minX); hi = Math.max(hi, p.maxX); });
+    if (opts && opts.span) { lo = opts.span[0]; hi = opts.span[1]; }
     { const m = (lo + hi) / 2, half = Math.max(70, (hi - lo) / 2 + 22); lo = m - half; hi = m + half; }   // Matte ≈ 1,8 m lang
     /* Farbverläufe (Licht von oben) */
     const defs = el(svg, 'defs');
@@ -1910,7 +1918,9 @@ App.YAnim = (function () {
       const a = proj([x, F, -MW + 3]), b = proj([x, F, MW - 3]);
       el(gLines, 'line', { x1: f1(a[0]), y1: f1(a[1]), x2: f1(b[0]), y2: f1(b[1]) });
     }
+    const gProps = el(svg, 'g', { 'class': 'y-props' });   // Zusatzobjekte hinter der Figur (Wand, Stufe, Rolle ...)
     const mainView = makeView(svg, 'main', gid);
+    const gFront = el(svg, 'g', { 'class': 'y-front' });   // Zusatzobjekte vor der Figur (Gewichte)
     /* Einblendungen in Bildschirm-Koordinaten (wandern mit der Kamera) */
     const gUI = el(svg, 'g', { 'class': 'y-ui' });
     const gInset = el(gUI, 'g', { 'class': 'y-inset' });
@@ -1925,10 +1935,11 @@ App.YAnim = (function () {
     const legTxt = el(gLegend, 'text', { x: 20, y: 4.5 });
 
     /** Zeichnet den Übergang von Haltung fromId nach toId (k = 0..1). */
-    function show(fromId, toId, k) {
+    function show(fromId, toId, k, ext) {
       const A = get(fromId), B = get(toId || fromId), e = ease(k == null ? 1 : k);
       const q = e <= 0 ? A.q : e >= 1 ? B.q : Y.mix(A.q, B.q, e), j = Y.joints(q);
-      const off = [lerp(A.off[0], B.off[0], e), S.floorY - Y.lowest(j)], cx = lerp(A.cx, B.cx, e);
+      let off = [lerp(A.off[0], B.off[0], e), S.floorY - Y.lowest(j)], cx = lerp(A.cx, B.cx, e);
+      if (ext && ext.adjust) { const r = ext.adjust(q, j, off, e); off = r.off; if (r.cx != null) cx = r.cx; }
       const M = model(q, j, off), T = e < 0.5 ? A : B;
       /* Kamera folgt der Figur */
       const c = proj([cx, F, 0]), vx = c[0] - VW / 2, vy = c[1] - VH * 0.9;
@@ -1943,6 +1954,7 @@ App.YAnim = (function () {
       const hot = {}, names = [];
       T.stretch.forEach(r => { (REG[r] || []).forEach(p => { hot[p] = 1; }); if (LABEL[r]) names.push(LABEL[r]); });
       mainView.draw(M, hot);
+      if (ext && ext.decorate) { gProps.textContent = ''; gFront.textContent = ''; ext.decorate({ proj: proj, F: F, off: off, j: j, q: q, gProps: gProps, gFront: gFront, el: el, f1: f1, capPath: capPath, circPath: circPath, MW: MW }); }
       gLegend.style.display = names.length ? '' : 'none';
       /* Legende: große Schrift (kleine Handys), bei Bedarf umbrechen */
       const lines = [], full = names.length ? 'Dehnung: ' + names.join(' · ') : '';

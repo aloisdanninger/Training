@@ -1,18 +1,5 @@
 
 /* ===== Yoga ===== */
-/* Gliederpuppe: Farben (nah kräftig, fern heller), Hervorhebung warm */
-:root{--yb-n1:#8db0ea;--yb-n2:#4c6fae;--yb-c1:#9ab9ec;--yb-c2:#5576b4;--yb-f1:#c9d6ee;--yb-f2:#97aad0;--yb-h1:#ffb27f;--yb-h2:#e5603a;
-  --yb-line:#26395f;--yb-hair:#3a3d4d;--yb-vert:#fff;--y-mat1:#79c2ad;--y-mat2:#4e9583;--y-floor:#d9d2c4;--y-wallc:#c9c1b2}
-@media (prefers-color-scheme:dark){:root{--y-floor:#2a2f3a;--y-wallc:#353b48;--yb-f1:#7f93bb;--yb-f2:#5d719a}}
-.ys-n1{stop-color:var(--yb-n1)}.ys-n2{stop-color:var(--yb-n2)}.ys-c1{stop-color:var(--yb-c1)}.ys-c2{stop-color:var(--yb-c2)}
-.ys-f1{stop-color:var(--yb-f1)}.ys-f2{stop-color:var(--yb-f2)}.ys-h1{stop-color:var(--yb-h1)}.ys-h2{stop-color:var(--yb-h2)}
-.y-p{stroke:var(--yb-line);stroke-width:1.5;stroke-opacity:.7;paint-order:stroke;stroke-linejoin:round}
-.y-hot{stroke:none;opacity:calc((var(--bs,1) - .55) * 1.1 + .2)}
-.y-eye{fill:var(--yb-line)}.y-hair{fill:var(--yb-hair);stroke:var(--yb-line);stroke-width:.8;paint-order:stroke}
-.y-vert{fill:var(--yb-vert);stroke:var(--yb-line);stroke-width:.6;opacity:.7}.y-vert.hot{fill:var(--yb-h1);stroke:var(--yb-h2)}
-.ys-fl{stop-color:var(--y-floor)}.y-wall{fill:var(--y-wallc);opacity:.8}
-.y-mat{fill:var(--y-mat1)}.y-matside{fill:var(--y-mat2)}.y-matlines line{stroke:#fff;stroke-width:.8;opacity:.35}
-.y-shadow{fill:#000}
 .y-inbox{fill:var(--card);stroke:var(--line);stroke-width:1.2;opacity:.94}
 .y-inlabel{font:600 11px system-ui,sans-serif;fill:var(--muted)}
 .y-legend text{font:600 12px system-ui,sans-serif;fill:var(--yb-h2)}

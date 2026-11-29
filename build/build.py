@@ -25,7 +25,7 @@ def build_yoga():
     ycfg = ydir / "y01-config.js"
     rest = sorted(f for f in ydir.glob("y*.js") if f != ycfg)
     files = [shared[0], ycfg] + shared[1:] + rest      # y01 muss vor 60-storage geladen werden (Speicherschlüssel)
-    css = read(SRC / "css" / "style.css") + read(ydir / "style.css")
+    css = read(SRC / "css" / "style.css") + read(SRC / "css" / "yoga-body.css") + read(ydir / "style.css")
     js = "\n\n".join("/* ===== %s ===== */\n%s" % (f.name, read(f)) for f in files)
     if "</script>" in js:
         raise SystemExit("JS enthält '</script>'")
@@ -35,8 +35,12 @@ def build_yoga():
 
 
 def main():
-    css = read(SRC / "css" / "style.css")
+    css = read(SRC / "css" / "style.css") + read(SRC / "css" / "yoga-body.css")
     js_files = sorted((SRC / "js").glob("*.js"))
+    # Yoga-Gliederpuppe (Körpermodell + Zeichner) für den wählbaren Animationsstil: vor 40-animation einbinden
+    ydir = SRC / "yoga"
+    ins = [i for i, f in enumerate(js_files) if f.name == "40-animation.js"][0]
+    js_files[ins:ins] = [ydir / "y10-body.js", ydir / "y30-animation.js"]
     js = "\n\n".join("/* ===== %s ===== */\n%s" % (f.name, read(f)) for f in js_files)
     html = read(SRC / "template.html")
     if "</script>" in js:

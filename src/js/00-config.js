@@ -32,6 +32,8 @@ App.Config = {
   /* Schwierigkeitsbewertung: zu leicht = +levelStep s, zu schwer = -levelStep s (je Übung, kumulativ, begrenzt) */
   levelStep: 5, levelMax: 60, minSeconds: 10,
   /* Geometrie der Strichfigur (SVG-Einheiten) */
+  /* Yoga-Gliederpuppe (3D-Stil): Geometrie der Puppe und Bühne; die Yoga-App überschreibt das in y01-config.js */
+  yoga: { body: { torsoLow: 16, torsoUp: 20, neck: 13, upperArm: 21, foreArm: 22, thigh: 31, shin: 29, foot: 11, head: 10 }, stage: { w: 300, h: 190, floorY: 160 } },
   body: { torso: 40, neck: 13, upperArm: 22, foreArm: 20, thigh: 27, shin: 26 },
   stage: { w: 240, h: 200, floorY: 172 }
 };

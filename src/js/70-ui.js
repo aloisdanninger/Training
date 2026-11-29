@@ -160,6 +160,8 @@ App.UI = (function () {
     renderStyleOpts(st);
     const pt = $('ptype'); pt.textContent = '';
     PTYPES.forEach(p => pt.appendChild(btn(p.label, 'choice', st.programType === p.id, () => { S.setSettings({ programType: p.id }); renderHome(); })));
+    const as = $('animStyle'); as.textContent = '';
+    [['stick', '✏️ Strichfigur'], ['yoga', '🧘 Yoga-Stil (3D)']].forEach(o => as.appendChild(btn(o[1], 'choice', (S.settings().animStyle || 'stick') === o[0], () => { S.setSettings({ animStyle: o[0] }); renderHome(); })));
     $('sound').checked = S.sound();
     updateSummary();
     const st2 = $('stretches'); st2.textContent = '';

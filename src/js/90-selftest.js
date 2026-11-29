@@ -193,6 +193,15 @@ App.SelfTest = (function () {
     const a0 = ankle(0), a5 = ankle(0.5), a1 = ankle(1);
     check('Kniebeuge: Fuß bleibt am Boden und an derselben Stelle', [a5, a1].every(a => Math.abs(a[0] - a0[0]) < 0.2 && Math.abs(a[1] - a0[1]) < 0.2), a0 + ' / ' + a5 + ' / ' + a1);
 
+    // Yoga-Stil: alle Übungen rendern ohne ungültige Werte
+    let yOk = true, yBad = '';
+    all.concat(D.FOAM).forEach(function (e) {
+      const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), yp = App.AnimationYoga.createPlayer(sv);
+      try { yp.setExercise(e); [0, 0.5, 1].forEach(k => yp.render(k)); } catch (x) { yOk = false; yBad += e.id + ':' + x.message + ' '; }
+      if (/NaN|undefined/.test(sv.innerHTML)) { yOk = false; yBad += e.id + ' NaN '; }
+    });
+    check('Yoga-Stil: alle Übungen werden gerendert', yOk, yBad.slice(0, 200));
+
     // Faszienrolle: Körperstelle bleibt auf der Rolle, Stütze (Hände/Füße/Knie) nahe am Boden
     let rollOk = true, rollInfo = '';
     D.FOAM.forEach(function (e) {

@@ -475,3 +475,6 @@ Zusätzlich gibt es Export und Import als JSON-Datei. Der Import wird ebenfalls 
 | Prozedurale Strichfigur statt Videos/Bilder | Klein, einheitlicher Stil, jede Übung mit zwei Posen beschreibbar | Komplexe Bewegungen nur vereinfacht darstellbar |
 | WebAudio-Töne statt Audiodateien | Keine Dateien; Mischen mit Musik auf iOS (`ambient`) | iOS braucht eine Nutzergeste zum Entsperren |
 | Eingebauter Selbsttest im Produkt | Läuft auf jedem Gerät und headless ohne Testinfrastruktur | Testcode wird mit ausgeliefert (gering) |
+
+## Animationsstil
+Training wählt zwischen Strichfigur (40-animation.js) und Yoga-Stil (45-animation-yoga.js, nutzt y10/y30 der Yoga-App; Build bindet beide ein). Einstellung: settings.animStyle.

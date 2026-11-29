@@ -33,7 +33,7 @@ App.Profile = (function () {
 
 App.Store = (function () {
   const KEY = App.Profile.storageKey(), DEV = App.Config.storageKey;   // KEY: Daten je Profil, DEV: Geräteeinstellungen (Ton)
-  const defaults = () => ({ version: 1, updatedAt: 0, settings: { areas: ['upper'], style: 'kieser', kieserSeconds: App.Config.kieser.def, classicSets: App.Config.classic.sets.def, classicSeconds: App.Config.classic.seconds.def,
+  const defaults = () => ({ version: 1, updatedAt: 0, settings: { animStyle: 'stick', areas: ['upper'], style: 'kieser', kieserSeconds: App.Config.kieser.def, classicSets: App.Config.classic.sets.def, classicSeconds: App.Config.classic.seconds.def,
       circuitRounds: App.Config.circuit.rounds.def, circuitSeconds: App.Config.circuit.seconds.def,
       hiitRounds: App.Config.hiit.rounds.def, hiitWork: App.Config.hiit.work.def, hiitRest: App.Config.hiit.rest.def, programType: 'random', sound: false },
     sessions: [], favorites: [], weights: {}, ratings: {}, levels: {}, sides: {} });   // sides: { id: { on: true|false, t } } = Seitenwechsel-Markierung (überschreibt die Voreinstellung)
