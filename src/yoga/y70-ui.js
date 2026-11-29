@@ -120,7 +120,9 @@ App.YUI = (function () {
     if (!v.length) { const o = document.createElement('option'); o.textContent = Sp.supported ? 'Standardstimme (keine deutsche Stimme gefunden)' : 'Sprachausgabe nicht verfügbar'; sel.appendChild(o); }
     v.forEach(x => { const o = document.createElement('option'); o.value = x.voiceURI; o.textContent = x.name.replace(/\s*\(.*\)$/, '') + ' – ' + Sp.quality(x) + ' (' + x.lang + ')'; o.selected = !!cur && cur.voiceURI === x.voiceURI; sel.appendChild(o); });
     $('rate').value = Sp.rate(); $('rateLbl').textContent = 'Sprechtempo ' + Sp.rate().toFixed(2).replace('.', ',');
-    $('voiceInfo').textContent = 'Natürlichere Stimme (iPhone/iPad): Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch → z. B. „Anna (Premium)“ oder „Petra (Premium)“ laden. Danach die App neu öffnen – die beste Stimme wird automatisch gewählt.';
+    $('voiceInfo').textContent = !Sp.supported ? '' : Sp.isNatural(cur)
+      ? '✓ Natürliche Stimme aktiv: ' + cur.name + '.'
+      : 'Aktiv ist eine einfache Gerätestimme (klingt hart). Natürlichere Stimme laden: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch → „Anna“ antippen → „Anna (Premium)“ laden (ca. 300 MB, WLAN). Danach diese App ganz schließen und neu öffnen – die Stimme wird automatisch gewählt. Steht danach in der Liste keine Stimme mit „natürlich“, gibt Safari sie auf diesem Gerät nicht frei.';
   }
 
   /* ---------------- Bildschirm wach halten ---------------- */

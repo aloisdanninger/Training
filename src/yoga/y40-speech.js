@@ -34,10 +34,21 @@ App.Speech = (function () {
     return s;
   }
   function ranked() { if (!voices.length) load(); return voices.slice().sort((a, b) => score(b) - score(a)); }
+  const base = v => (v.name || '').replace(/\s*\(.*\)$/, '').trim().toLowerCase();
+  /** Gewählte Stimme; eine von Hand gewählte einfache Stimme wird automatisch durch ihre Premium-/verbesserte
+      Fassung ersetzt, und durch die beste natürliche Stimme, wenn es bei der Wahl noch keine gab. */
   function pick() {
-    const want = get(K, ''), r = ranked();
-    return r.filter(v => v.voiceURI === want)[0] || r[0] || null;
+    const r = ranked(), best = r[0] || null, raw = get(K, ''), sep = raw.lastIndexOf('|');
+    const want = sep >= 0 ? raw.slice(0, sep) : raw, hadNatural = sep >= 0 ? raw.slice(sep + 1) === '1' : false;
+    const v = r.filter(x => x.voiceURI === want)[0];
+    if (!v) return best;
+    if (score(v) >= 30) return v;
+    const twin = r.filter(x => x !== v && base(x) === base(v) && score(x) >= 30)[0];
+    if (twin) return twin;
+    if (!hadNatural && best && score(best) >= 30) return best;
+    return v;
   }
+  const hasNatural = () => ranked().some(v => score(v) >= 30);
   /* Ersatzweg (iPad): Startet eine Ausgabe mit gewählter Stimme nicht, wird ohne Stimmobjekt (nur lang) wiederholt
      und das für diese Sitzung gemerkt. */
   let plain = false, wd = 0;
@@ -98,7 +109,8 @@ App.Speech = (function () {
     resume: () => { try { if (ss && ss.paused) ss.resume(); } catch (e) { /* ignorieren */ } },
     isOn: () => on, setOn: v => { on = !!v; put(KE, on ? '1' : '0'); if (!on) try { ss.cancel(); } catch (e) { /* ignorieren */ } },
     rate: () => parseFloat(get(KR, '0.85')) || 0.85, setRate: v => put(KR, v),
-    voiceId: () => get(K, ''), setVoice: id => put(K, id),
+    voiceId: () => get(K, '').replace(/\|[01]$/, ''), setVoice: id => put(K, id + '|' + (hasNatural() ? '1' : '0')),
+    hasNatural: hasNatural, isNatural: v => !!v && score(v) >= 30,
     /** Diagnose-Text für das Profil. */
     status: () => !ss ? 'Dieser Browser hat keine Sprachausgabe.' :
       'Deutsche Stimmen: ' + voices.length + (pick() ? ' (' + pick().name + ')' : ' – Standardstimme') +
