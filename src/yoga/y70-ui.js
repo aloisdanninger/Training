@@ -148,18 +148,22 @@ App.YUI = (function () {
   }
 
   /* ---------------- Profil ---------------- */
-  /** Schalter "Musik nebenbei" (Audio-Sitzung ambient/playback, gesetzt in y01-config). */
+  /** Hintergrundmusik: Modus (andere App / Ambient / Musikstücke / Aus), Lautstärke, Hörprobe (Logik in y46). */
   function musicInfo() {
-    const m = App.Config.audioSession !== 'playback';
-    $('music').checked = m;
-    const rec = App.YVoice && App.YVoice.available();
-    $('musicInfo').textContent = m && !rec
-      ? 'Achtung: Es ist noch keine aufgenommene Stimme vorhanden. Die eingebaute Stimme von iPhone/iPad hält Musik bei jeder Ansage an (das lässt iOS nicht anders zu). Gong und Pings mischen sich mit der Musik. Für Musik mit Anleitung: Sprachanleitung „Still“ wählen, bis die Aufnahmen da sind.'
-      : m
-      ? 'Musik zuerst in Spotify/Apple Music starten, dann hier das Yoga. Stimme und Gong liegen über der Musik. Wichtig: Stummmodus (Glocke im Kontrollzentrum) aus, sonst bleibt die Stimme still.'
-      : 'Stimme ist auch im Stummmodus hörbar, andere Musik wird beim Start aber angehalten.';
-  }
-  function renderProfile() {
+    const M = App.YMusic, m = M.mode(), rec = App.YVoice && App.YVoice.available();
+    $('bgm').textContent = '';
+    M.MODES.forEach(x => { const b = document.createElement('button'); b.className = 'btn choice'; b.textContent = x[1]; b.setAttribute('aria-pressed', String(x[0] === m)); b.onclick = () => { M.setMode(x[0]); musicInfo(); }; $('bgm').appendChild(b); });
+    const inApp = m === 'ambient' || m === 'tracks';
+    $('bgmVolRow').hidden = !inApp; $('bgmTest').hidden = !inApp; $('bgmVol').value = M.volume();
+    $('bgmTest').textContent = M.playing() ? '■ Musik stoppen' : '▶ Musik anhören';
+    const noRec = inApp && !rec ? ' Ohne aufgenommene Stimme spricht die Gerätestimme, die auf dem iPhone/iPad die Musik kurz anhalten kann.' : '';
+    $('musicInfo').textContent = m === 'extern'
+      ? 'Musik zuerst in Spotify/Apple Music starten, dann hier das Yoga. Mit der Gerätestimme hält iOS diese Musik bei jeder Ansage an; mit aufgenommener Stimme läuft sie weiter. Stummmodus (Glocke im Kontrollzentrum) aus.'
+      : m === 'ambient' ? 'Sanfte Klangflächen entstehen live in der App (Akkorde, ferne Glocken, leiser Wind), ohne Dateien. Bei Ansagen wird die Musik leiser. Auch im Stummmodus hörbar; andere Musik-Apps werden angehalten.' + noRec
+      : m === 'tracks' ? (M.tracks() ? M.tracks() + ' Musikstück(e) in der App, sie laufen der Reihe nach. Bei Ansagen wird die Musik leiser.' + noRec
+        : 'Noch keine Musikstücke vorhanden: MP3-Dateien in docs/music/ ablegen und python -I tools/make-music-list.py ausführen, dann ein neuer Commit.')
+      : 'Keine Musik. Die Stimme ist auch im Stummmodus hörbar.';
+  }  function renderProfile() {
     $('stats').textContent = yogaSessions().filter(s => s.completed).length + ' abgeschlossene Einheiten · Profil ' + App.Profile.label();
     $('syncBtn').textContent = App.Sync.hasToken() ? '☁ Jetzt synchronisieren' : '🔑 GitHub-Sync';
     $('speechOn').checked = Sp.isOn(); $('sound').checked = S.sound(); musicInfo();
@@ -207,6 +211,7 @@ App.YUI = (function () {
     App.YVoice.preload([].concat.apply([], flow.blocks.map(b => b.cues.map(c => c.text))));
     if (Sp.isOn() && ro.guide !== 'still') Sp.unlock(primed || routine.name);
     App.Audio.setEnabled(S.sound()); App.Audio.unlock(); App.Audio.setVolume(1);
+    App.YMusic.stop(); App.YMusic.start();   // Hintergrundmusik in der App (nur bei Modus Ambient/Musikstücke)
     player = App.YAnim.createPlayer($('fig'), routine.steps.map(s => s.p));
     rec = { id: 'y' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: new Date().toISOString(), kind: 'yoga', routine: routine.id, name: routine.name, completed: false, secs: 0 };
     show('train'); requestWake(); runFrom(0); $('pauseBtn').textContent = 'Pause';
@@ -252,19 +257,20 @@ App.YUI = (function () {
     // Sprachhinweise nach Zeit abarbeiten
     while (fired < b.cues.length && b.cues[fired].t <= s.elapsed) {
       const c = b.cues[fired++];
+      if (!c.low && ro.guide !== 'still') App.YMusic.duck(App.YFlow.speechSecs(c.text));   // Musik leiser, solange gesprochen wird
       if (primed && c.text === primed) primed = null; else Sp.speak(c.text, { low: !!c.low, cut: !!c.cut });
       if (!c.low && b.kind !== 'intro' && b.kind !== 'outro' && ro.guide !== 'still') $('tSay').textContent = c.text;
     }
   }
   function finish() {
-    releaseWake(); document.body.classList.remove('night');
+    releaseWake(); document.body.classList.remove('night'); App.YMusic.stop();
     rec.completed = true; rec.secs = Math.round(flow.total); S.addSession(rec);
     $('dTitle').textContent = 'Namaste 🙏'; $('dText').textContent = routine.name + ' · ' + mins(rec.secs) + ' Minuten geschafft.';
     show('done'); if (App.Sync.hasToken()) App.Sync.sync();
   }
   function stop() {
     if (!confirm('Einheit beenden?')) return;
-    timer.stop(); Sp.cancel(); releaseWake(); document.body.classList.remove('night');
+    timer.stop(); Sp.cancel(); App.YMusic.stop(); releaseWake(); document.body.classList.remove('night');
     if (rec.secs > 60) S.addSession(rec);
     show('home'); renderHome(); setTab(routine && routine.practice ? 'lernen' : 'ueben');
   }
@@ -279,7 +285,7 @@ App.YUI = (function () {
     D.POSES.forEach(p => { /* Daten sind beim Laden aufgelöst */ });
     document.querySelectorAll('#tabbar button').forEach(b => { b.onclick = () => setTab(b.dataset.tab); });
     $('start').onclick = start;
-    $('pauseBtn').onclick = () => { if (timer.isRunning()) { timer.pause(); Sp.pause(); $('pauseBtn').textContent = 'Weiter'; } else { timer.start(); Sp.resume(); $('pauseBtn').textContent = 'Pause'; } };
+    $('pauseBtn').onclick = () => { if (timer.isRunning()) { timer.pause(); Sp.pause(); App.YMusic.pause(); $('pauseBtn').textContent = 'Weiter'; } else { timer.start(); Sp.resume(); App.YMusic.resume(); $('pauseBtn').textContent = 'Pause'; } };
     $('skipBtn').onclick = () => jump(1); $('backBtn').onclick = () => jump(-1);
     $('stopBtn').onclick = stop;
     $('nightBtn').onclick = () => { const on = document.body.classList.toggle('night'); $('nightBtn').textContent = on ? '☀ Hell' : '🌙 Dunkel'; };
@@ -289,12 +295,8 @@ App.YUI = (function () {
     $('overlay').onclick = e => { if (e.target === $('overlay')) closePose(); };
     $('speechOn').onchange = e => Sp.setOn(e.target.checked);
     $('sound').onchange = e => S.setSound(e.target.checked);
-    $('music').onchange = e => {
-      try { localStorage.setItem('yoga-music', e.target.checked ? '1' : '0'); } catch (x) { /* ignorieren */ }
-      App.Config.audioSession = e.target.checked ? 'ambient' : 'playback';
-      try { if (navigator.audioSession) navigator.audioSession.type = App.Config.audioSession; } catch (x) { /* optional */ }
-      musicInfo();
-    };
+    $('bgmVol').oninput = e => App.YMusic.setVolume(e.target.value);
+    $('bgmTest').onclick = () => { const M = App.YMusic; if (M.playing()) M.stop(); else { App.Audio.unlock(); M.start(); } musicInfo(); };
     $('recOn').onchange = e => { App.YVoice.setOn(e.target.checked); renderProfile(); };
     $('voiceSel').onchange = e => { Sp.setVoice(e.target.value); Sp.unlock(App.YVoice.EXTRA.sample); };
     $('rate').oninput = e => { Sp.setRate(e.target.value); $('rateLbl').textContent = 'Sprechtempo ' + (+e.target.value).toFixed(2).replace('.', ','); };

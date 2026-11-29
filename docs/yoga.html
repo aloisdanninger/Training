@@ -245,7 +245,10 @@ body.night .controls .btn{background:#0a0f1c}
       <div class="row wrap"><button id="voiceTest" class="btn">▶ Stimme testen</button></div>
       <p class="muted small" id="voiceInfo"></p></section>
     <section><h2>Ton</h2><label class="switch"><input type="checkbox" id="sound"><span>🔔 Gong bei Beginn und Ende</span></label>
-      <label class="switch"><input type="checkbox" id="music"><span>🎵 Musik nebenbei (Spotify, Apple Music … laufen weiter)</span></label>
+      <h3 class="small">🎵 Hintergrundmusik</h3>
+      <div class="seg" id="bgm" aria-label="Hintergrundmusik"></div>
+      <label class="slider" id="bgmVolRow"><span>Lautstärke der Musik</span><input type="range" id="bgmVol" min="0.1" max="1" step="0.05" aria-label="Lautstärke der Musik"></label>
+      <div class="row wrap"><button id="bgmTest" class="btn">▶ Musik anhören</button></div>
       <p class="muted small" id="musicInfo"></p></section>
     <p class="muted small"><a href="training.html">→ Zur Training-App</a></p>
   </div>
@@ -351,7 +354,13 @@ App.Config.github = Object.assign({}, App.Config.github, { path: 'progress/yoga.
 /* iPad/iPhone: 'ambient' (Standard, "Musik nebenbei") = Stimme und Gong mischen sich über laufende Musik
    (Spotify, Apple Music) wie in der Kraft-App; dann gilt aber der Stummmodus.
    'playback' (Musik nebenbei aus) = auch bei Stummmodus hörbar, unterbricht aber andere Audio-Apps. */
-App.Config.audioSession = (function () { try { return localStorage.getItem('yoga-music') === '0' ? 'playback' : 'ambient'; } catch (e) { return 'ambient'; } })();
+/* Musik in der App (ambient/tracks/off) braucht 'playback'; nur 'extern' = Musik einer anderen App nutzt 'ambient' (y46). */
+App.Config.audioSession = (function () {
+  try {
+    const m = localStorage.getItem('yoga-bgm') || (localStorage.getItem('yoga-music') === '0' ? 'off' : 'extern');
+    return m === 'extern' ? 'ambient' : 'playback';
+  } catch (e) { return 'ambient'; }
+})();
 App.Config.yoga = {
   /* Dauer eines Atemzugs in Sekunden (ein + aus) – Tempo der Anleitung */
   breath: { min: 4, max: 9, def: 6 },
@@ -2205,6 +2214,155 @@ App.YVoice = (function () {
 })();
 
 
+/* ===== y46-music.js ===== */
+/* ==========================================================================
+   y46-music.js  –  Hintergrundmusik in der App (Web Audio), umschaltbar
+   Warum: Die eingebaute Gerätestimme (iOS) hält die Musik anderer Apps an. Läuft die Musik in der App selbst,
+   gibt es keine fremde App, die gestoppt werden könnte, und die App kann die Musik bei Ansagen leiser stellen.
+   Modi (Speicher 'yoga-bgm'):
+     extern  – Musik einer anderen App (Spotify …) läuft nebenbei, die App spielt nichts (Audio-Sitzung 'ambient')
+     ambient – Klangflächen live erzeugt: weiche Akkorde (D-Dur-Folge), ferne Glockentöne, leichter Wind. Keine Dateien.
+     tracks  – eigene Musikstücke: docs/music/*.mp3 + music/manifest.json (erzeugt tools/make-music-list.py)
+     off     – keine Musik
+   start()/pause()/resume()/stop() steuert die Einheit, duck(s) senkt die Lautstärke für s Sekunden (Ansage).
+   ========================================================================== */
+App.YMusic = (function () {
+  const KM = 'yoga-bgm', KV = 'yoga-bgm-vol';
+  const MODES = [['extern', 'Andere App'], ['ambient', 'Ambient'], ['tracks', 'Musikstücke'], ['off', 'Aus']];
+  const DUCK = 0.3;
+  let ctx = null, vol = null, duck = null, bus = null, rev = null, live = [], timers = [], duckT = 0, running = false;
+  let man = null, el = null, elSrc = null, ti = 0, stopT = 0;
+  const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
+  const put = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) { /* ignorieren */ } };
+
+  /** Gespeicherter Modus; ältere Einstellung 'yoga-music' (0 = aus) wird übernommen. */
+  function mode() {
+    const m = get(KM, null);
+    if (m && MODES.some(x => x[0] === m)) return m;
+    return get('yoga-music', '1') === '0' ? 'off' : 'extern';
+  }
+  const session = m => m === 'extern' ? 'ambient' : 'playback';
+  function applySession() {
+    App.Config.audioSession = session(mode());
+    try { if (navigator.audioSession) navigator.audioSession.type = App.Config.audioSession; } catch (e) { /* optional */ }
+  }
+  const volume = () => Math.max(0, Math.min(1, parseFloat(get(KV, '0.5')) || 0));
+
+  if (window.fetch && location.protocol !== 'file:') {
+    fetch('music/manifest.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(m => { if (m && m.tracks && m.tracks.length) man = m; }).catch(() => {});
+  }
+
+  function context() {
+    if (!ctx || ctx.state === 'closed') {
+      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      vol = ctx.createGain(); duck = ctx.createGain(); duck.connect(vol); vol.connect(ctx.destination);
+      rev = null; elSrc = null;
+    }
+    vol.gain.value = volume() * 1.4;
+    if (ctx.state !== 'running') ctx.resume();
+    return ctx;
+  }
+  const hz = m => 440 * Math.pow(2, (m - 69) / 12);
+  const later = (fn, s) => { const t = setTimeout(fn, s * 1000); timers.push(t); };
+
+  /** Hall: erzeugtes Rauschen mit abklingender Hüllkurve (3,5 s). */
+  function reverb(c) {
+    const n = Math.floor(c.sampleRate * 3.5), b = c.createBuffer(2, n, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); }
+    const cv = c.createConvolver(); cv.buffer = b; return cv;
+  }
+
+  /* ---------------- Ambient ---------------- */
+  const CHORDS = [[38, 50, 54, 57, 64], [47, 50, 54, 57, 61], [43, 50, 55, 59, 66], [45, 52, 57, 59, 64]];   // Dmaj9, Bm7, Gmaj7, Asus2
+  const BELLS = [69, 71, 74, 76, 78, 81, 83];
+  let chordIdx = 0;
+
+  function voice(c, out, note, life) {
+    const t = c.currentTime, f = hz(note), low = note < 45, lv = low ? 0.05 : 0.026;
+    const g = c.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(lv, t + 6); g.gain.setValueAtTime(lv, t + life); g.gain.linearRampToValueAtTime(0, t + life + 8);
+    g.connect(out);
+    (low ? ['sine'] : ['sine', 'triangle']).forEach((type, i) => {
+      const o = c.createOscillator(); o.type = type; o.frequency.value = f; o.detune.value = (i ? 6 : -5) + (Math.random() * 4 - 2);
+      o.connect(g); o.start(t); o.stop(t + life + 8.5); live.push(o);
+    });
+  }
+  function bell(c, out) {
+    const t = c.currentTime, note = BELLS[Math.floor(Math.random() * BELLS.length)], g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.05, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + 6);
+    g.connect(out);
+    [1, 2.01].forEach((m, i) => { const o = c.createOscillator(), h = c.createGain(); o.type = 'sine'; o.frequency.value = hz(note) * m; h.gain.value = i ? 0.15 : 1; o.connect(h); h.connect(g); o.start(t); o.stop(t + 6.2); live.push(o); });
+  }
+  function startAmbient(c) {
+    bus = c.createGain(); bus.gain.setValueAtTime(0, c.currentTime); bus.gain.linearRampToValueAtTime(1, c.currentTime + 4); bus.connect(duck);
+    if (!rev) rev = reverb(c);
+    const revIn = c.createGain(); revIn.gain.value = 0.9; const revOut = c.createGain(); revOut.gain.value = 0.7;
+    revIn.connect(rev); rev.connect(revOut); revOut.connect(bus);
+    const pad = c.createBiquadFilter(); pad.type = 'lowpass'; pad.frequency.value = 1100; pad.Q.value = 0.3;
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 0.045; lg.gain.value = 380; lfo.connect(lg); lg.connect(pad.frequency); lfo.start(); live.push(lfo);
+    const dry = c.createGain(); dry.gain.value = 0.6; pad.connect(dry); dry.connect(bus); pad.connect(revIn);
+    const bellOut = c.createGain(); bellOut.gain.value = 1; bellOut.connect(revIn);
+    // leiser Wind
+    const nb = c.createBuffer(1, c.sampleRate * 5, c.sampleRate), nd = nb.getChannelData(0);
+    for (let i = 0, last = 0; i < nd.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; nd[i] = last * 3.2; }
+    const ns = c.createBufferSource(); ns.buffer = nb; ns.loop = true;
+    const nf = c.createBiquadFilter(); nf.type = 'lowpass'; nf.frequency.value = 700;
+    const ng = c.createGain(); ng.gain.value = 0.05;
+    const wl = c.createOscillator(), wg = c.createGain(); wl.frequency.value = 0.07; wg.gain.value = 0.03; wl.connect(wg); wg.connect(ng.gain); wl.start();
+    ns.connect(nf); nf.connect(ng); ng.connect(bus); ns.start(); live.push(ns, wl);
+    // Akkordfolge und Glocken
+    const nextChord = () => {
+      if (!running) return;
+      CHORDS[chordIdx % CHORDS.length].forEach(n => voice(c, pad, n, 15));
+      chordIdx++; later(nextChord, 14);
+    };
+    const nextBell = () => { if (!running) return; bell(c, bellOut); later(nextBell, 6 + Math.random() * 7); };
+    chordIdx = Math.floor(Math.random() * CHORDS.length);
+    nextChord(); later(nextBell, 5);
+  }
+
+  /* ---------------- Musikstücke ---------------- */
+  function playTrack(c) {
+    if (!man) return;
+    if (!el) { el = new Audio(); el.preload = 'auto'; el.onended = () => { ti = (ti + 1) % man.tracks.length; if (running && mode() === 'tracks') { el.src = 'music/' + man.tracks[ti].file; el.play().catch(() => {}); } }; }
+    if (!elSrc) { elSrc = c.createMediaElementSource(el); elSrc.connect(duck); }
+    if (!el.src || el.ended) el.src = 'music/' + man.tracks[ti].file;
+    el.play().catch(() => {});
+  }
+
+  function start() {
+    const m = mode();
+    if (m !== 'ambient' && m !== 'tracks') return;
+    applySession();
+    if (running) return;
+    const c = context(); running = true; duck.gain.value = 1;
+    if (m === 'ambient') startAmbient(c); else { if (man && man.tracks.length && ti === 0) ti = Math.floor(Math.random() * man.tracks.length); playTrack(c); }
+  }
+  /** Ausblenden und alles abbauen. */
+  function stop() {
+    if (!running) return; running = false;
+    timers.forEach(clearTimeout); timers = [];
+    const c = ctx, b = bus, o = live; live = []; bus = null;
+    try { if (b) { b.gain.cancelScheduledValues(c.currentTime); b.gain.setValueAtTime(b.gain.value, c.currentTime); b.gain.linearRampToValueAtTime(0, c.currentTime + 1.5); } } catch (e) { /* ignorieren */ }
+    if (el) { try { el.pause(); } catch (e) { /* ignorieren */ } }
+    stopT = setTimeout(() => { o.forEach(n => { try { n.stop(); } catch (e) { /* ignorieren */ } }); try { if (b) b.disconnect(); } catch (e) { /* ignorieren */ } }, 1800);
+  }
+  /** Für die Dauer einer Ansage leiser (s Sekunden), dann sanft wieder lauter. */
+  function lower(s) {
+    if (!running || !ctx) return;
+    clearTimeout(duckT);
+    duck.gain.cancelScheduledValues(ctx.currentTime); duck.gain.setTargetAtTime(DUCK, ctx.currentTime, 0.25);
+    duckT = setTimeout(() => { if (ctx && duck) { duck.gain.cancelScheduledValues(ctx.currentTime); duck.gain.setTargetAtTime(1, ctx.currentTime, 0.9); } }, Math.max(1, s) * 1000);
+  }
+
+  return {
+    MODES: MODES, mode: mode, volume: volume, start: start, stop: stop, pause: stop, resume: start, duck: lower,
+    setMode: m => { const was = running; if (was) stop(); put(KM, m); applySession(); if (was && (m === 'ambient' || m === 'tracks')) setTimeout(start, 50); },
+    setVolume: v => { put(KV, v); if (vol) vol.gain.value = volume() * 1.4; },
+    playing: () => running, tracks: () => man ? man.tracks.length : 0, session: session
+  };
+})();
+
+
 /* ===== y50-flow.js ===== */
 /* ==========================================================================
    y50-flow.js  –  Yoga: aus einem Ablauf (Routine) die Timer-Blöcke mit gesprochenen Hinweisen bauen
@@ -2470,18 +2628,22 @@ App.YUI = (function () {
   }
 
   /* ---------------- Profil ---------------- */
-  /** Schalter "Musik nebenbei" (Audio-Sitzung ambient/playback, gesetzt in y01-config). */
+  /** Hintergrundmusik: Modus (andere App / Ambient / Musikstücke / Aus), Lautstärke, Hörprobe (Logik in y46). */
   function musicInfo() {
-    const m = App.Config.audioSession !== 'playback';
-    $('music').checked = m;
-    const rec = App.YVoice && App.YVoice.available();
-    $('musicInfo').textContent = m && !rec
-      ? 'Achtung: Es ist noch keine aufgenommene Stimme vorhanden. Die eingebaute Stimme von iPhone/iPad hält Musik bei jeder Ansage an (das lässt iOS nicht anders zu). Gong und Pings mischen sich mit der Musik. Für Musik mit Anleitung: Sprachanleitung „Still“ wählen, bis die Aufnahmen da sind.'
-      : m
-      ? 'Musik zuerst in Spotify/Apple Music starten, dann hier das Yoga. Stimme und Gong liegen über der Musik. Wichtig: Stummmodus (Glocke im Kontrollzentrum) aus, sonst bleibt die Stimme still.'
-      : 'Stimme ist auch im Stummmodus hörbar, andere Musik wird beim Start aber angehalten.';
-  }
-  function renderProfile() {
+    const M = App.YMusic, m = M.mode(), rec = App.YVoice && App.YVoice.available();
+    $('bgm').textContent = '';
+    M.MODES.forEach(x => { const b = document.createElement('button'); b.className = 'btn choice'; b.textContent = x[1]; b.setAttribute('aria-pressed', String(x[0] === m)); b.onclick = () => { M.setMode(x[0]); musicInfo(); }; $('bgm').appendChild(b); });
+    const inApp = m === 'ambient' || m === 'tracks';
+    $('bgmVolRow').hidden = !inApp; $('bgmTest').hidden = !inApp; $('bgmVol').value = M.volume();
+    $('bgmTest').textContent = M.playing() ? '■ Musik stoppen' : '▶ Musik anhören';
+    const noRec = inApp && !rec ? ' Ohne aufgenommene Stimme spricht die Gerätestimme, die auf dem iPhone/iPad die Musik kurz anhalten kann.' : '';
+    $('musicInfo').textContent = m === 'extern'
+      ? 'Musik zuerst in Spotify/Apple Music starten, dann hier das Yoga. Mit der Gerätestimme hält iOS diese Musik bei jeder Ansage an; mit aufgenommener Stimme läuft sie weiter. Stummmodus (Glocke im Kontrollzentrum) aus.'
+      : m === 'ambient' ? 'Sanfte Klangflächen entstehen live in der App (Akkorde, ferne Glocken, leiser Wind), ohne Dateien. Bei Ansagen wird die Musik leiser. Auch im Stummmodus hörbar; andere Musik-Apps werden angehalten.' + noRec
+      : m === 'tracks' ? (M.tracks() ? M.tracks() + ' Musikstück(e) in der App, sie laufen der Reihe nach. Bei Ansagen wird die Musik leiser.' + noRec
+        : 'Noch keine Musikstücke vorhanden: MP3-Dateien in docs/music/ ablegen und python -I tools/make-music-list.py ausführen, dann ein neuer Commit.')
+      : 'Keine Musik. Die Stimme ist auch im Stummmodus hörbar.';
+  }  function renderProfile() {
     $('stats').textContent = yogaSessions().filter(s => s.completed).length + ' abgeschlossene Einheiten · Profil ' + App.Profile.label();
     $('syncBtn').textContent = App.Sync.hasToken() ? '☁ Jetzt synchronisieren' : '🔑 GitHub-Sync';
     $('speechOn').checked = Sp.isOn(); $('sound').checked = S.sound(); musicInfo();
@@ -2529,6 +2691,7 @@ App.YUI = (function () {
     App.YVoice.preload([].concat.apply([], flow.blocks.map(b => b.cues.map(c => c.text))));
     if (Sp.isOn() && ro.guide !== 'still') Sp.unlock(primed || routine.name);
     App.Audio.setEnabled(S.sound()); App.Audio.unlock(); App.Audio.setVolume(1);
+    App.YMusic.stop(); App.YMusic.start();   // Hintergrundmusik in der App (nur bei Modus Ambient/Musikstücke)
     player = App.YAnim.createPlayer($('fig'), routine.steps.map(s => s.p));
     rec = { id: 'y' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: new Date().toISOString(), kind: 'yoga', routine: routine.id, name: routine.name, completed: false, secs: 0 };
     show('train'); requestWake(); runFrom(0); $('pauseBtn').textContent = 'Pause';
@@ -2574,19 +2737,20 @@ App.YUI = (function () {
     // Sprachhinweise nach Zeit abarbeiten
     while (fired < b.cues.length && b.cues[fired].t <= s.elapsed) {
       const c = b.cues[fired++];
+      if (!c.low && ro.guide !== 'still') App.YMusic.duck(App.YFlow.speechSecs(c.text));   // Musik leiser, solange gesprochen wird
       if (primed && c.text === primed) primed = null; else Sp.speak(c.text, { low: !!c.low, cut: !!c.cut });
       if (!c.low && b.kind !== 'intro' && b.kind !== 'outro' && ro.guide !== 'still') $('tSay').textContent = c.text;
     }
   }
   function finish() {
-    releaseWake(); document.body.classList.remove('night');
+    releaseWake(); document.body.classList.remove('night'); App.YMusic.stop();
     rec.completed = true; rec.secs = Math.round(flow.total); S.addSession(rec);
     $('dTitle').textContent = 'Namaste 🙏'; $('dText').textContent = routine.name + ' · ' + mins(rec.secs) + ' Minuten geschafft.';
     show('done'); if (App.Sync.hasToken()) App.Sync.sync();
   }
   function stop() {
     if (!confirm('Einheit beenden?')) return;
-    timer.stop(); Sp.cancel(); releaseWake(); document.body.classList.remove('night');
+    timer.stop(); Sp.cancel(); App.YMusic.stop(); releaseWake(); document.body.classList.remove('night');
     if (rec.secs > 60) S.addSession(rec);
     show('home'); renderHome(); setTab(routine && routine.practice ? 'lernen' : 'ueben');
   }
@@ -2601,7 +2765,7 @@ App.YUI = (function () {
     D.POSES.forEach(p => { /* Daten sind beim Laden aufgelöst */ });
     document.querySelectorAll('#tabbar button').forEach(b => { b.onclick = () => setTab(b.dataset.tab); });
     $('start').onclick = start;
-    $('pauseBtn').onclick = () => { if (timer.isRunning()) { timer.pause(); Sp.pause(); $('pauseBtn').textContent = 'Weiter'; } else { timer.start(); Sp.resume(); $('pauseBtn').textContent = 'Pause'; } };
+    $('pauseBtn').onclick = () => { if (timer.isRunning()) { timer.pause(); Sp.pause(); App.YMusic.pause(); $('pauseBtn').textContent = 'Weiter'; } else { timer.start(); Sp.resume(); App.YMusic.resume(); $('pauseBtn').textContent = 'Pause'; } };
     $('skipBtn').onclick = () => jump(1); $('backBtn').onclick = () => jump(-1);
     $('stopBtn').onclick = stop;
     $('nightBtn').onclick = () => { const on = document.body.classList.toggle('night'); $('nightBtn').textContent = on ? '☀ Hell' : '🌙 Dunkel'; };
@@ -2611,12 +2775,8 @@ App.YUI = (function () {
     $('overlay').onclick = e => { if (e.target === $('overlay')) closePose(); };
     $('speechOn').onchange = e => Sp.setOn(e.target.checked);
     $('sound').onchange = e => S.setSound(e.target.checked);
-    $('music').onchange = e => {
-      try { localStorage.setItem('yoga-music', e.target.checked ? '1' : '0'); } catch (x) { /* ignorieren */ }
-      App.Config.audioSession = e.target.checked ? 'ambient' : 'playback';
-      try { if (navigator.audioSession) navigator.audioSession.type = App.Config.audioSession; } catch (x) { /* optional */ }
-      musicInfo();
-    };
+    $('bgmVol').oninput = e => App.YMusic.setVolume(e.target.value);
+    $('bgmTest').onclick = () => { const M = App.YMusic; if (M.playing()) M.stop(); else { App.Audio.unlock(); M.start(); } musicInfo(); };
     $('recOn').onchange = e => { App.YVoice.setOn(e.target.checked); renderProfile(); };
     $('voiceSel').onchange = e => { Sp.setVoice(e.target.value); Sp.unlock(App.YVoice.EXTRA.sample); };
     $('rate').oninput = e => { Sp.setRate(e.target.value); $('rateLbl').textContent = 'Sprechtempo ' + (+e.target.value).toFixed(2).replace('.', ','); };
@@ -2697,6 +2857,14 @@ App.YSelfTest = (function () {
         if (Math.abs(t / u - Math.round(t / u)) > 0.01) offBeat.push(r.id + '@' + br + 's#' + b.step); t += b.duration; });
     }));
     check('Atemtakt: alle Abschnitte beginnen im Takt (Anzeige läuft durch)', !offBeat.length, offBeat.slice(0, 5).join());
+    /* Hintergrundmusik: Modi, Ambient startet/stoppt ohne Fehler, Sitzungstyp passt zum Modus */
+    let musicOk = true, musicMsg = ''; const M = App.YMusic, m0 = M.mode(), s0 = App.Config.audioSession;
+    try {
+      ['extern', 'ambient', 'tracks', 'off'].forEach(m => { M.setMode(m); if (App.Config.audioSession !== (m === 'extern' ? 'ambient' : 'playback')) { musicOk = false; musicMsg = 'Sitzung ' + m; } });
+      M.setMode('ambient'); M.start(); M.duck(1); M.stop();
+    } catch (e) { musicOk = false; musicMsg = e.message; }
+    M.setMode(m0); App.Config.audioSession = s0;
+    check('Musik: Modi und Ambient-Klang ohne Fehler', musicOk, musicMsg);
     const f = App.YFlow.build(D.ROUTINES[0], { guide: 'voll', knee: true, wrist: true });
     check('Flow: Sprachhinweise vorhanden (voll)', f.blocks.reduce((a, b) => a + b.cues.length, 0) > 40);
     check('Flow: still = keine Sprache', App.YFlow.build(D.ROUTINES[0], { guide: 'still' }).blocks.every(b => !b.cues.length));

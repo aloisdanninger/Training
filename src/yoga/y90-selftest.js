@@ -43,6 +43,14 @@ App.YSelfTest = (function () {
         if (Math.abs(t / u - Math.round(t / u)) > 0.01) offBeat.push(r.id + '@' + br + 's#' + b.step); t += b.duration; });
     }));
     check('Atemtakt: alle Abschnitte beginnen im Takt (Anzeige läuft durch)', !offBeat.length, offBeat.slice(0, 5).join());
+    /* Hintergrundmusik: Modi, Ambient startet/stoppt ohne Fehler, Sitzungstyp passt zum Modus */
+    let musicOk = true, musicMsg = ''; const M = App.YMusic, m0 = M.mode(), s0 = App.Config.audioSession;
+    try {
+      ['extern', 'ambient', 'tracks', 'off'].forEach(m => { M.setMode(m); if (App.Config.audioSession !== (m === 'extern' ? 'ambient' : 'playback')) { musicOk = false; musicMsg = 'Sitzung ' + m; } });
+      M.setMode('ambient'); M.start(); M.duck(1); M.stop();
+    } catch (e) { musicOk = false; musicMsg = e.message; }
+    M.setMode(m0); App.Config.audioSession = s0;
+    check('Musik: Modi und Ambient-Klang ohne Fehler', musicOk, musicMsg);
     const f = App.YFlow.build(D.ROUTINES[0], { guide: 'voll', knee: true, wrist: true });
     check('Flow: Sprachhinweise vorhanden (voll)', f.blocks.reduce((a, b) => a + b.cues.length, 0) > 40);
     check('Flow: still = keine Sprache', App.YFlow.build(D.ROUTINES[0], { guide: 'still' }).blocks.every(b => !b.cues.length));

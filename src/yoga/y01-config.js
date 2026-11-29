@@ -8,7 +8,13 @@ App.Config.github = Object.assign({}, App.Config.github, { path: 'progress/yoga.
 /* iPad/iPhone: 'ambient' (Standard, "Musik nebenbei") = Stimme und Gong mischen sich über laufende Musik
    (Spotify, Apple Music) wie in der Kraft-App; dann gilt aber der Stummmodus.
    'playback' (Musik nebenbei aus) = auch bei Stummmodus hörbar, unterbricht aber andere Audio-Apps. */
-App.Config.audioSession = (function () { try { return localStorage.getItem('yoga-music') === '0' ? 'playback' : 'ambient'; } catch (e) { return 'ambient'; } })();
+/* Musik in der App (ambient/tracks/off) braucht 'playback'; nur 'extern' = Musik einer anderen App nutzt 'ambient' (y46). */
+App.Config.audioSession = (function () {
+  try {
+    const m = localStorage.getItem('yoga-bgm') || (localStorage.getItem('yoga-music') === '0' ? 'off' : 'extern');
+    return m === 'extern' ? 'ambient' : 'playback';
+  } catch (e) { return 'ambient'; }
+})();
 App.Config.yoga = {
   /* Dauer eines Atemzugs in Sekunden (ein + aus) – Tempo der Anleitung */
   breath: { min: 4, max: 9, def: 6 },
