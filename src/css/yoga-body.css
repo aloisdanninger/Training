@@ -17,3 +17,9 @@
 .y-bar{stroke:var(--yb-line);stroke-width:2.6;stroke-linecap:round;fill:none}.y-weight{fill:var(--accent);stroke:var(--yb-line);stroke-width:.8;stroke-opacity:.7}
 .y-rope{stroke:var(--accent);stroke-width:1.6;stroke-dasharray:4 3;fill:none}.y-roller{fill:var(--accent);fill-opacity:.55;stroke:var(--accent);stroke-width:1.4}
 .y-rollmark{stroke:var(--yb-line);stroke-width:1.6;stroke-linecap:round;opacity:.7}
+.y-db{fill:#7a7f88;stroke:var(--yb-line);stroke-width:.7;stroke-opacity:.7}.y-post{stroke:#9aa0a8;stroke-width:3;stroke-linecap:round;fill:none}
+.y-band{stroke:#e0703a;stroke-width:1.8;fill:none}
+.y-plate{fill:#4b5059;stroke:#2c3036;stroke-width:.7}
+.y-inbox{fill:var(--card);stroke:var(--line);stroke-width:1.2;opacity:.94}
+.y-inlabel{font:600 11px system-ui,sans-serif;fill:var(--muted)}
+.y-legend text{font:600 12px system-ui,sans-serif;fill:var(--yb-h2)}

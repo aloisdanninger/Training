@@ -1,5 +1,5 @@
 ZWISCHENSTAND – Persönlicher Trainingsgenerator
-Stand: 22.11.2026
+Stand: 29.11.2026
 Zweck dieser Datei: In einem neuen Chat weiterarbeiten. Diese Datei zuerst lesen lassen
 ("Lies Zwischenstand_Training.txt im Ordner c:\Users\danninga\Training_GitRepo und arbeite daran weiter").
 
@@ -162,4 +162,13 @@ Nicht committen: Training-token.txt, 20261123_151638474_iOS.jpg, "Medizinische T
 Animationsstil (Strichfigur / Yoga-Stil)
 - Profil-Tab -> "Animationsstil": Strichfigur (Standard) oder Yoga-Stil (3D-Gliederpuppe mit Matte und Schatten). Gespeichert je Profil (settings.animStyle).
 - src/js/45-animation-yoga.js bildet die Strichfigur-Posen auf das Yoga-Körpermodell (y10-body.js) ab und nutzt den Zeichner y30-animation.js; beide werden vom Build auch in training.html eingebunden. Gemeinsames CSS: src/css/yoga-body.css.
+- Feinschliff je Übung (nur 3D-Stil) in src/js/46-anim3d-data.js (App.Anim3D, Übungs-ID -> y3d). Felder siehe Kopf von
+  45-animation-yoga.js: a/b/mid/both (Posen-Overrides, full = Strichfigur ignorieren), view/view2 (Inset front/top),
+  pin (Bodenanker), hold:'hands' (Hände bleiben stehen), grip (sup/neu/pro, auch [Start, Ende] z. B. Arnold Press),
+  props (dumbbell, db1 = eine Hantel beidhändig, kb, kb2, kbDown, box/bench, wall, bar, band/rope), lift (hängend, Dead Hang).
+- Handhaltung: Faust mit Daumen, Handflächenrichtung aus grip; Geräte (Kurzhantel, Kettlebell, Bank, Stuhl, Wand, Stange,
+  Band mit Pfosten) werden in 3D gezeichnet. Kamera fest je Übung (Matte bewegt sich nicht).
+- 29.11.2026: alle Übungen, Dehnungen und Faszienrollen-Übungen im 3D-Stil durchgesehen und korrigiert
+  (u. a. Schrägliegestütz an Bank, Trizeps-Dip an Bank, Plank am Boden, Arnold mit Rotation, Face Pull, Upright Row,
+  Copenhagen Plank mit Bank, Wadenheben mit Fersenhub, Kettlebell-Übungen beidhändig, Wand/Stuhl bei Dehnungen).
 - 40-animation.js: createPlayer wählt je setExercise den Stil. Zubehör (Wand, Stufe, Stange, Gewichte, Seil, Faszienrolle) wird als 3D-Objekt gezeichnet; Frontalansicht = Oberkörper zum Betrachter gedreht.

@@ -478,3 +478,6 @@ Zusätzlich gibt es Export und Import als JSON-Datei. Der Import wird ebenfalls 
 
 ## Animationsstil
 Training wählt zwischen Strichfigur (40-animation.js) und Yoga-Stil (45-animation-yoga.js, nutzt y10/y30 der Yoga-App; Build bindet beide ein). Einstellung: settings.animStyle.
+Übungsspezifische 3D-Korrekturen liegen in src/js/46-anim3d-data.js (App.Anim3D: ID -> y3d mit Posen-Overrides, Anker, Griff, Geräten);
+die Strichfigur nutzt sie nicht. Griffmodell: Handflächen-Normale aus Supination/Neutral/Pronation relativ zur Unterarmrichtung.
+y10-body.js gleicht IK-Armwinkel (h/hb/grab) um volle Umdrehungen an die Vorgabe an, damit Übergänge den kurzen Weg nehmen.

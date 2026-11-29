@@ -1,8 +1,5 @@
 
 /* ===== Yoga ===== */
-.y-inbox{fill:var(--card);stroke:var(--line);stroke-width:1.2;opacity:.94}
-.y-inlabel{font:600 11px system-ui,sans-serif;fill:var(--muted)}
-.y-legend text{font:600 12px system-ui,sans-serif;fill:var(--yb-h2)}
 .ystage{position:relative;margin:6px auto;max-width:620px}.ystage svg{width:100%;display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;--headfill:var(--card)}
 .ysa{margin:-.2em 0 .2em;font-style:italic}
 #tName{font-size:clamp(1.8rem,6vw,2.6rem)}

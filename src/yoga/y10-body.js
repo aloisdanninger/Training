@@ -94,10 +94,13 @@ App.YPose = (function () {
     const j = trunkAndLegs(q), floor = lowest(j), gb = q.gb || [1, 1];
     const solve = (sg, target, bend) => { const S = shoulder(j, q, sg); return ik([target[0] - S.p[0], target[1] - S.p[1]], bend, S.L1, S.L2); };
     const handAt = (sg, h) => { const S = shoulder(j, q, sg); return solve(sg, [S.p[0] + h[0], floor - RAD.wrist - (h[1] || 0)], h[2] == null ? 1 : h[2]); };
-    if (q.h) q.a = handAt(1, q.h);
-    if (q.grab && q.grab[0]) q.a = solve(1, LEGPT[q.grab[0]](j.near.leg), gb[0]);
-    if (q.hb) q.b = handAt(-1, q.hb);
-    else if (q.grab && q.grab[1]) q.b = solve(-1, LEGPT[q.grab[1]](j.far.leg), gb[1]);
+    /* IK-Winkel um ganze Umdrehungen an die Vorgabe angleichen -> Übergänge nehmen den kurzen Weg */
+    const near = (w, ref) => w.map((x, i) => { const r = ref && ref[i] != null ? ref[i] : 180; return x + 360 * Math.round((r - x) / 360); });
+    const a0 = q.a, b0 = p.b || q.a;
+    if (q.h) q.a = near(handAt(1, q.h), a0);
+    if (q.grab && q.grab[0]) q.a = near(solve(1, LEGPT[q.grab[0]](j.near.leg), gb[0]), a0);
+    if (q.hb) q.b = near(handAt(-1, q.hb), b0);
+    else if (q.grab && q.grab[1]) q.b = near(solve(-1, LEGPT[q.grab[1]](j.far.leg), gb[1]), b0);
     q.b = q.b || q.a;
     return q;
   }
