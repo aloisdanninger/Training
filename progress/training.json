@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1795978607402,
+ "updatedAt": 1795978665948,
  "settings": {
   "areas": [
    "upper"
@@ -23,7 +23,8 @@
   "circuitRounds": 3,
   "circuitSeconds": 45,
   "hiitRounds": 3,
-  "hiitWork": 30
+  "hiitWork": 30,
+  "animStyle": "yoga"
  },
  "sessions": [
   {
