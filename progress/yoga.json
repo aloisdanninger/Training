@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1795965873095,
+ "updatedAt": 1795978746606,
  "settings": {
   "areas": [
    "upper"
@@ -16,10 +16,12 @@
   "hiitRest": 15,
   "programType": "random",
   "sound": false,
-  "yogaRoutine": "morgen",
+  "yogaRoutine": "abend",
   "yogaBreath": 8,
   "yogaPracticeBreaths": 4,
-  "yogaWatch": true
+  "yogaWatch": true,
+  "yogaLength": "short",
+  "yogaGuide": "still"
  },
  "sessions": [
   {
@@ -84,6 +86,15 @@
    "name": "Morgen – Guter Start",
    "completed": false,
    "secs": 75
+  },
+  {
+   "id": "ymx272omc1ht4",
+   "date": "2026-11-29T18:50:42.084Z",
+   "kind": "yoga",
+   "routine": "abend",
+   "name": "Abend – Sanft loslassen",
+   "completed": true,
+   "secs": 588
   }
  ],
  "favorites": [],
