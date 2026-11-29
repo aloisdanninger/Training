@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1795977880952,
+ "updatedAt": 1795982437542,
  "settings": {
   "areas": [
    "upper",
@@ -21,7 +21,8 @@
    "Stuhl": false
   },
   "classicSets": 3,
-  "hiitRounds": 2
+  "hiitRounds": 2,
+  "animStyle": "yoga"
  },
  "sessions": [
   {
