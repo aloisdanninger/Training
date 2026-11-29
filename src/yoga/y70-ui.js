@@ -1,0 +1,260 @@
+/* ==========================================================================
+   y70-ui.js  –  Yoga: Oberfläche (Start, Einheit, Ende, Haltungen lernen, Verlauf, Profil)
+   Nutzt Timer, Audio, Store/Sync/Profile aus der Training-App und App.Speech / App.YFlow / App.YAnim.
+   ========================================================================== */
+App.YUI = (function () {
+  const $ = id => document.getElementById(id);
+  const D = App.YData, S = App.Store, C = App.Config.yoga, Sp = App.Speech;
+  const FILTERS = [['yogaKnee', '🦵 Knieschonend'], ['yogaWrist', '✋ Handgelenke schonen']];
+  const GUIDES = [['voll', 'Voll'], ['kurz', 'Kurz'], ['still', 'Still']];
+  const GUIDE_INFO = { voll: 'Ausführliche Anleitung mit Atemführung – auch mit geschlossenen Augen im Dunkeln machbar.', kurz: 'Nur der Name der Haltung und wenige Hinweise.', still: 'Keine Sprache, nur Gong. Du folgst dem Bild.' };
+  const TABS = { ueben: 'Yoga', lernen: 'Haltungen', verlauf: 'Verlauf', profil: 'Profil & Einstellungen' }, TAB_KEY = 'yoga-tab';
+  let timer = null, flow = null, routine = null, base = 0, fired = 0, player = null, rec = null, wakeLock = null, noSleep = null, wakeWanted = false, ovRaf = 0;
+
+  const st = () => S.settings();
+  const num = (v, d) => (typeof v === 'number' && !isNaN(v) ? v : d);
+  const length = () => C.lengths.filter(l => l.id === st().yogaLength)[0] || C.lengths[1];
+  const opts = () => ({ factor: length().factor, breath: num(st().yogaBreath, C.breath.def), move: C.moveSeconds, guide: st().yogaGuide || 'voll', knee: !!st().yogaKnee, wrist: !!st().yogaWrist });
+  const rid = () => st().yogaRoutine || D.ROUTINES[0].id;
+  const rt = id => D.ROUTINES.filter(r => r.id === id)[0] || D.ROUTINES[0];
+  const mins = s => Math.max(1, Math.round(s / 60));
+  const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };
+  function show(id) { ['home', 'train', 'done'].forEach(k => { $(k).hidden = k !== id; }); window.scrollTo(0, 0); }
+
+  /* ---------------- Reiter ---------------- */
+  function curTab() { try { const t = localStorage.getItem(TAB_KEY); return TABS[t] ? t : 'ueben'; } catch (e) { return 'ueben'; } }
+  function setTab(t) {
+    if (!TABS[t]) t = 'ueben';
+    try { localStorage.setItem(TAB_KEY, t); } catch (e) { /* ignorieren */ }
+    Object.keys(TABS).forEach(k => { $('tab-' + k).hidden = k !== t; });
+    document.querySelectorAll('#tabbar button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.tab === t)));
+    $('homeTitle').textContent = TABS[t]; window.scrollTo(0, 0);
+    if (t === 'verlauf') renderHistory();
+    if (t === 'lernen') renderPoses();
+    if (t === 'profil') renderProfile();
+  }
+
+  /* ---------------- Start ---------------- */
+  function renderHome() {
+    $('profileBtn').textContent = '👤 ' + App.Profile.label();
+    const o = opts();
+    $('routines').textContent = '';
+    D.ROUTINES.forEach(r => {
+      const b = document.createElement('button'); b.className = 'btn choice rcard'; b.setAttribute('aria-pressed', String(r.id === rid()));
+      b.innerHTML = '<span class="ic">' + r.icon + '</span><span><b>' + r.name + '</b><small>ca. ' + mins(App.YFlow.seconds(r, o)) + ' Min. · ' + r.level + '</small><small>' + r.desc + '</small></span>';
+      b.onclick = () => { S.setSettings({ yogaRoutine: r.id }); renderHome(); };
+      $('routines').appendChild(b);
+    });
+    $('lengths').textContent = '';
+    C.lengths.forEach(l => { const b = document.createElement('button'); b.className = 'btn choice'; b.textContent = l.label; b.setAttribute('aria-pressed', String(l.id === length().id)); b.onclick = () => { S.setSettings({ yogaLength: l.id }); renderHome(); }; $('lengths').appendChild(b); });
+    $('guides').textContent = '';
+    GUIDES.forEach(g => { const b = document.createElement('button'); b.className = 'btn choice'; b.textContent = g[1]; b.setAttribute('aria-pressed', String(g[0] === o.guide)); b.onclick = () => { S.setSettings({ yogaGuide: g[0] }); renderHome(); }; $('guides').appendChild(b); });
+    $('guideInfo').textContent = GUIDE_INFO[o.guide];
+    const br = $('breath'); br.min = C.breath.min; br.max = C.breath.max; br.step = 1; br.value = o.breath;
+    $('breathLbl').textContent = 'Ein Atemzug dauert ' + o.breath + ' Sekunden (kürzer = flotter, länger = ruhiger)';
+    br.oninput = () => { S.setSettings({ yogaBreath: +br.value }); $('breathLbl').textContent = 'Ein Atemzug dauert ' + br.value + ' Sekunden (kürzer = flotter, länger = ruhiger)'; };
+    br.onchange = renderHome;
+    $('filters').textContent = '';
+    FILTERS.forEach(f => { const b = document.createElement('button'); b.className = 'btn'; b.textContent = f[1]; b.setAttribute('aria-pressed', String(!!st()[f[0]])); b.onclick = () => { S.setSettings({ [f[0]]: !st()[f[0]] }); renderHome(); }; $('filters').appendChild(b); });
+    $('start').textContent = rt(rid()).name + ' starten';
+  }
+
+  /* ---------------- Haltungen lernen ---------------- */
+  function renderPoses() {
+    const g = $('poseGrid'); if (g.childElementCount) return;
+    D.POSES.forEach(p => {
+      const c = document.createElement('div'); c.className = 'gcell'; c.tabIndex = 0;
+      c.innerHTML = '<svg viewBox="0 0 300 190"></svg><b>' + p.de + '<small>' + p.sa + '</small></b>';
+      g.appendChild(c);
+      App.YAnim.createPlayer(c.querySelector('svg'), [p.id]).still(p.id);
+      c.onclick = () => openPose(p.id);
+    });
+  }
+  function openPose(id) {
+    const p = D.byId[id]; $('ovName').textContent = p.de; $('ovSa').textContent = p.sa; $('ovEffect').textContent = p.effect;
+    const li = (el, arr) => { el.textContent = ''; arr.forEach(t => { const e = document.createElement('li'); e.textContent = t; el.appendChild(e); }); };
+    li($('ovHow'), p.how); li($('ovMist'), p.mistakes); $('ovEasy').textContent = p.easy;
+    $('overlay').hidden = false;
+    const ids = [p.prev || p.id, p.id], pl = App.YAnim.createPlayer($('ovFig'), ids);
+    let t0 = 0;
+    const loop = ts => {
+      if (!t0) t0 = ts; const t = (ts - t0) / 1000, cyc = 6, u = t % cyc;
+      pl.show(ids[0], ids[1], u < 0.8 ? 0 : Math.min(1, (u - 0.8) / 3));
+      ovRaf = requestAnimationFrame(loop);
+    };
+    cancelAnimationFrame(ovRaf); ovRaf = requestAnimationFrame(loop);
+    $('ovPlay').onclick = () => { t0 = 0; };
+    $('ovSpeak').onclick = () => { Sp.unlock(); Sp.speak(p.say); };
+  }
+  function closePose() { cancelAnimationFrame(ovRaf); Sp.cancel(); $('overlay').hidden = true; }
+
+  /* ---------------- Verlauf ---------------- */
+  const yogaSessions = () => S.history().filter(s => s.kind === 'yoga');
+  const dayKey = d => { d = new Date(d); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); };
+  function streakDays(list) {
+    const days = {}; list.forEach(s => { days[dayKey(s.date)] = 1; });
+    let n = 0, d = new Date(); if (!days[dayKey(d)]) d.setDate(d.getDate() - 1);
+    while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function renderHistory() {
+    const L = yogaSessions().filter(s => s.completed), now = Date.now(), within = d => L.filter(s => now - new Date(s.date).getTime() < d * 864e5);
+    $('kpis').innerHTML = [[L.length, 'Einheiten gesamt'], [within(7).length, 'letzte 7 Tage'], [within(30).length, 'letzte 30 Tage'], [Math.round(within(30).reduce((a, s) => a + (s.secs || 0), 0) / 60), 'Minuten (30 Tage)'], [streakDays(L), 'Tage in Folge']]
+      .map(k => '<div class="kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>').join('');
+    const ul = $('histList'); ul.textContent = '';
+    yogaSessions().slice().reverse().slice(0, 20).forEach(s => {
+      const li = document.createElement('li'), d = new Date(s.date);
+      li.innerHTML = '<b>' + d.toLocaleDateString('de-AT', { weekday: 'short', day: 'numeric', month: 'numeric' }) + ' ' + d.toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' }) + '</b> ' + (s.name || 'Yoga') + '<small>' + mins(s.secs || 0) + ' Min.' + (s.completed ? '' : ' · abgebrochen') + '</small>';
+      ul.appendChild(li);
+    });
+    if (!ul.childElementCount) ul.innerHTML = '<li class="muted">Noch keine Einheit.</li>';
+  }
+
+  /* ---------------- Profil ---------------- */
+  function renderProfile() {
+    $('stats').textContent = yogaSessions().filter(s => s.completed).length + ' abgeschlossene Einheiten · Profil ' + App.Profile.label();
+    $('syncBtn').textContent = App.Sync.hasToken() ? '☁ Jetzt synchronisieren' : '🔑 GitHub-Sync';
+    $('speechOn').checked = Sp.isOn(); $('sound').checked = S.sound();
+    const sel = $('voiceSel'); sel.textContent = '';
+    const v = Sp.voices(), cur = Sp.current();
+    if (!v.length) { const o = document.createElement('option'); o.textContent = Sp.supported ? 'Standardstimme (keine deutsche Stimme gefunden)' : 'Sprachausgabe nicht verfügbar'; sel.appendChild(o); }
+    v.forEach(x => { const o = document.createElement('option'); o.value = x.voiceURI; o.textContent = x.name + ' (' + x.lang + ')'; o.selected = !!cur && cur.voiceURI === x.voiceURI; sel.appendChild(o); });
+    $('rate').value = Sp.rate(); $('rateLbl').textContent = 'Sprechtempo ' + Sp.rate().toFixed(2).replace('.', ',');
+    $('voiceInfo').textContent = 'Tipp (iPhone/iPad): Unter Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen kannst du eine bessere deutsche Stimme laden (z. B. „Anna (verbessert)“).';
+  }
+
+  /* ---------------- Bildschirm wach halten ---------------- */
+  function requestWake() {
+    wakeWanted = true;
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { wakeLock = w; w.addEventListener('release', () => { if (wakeLock === w) wakeLock = null; if (wakeWanted && document.visibilityState === 'visible') requestWake(); }); }, () => {}); } catch (e) { /* optional */ }
+    startNoSleep();
+  }
+  function startNoSleep() {
+    try {
+      if (noSleep) { noSleep.v.play().catch(() => {}); return; }
+      const c = document.createElement('canvas'); c.width = c.height = 4; if (!c.captureStream) return;
+      const g = c.getContext('2d'), v = document.createElement('video'); let k = 0;
+      v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.muted = true; v.loop = true;
+      v.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none';
+      g.fillRect(0, 0, 4, 4); v.srcObject = c.captureStream(2); document.body.appendChild(v); v.play().catch(() => {});
+      noSleep = { v: v, iv: setInterval(() => { g.fillStyle = (k++ % 2) ? '#000' : '#020202'; g.fillRect(0, 0, 4, 4); }, 500) };
+    } catch (e) { noSleep = null; }
+  }
+  function releaseWake() {
+    wakeWanted = false;
+    try { if (wakeLock) wakeLock.release(); } catch (e) { /* optional */ } wakeLock = null;
+    if (noSleep) { try { clearInterval(noSleep.iv); noSleep.v.pause(); noSleep.v.srcObject = null; noSleep.v.remove(); } catch (e) { /* optional */ } noSleep = null; }
+  }
+
+  /* ---------------- Einheit ---------------- */
+  function start() {
+    routine = rt(rid()); flow = App.YFlow.build(routine, opts());
+    Sp.unlock(); App.Audio.setEnabled(S.sound()); App.Audio.setVolume(1);
+    player = App.YAnim.createPlayer($('fig'), routine.steps.map(s => s.p));
+    rec = { id: 'y' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: new Date().toISOString(), kind: 'yoga', routine: routine.id, name: routine.name, completed: false, secs: 0 };
+    show('train'); requestWake(); runFrom(0); $('pauseBtn').textContent = 'Pause';
+  }
+  function runFrom(i) {
+    if (timer) timer.stop();
+    base = i; fired = 0;
+    timer = App.Timer(flow.blocks.slice(i), { onTick: tick, onBlockStart: blockStart, onFinish: finish });
+    timer.start();
+  }
+  /** Beginn der Haltung n (Block-Index) – für Vor/Zurück. */
+  function stepStart(n) { for (let i = 0; i < flow.blocks.length; i++) if (flow.blocks[i].step === n) return i; return flow.blocks.length - 1; }
+  const curBlock = () => flow.blocks[base + (timer ? timer.state().index : 0)];
+  function blockStart(b) {
+    fired = 0;
+    if (b.kind === 'intro' || (b.kind !== 'outro' && b.step === 0 && b.kind !== 'move')) App.Audio.play('double');
+    if (b.kind === 'outro') App.Audio.play('finish');
+    renderStep(b);
+  }
+  function renderStep(b) {
+    const steps = flow.steps, i = Math.max(0, Math.min(steps.length - 1, b.step)), s = steps[i], P = D.byId[s.p];
+    const showP = b.kind === 'move' ? P : b.kind === 'outro' ? D.byId[steps[steps.length - 1].p] : P;
+    $('tName').textContent = showP.de + (s.side && b.kind !== 'outro' ? ' – ' + s.side + ' ' : '').replace(/ $/, '');
+    $('tSa').textContent = showP.sa;
+    $('tProgress').textContent = b.kind === 'intro' ? 'Einstimmen' : b.kind === 'outro' ? 'Nachspüren' : 'Haltung ' + (i + 1) + ' / ' + steps.length;
+    const nx = steps[i + 1]; $('tNext').textContent = b.kind === 'outro' ? '' : nx ? 'Danach: ' + D.byId[nx.p].de + (nx.side ? ' (' + nx.side + ')' : '') : 'Danach: Ende';
+    if (b.kind === 'intro') $('tSay').textContent = routine.intro; else if (b.kind === 'outro') $('tSay').textContent = routine.outro;
+    else if (b.kind === 'move' || (b.cues[0] && b.cues[0].t < 1)) $('tSay').textContent = opts().guide === 'still' ? '' : (s.say || P.say);
+  }
+  function tick(s) {
+    const b = s.block, m = s.motion;
+    player.show(m.from, m.to, m.k);
+    const done = flow.blocks.slice(0, base + s.index).reduce((a, x) => a + x.duration, 0) + s.elapsed;
+    $('barFg').style.width = (100 * done / flow.total).toFixed(1) + '%';
+    $('tTotal').textContent = 'noch ' + fmt(flow.total - done);
+    rec.secs = Math.round(done);
+    // Atemanzeige: einatmen = Kreis wächst, ausatmen = schrumpft
+    const br = opts().breath;
+    if (b.kind === 'hold' || (b.kind === 'move' && b.step >= 0 && flow.steps[b.step].b === 0)) {
+      const ph = (s.elapsed % br) / br, inh = ph < 0.45, k = inh ? ph / 0.45 : 1 - (ph - 0.45) / 0.55;
+      $('breathDot').style.setProperty('--bs', (0.55 + 0.45 * k).toFixed(2)); $('breathTxt').textContent = inh ? 'ein' : 'aus';
+    } else { $('breathDot').style.setProperty('--bs', '.6'); $('breathTxt').textContent = ''; }
+    // Sprachhinweise nach Zeit abarbeiten
+    while (fired < b.cues.length && b.cues[fired].t <= s.elapsed) {
+      const c = b.cues[fired++]; Sp.speak(c.text, { low: !!c.low });
+      if (!c.low && b.kind !== 'intro' && b.kind !== 'outro' && opts().guide !== 'still') $('tSay').textContent = c.text;
+    }
+  }
+  function finish() {
+    releaseWake(); document.body.classList.remove('night');
+    rec.completed = true; rec.secs = Math.round(flow.total); S.addSession(rec);
+    $('dTitle').textContent = 'Namaste 🙏'; $('dText').textContent = routine.name + ' · ' + mins(rec.secs) + ' Minuten geschafft.';
+    show('done'); if (App.Sync.hasToken()) App.Sync.sync();
+  }
+  function stop() {
+    if (!confirm('Einheit beenden?')) return;
+    timer.stop(); Sp.cancel(); releaseWake(); document.body.classList.remove('night');
+    if (rec.secs > 60) S.addSession(rec);
+    show('home'); renderHome(); setTab('ueben');
+  }
+  function jump(dir) {
+    const b = curBlock(), n = Math.max(0, Math.min(flow.steps.length, (b.step < 0 ? -1 : b.step) + dir));
+    Sp.cancel();
+    runFrom(dir < 0 && b.step >= 0 && timer.state().elapsed > 6 && b.kind === 'hold' ? stepStart(b.step) : n >= flow.steps.length ? flow.blocks.length - 1 : stepStart(Math.max(0, n)));
+  }
+
+  /* ---------------- Start der App ---------------- */
+  function init() {
+    D.POSES.forEach(p => { /* Daten sind beim Laden aufgelöst */ });
+    document.querySelectorAll('#tabbar button').forEach(b => { b.onclick = () => setTab(b.dataset.tab); });
+    $('start').onclick = start;
+    $('pauseBtn').onclick = () => { if (timer.isRunning()) { timer.pause(); Sp.pause(); $('pauseBtn').textContent = 'Weiter'; } else { timer.start(); Sp.resume(); $('pauseBtn').textContent = 'Pause'; } };
+    $('skipBtn').onclick = () => jump(1); $('backBtn').onclick = () => jump(-1);
+    $('stopBtn').onclick = stop;
+    $('nightBtn').onclick = () => { const on = document.body.classList.toggle('night'); $('nightBtn').textContent = on ? '☀ Hell' : '🌙 Dunkel'; };
+    $('voiceBtn').onclick = () => { Sp.setOn(!Sp.isOn()); $('voiceBtn').textContent = Sp.isOn() ? '🔊 Stimme' : '🔇 Stimme'; };
+    $('dHome').onclick = () => { show('home'); renderHome(); setTab('ueben'); };
+    $('ovClose').onclick = closePose;
+    $('overlay').onclick = e => { if (e.target === $('overlay')) closePose(); };
+    $('speechOn').onchange = e => Sp.setOn(e.target.checked);
+    $('sound').onchange = e => S.setSound(e.target.checked);
+    $('voiceSel').onchange = e => Sp.setVoice(e.target.value);
+    $('rate').oninput = e => { Sp.setRate(e.target.value); $('rateLbl').textContent = 'Sprechtempo ' + (+e.target.value).toFixed(2).replace('.', ','); };
+    $('voiceTest').onclick = () => { Sp.unlock(); Sp.speak('Guten Morgen. Atme ein und lass mit dem Ausatmen die Schultern sinken.'); };
+    if (Sp.supported) { try { window.speechSynthesis.addEventListener('voiceschanged', () => { if (!$('tab-profil').hidden) renderProfile(); }); } catch (e) { /* ignorieren */ } }
+    $('syncBtn').onclick = function () {
+      if (!App.Sync.hasToken()) { const t = prompt('GitHub Fine-grained Token (Contents: Read & Write für Repo ' + App.Config.github.repo + ') – gleicher Token wie in der Training-App:', ''); if (!t) return; App.Sync.setToken(t.trim()); }
+      App.Sync.sync().then(() => { renderHome(); renderProfile(); });
+    };
+    $('profileBtn').onclick = function () {
+      const n = prompt('Profilname (z. B. Lois). Aktuell: ' + App.Profile.label(), App.Profile.name());
+      if (n === null) return;
+      if (n.trim() && !App.Profile.slugOf(n)) { alert('Bitte Buchstaben oder Ziffern verwenden.'); return; }
+      App.Profile.set(n); location.reload();
+    };
+    $('profileBtn2').onclick = () => $('profileBtn').onclick();
+    $('exportBtn').onclick = function () { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([S.exportJson()], { type: 'application/json' })); a.download = 'yoga-fortschritt.json'; a.click(); };
+    $('importFile').onchange = function (e) { const f = e.target.files[0]; if (!f) return; f.text().then(t => { S.importJson(t); renderHome(); renderProfile(); }).catch(err => alert('Import fehlgeschlagen: ' + err.message)); };
+    App.Sync.onStatus(s => { $('syncInfo').textContent = s.text; });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      if (timer && !timer.isFinished() && !$('train').hidden) requestWake(); else if (App.Sync.hasToken() && !$('home').hidden) App.Sync.sync().then(renderHome);
+    });
+    renderHome(); setTab(curTab());
+    if (App.Sync.hasToken()) App.Sync.sync().then(renderHome);
+  }
+  return { init: init };
+})();

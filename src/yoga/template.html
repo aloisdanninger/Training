@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Yoga</title>
+<style>
+/*{{CSS}}*/
+</style>
+</head>
+<body>
+<!-- ============ START ============ -->
+<main id="home" class="screen">
+  <div class="topbar"><h1 id="homeTitle">Yoga</h1><button id="profileBtn" class="chip" aria-label="Benutzer wechseln"></button></div>
+
+  <div id="tab-ueben" class="tabpane">
+    <section><h2>Ablauf</h2><div id="routines" class="routines"></div></section>
+    <section><h2>Länge</h2><div id="lengths" class="seg"></div></section>
+    <section><h2>Sprachanleitung</h2><div id="guides" class="seg"></div><p id="guideInfo" class="muted small"></p></section>
+    <section><h2>Atemtempo</h2><label class="slider"><span id="breathLbl"></span><input type="range" id="breath" aria-label="Sekunden pro Atemzug"></label></section>
+    <section><h2>Rahmenbedingungen</h2><div id="filters" class="chips"></div></section>
+    <button id="start" class="btn primary big">Einheit starten</button>
+  </div>
+
+  <div id="tab-lernen" class="tabpane" hidden>
+    <p class="muted small">Alle Haltungen mit Animation. Antippen: Bewegung, Wirkung, Ausführung und häufige Fehler.</p>
+    <div id="poseGrid" class="gallery"></div>
+  </div>
+
+  <div id="tab-verlauf" class="tabpane" hidden>
+    <div id="kpis" class="kpis"></div>
+    <section><h2>Letzte Einheiten</h2><ul id="histList" class="hist"></ul></section>
+  </div>
+
+  <div id="tab-profil" class="tabpane" hidden>
+    <section class="card"><h2>Fortschritt</h2><p id="stats" class="muted"></p>
+      <div class="row wrap"><button id="profileBtn2" class="btn">👤 Benutzer wechseln</button><button id="syncBtn" class="btn">🔑 GitHub-Sync</button><button id="exportBtn" class="btn">⬇ Export</button>
+      <label class="btn">⬆ Import<input type="file" id="importFile" accept="application/json" hidden></label></div>
+      <p id="syncInfo" class="muted small"></p></section>
+    <section class="card"><h2>Stimme</h2>
+      <label class="switch"><input type="checkbox" id="speechOn"><span>🔊 Sprachausgabe</span></label>
+      <label class="slider">Stimme<select id="voiceSel" class="sel"></select></label>
+      <label class="slider"><span id="rateLbl"></span><input type="range" id="rate" min="0.6" max="1.2" step="0.05" aria-label="Sprechtempo"></label>
+      <div class="row wrap"><button id="voiceTest" class="btn">▶ Stimme testen</button></div>
+      <p class="muted small" id="voiceInfo"></p></section>
+    <section><h2>Ton</h2><label class="switch"><input type="checkbox" id="sound"><span>🔔 Gong bei Beginn und Ende</span></label></section>
+    <p class="muted small"><a href="training.html">→ Zur Training-App</a></p>
+  </div>
+
+  <nav id="tabbar" class="tabbar" aria-label="Bereiche">
+    <button data-tab="ueben"><span>🧘</span>Üben</button><button data-tab="lernen"><span>📖</span>Haltungen</button>
+    <button data-tab="verlauf"><span>📊</span>Verlauf</button><button data-tab="profil"><span>👤</span>Profil</button>
+  </nav>
+</main>
+
+<!-- ============ EINHEIT ============ -->
+<main id="train" class="screen" hidden>
+  <div class="topline"><span id="tProgress"></span><span id="tTotal"></span></div>
+  <div class="ybar"><i id="barFg"></i></div>
+  <h1 id="tName"></h1><p id="tSa" class="muted ysa"></p>
+  <div class="ystage"><svg id="fig" viewBox="0 0 300 190" aria-hidden="true"></svg>
+    <div id="breathDot" class="bdot" aria-hidden="true"><span id="breathTxt"></span></div></div>
+  <p id="tSay" class="say"></p>
+  <p id="tNext" class="muted"></p>
+  <div class="controls tctrl">
+    <button id="backBtn" class="btn" aria-label="Vorherige Haltung">⏮</button>
+    <button id="pauseBtn" class="btn primary big">Pause</button>
+    <button id="skipBtn" class="btn" aria-label="Nächste Haltung">⏭</button>
+  </div>
+  <div class="controls">
+    <button id="nightBtn" class="btn">🌙 Dunkel</button><button id="voiceBtn" class="btn">🔊 Stimme</button><button id="stopBtn" class="btn danger">Stopp</button>
+  </div>
+</main>
+
+<!-- ============ ENDE ============ -->
+<main id="done" class="screen" hidden>
+  <h1 id="dTitle">Namaste 🙏</h1><p id="dText" class="muted"></p>
+  <button id="dHome" class="btn primary big">Zum Start</button>
+</main>
+
+<!-- ============ HALTUNG (Lernansicht) ============ -->
+<div id="overlay" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="ovName">
+  <div class="sheet">
+    <button id="ovClose" class="btn">✕ Schließen</button>
+    <h1 id="ovName"></h1><p id="ovSa" class="muted ysa"></p>
+    <div class="ovbody">
+      <div><svg id="ovFig" viewBox="0 0 300 190" aria-hidden="true"></svg><div class="row"><button id="ovPlay" class="btn">↻ Nochmal</button><button id="ovSpeak" class="btn">🔊 Anleitung hören</button></div></div>
+      <div><p id="ovEffect" class="lead"></p><h2>So geht es</h2><ol id="ovHow"></ol><h2>Häufige Fehler</h2><ul id="ovMist"></ul><h2>Leichter</h2><p id="ovEasy"></p></div>
+    </div>
+  </div>
+</div>
+<pre id="selftest" hidden></pre>
+<script>
+/*{{JS}}*/
+</script>
+</body>
+</html>
