@@ -1,30 +1,35 @@
 {
  "version": 1,
- "updatedAt": 1795978665948,
+ "updatedAt": 1795981366141,
  "settings": {
   "areas": [
-   "upper"
+   "upper",
+   "hiit",
+   "full",
+   "core",
+   "lower"
   ],
   "style": "circuit",
   "kieserSeconds": 120,
   "programType": "random",
   "sound": true,
-  "noJump": true,
+  "noJump": false,
   "kneeFriendly": false,
   "wristFriendly": false,
   "gear": {
    "KH": true,
    "KB": true,
-   "Band": false,
+   "Band": true,
    "Stange": false,
-   "Stuhl": false
+   "Stuhl": true
   },
   "foamAreas": [],
-  "circuitRounds": 3,
-  "circuitSeconds": 45,
-  "hiitRounds": 3,
-  "hiitWork": 30,
-  "animStyle": "yoga"
+  "circuitRounds": 1,
+  "circuitSeconds": 10,
+  "hiitRounds": 1,
+  "hiitWork": 20,
+  "animStyle": "yoga",
+  "hiitRest": 10
  },
  "sessions": [
   {
@@ -574,6 +579,66 @@
    "completed": true,
    "durationSec": 7,
    "t": 1795632881883
+  },
+  {
+   "id": "s1795981208100hgoy",
+   "date": "2026-11-29T19:40:08.100Z",
+   "kind": "strength",
+   "areaIds": [
+    "hiit",
+    "full",
+    "upper",
+    "core",
+    "lower"
+   ],
+   "modeId": "circuit",
+   "programType": "random",
+   "exerciseIds": [
+    "anfersen",
+    "dampflok",
+    "bear_crawl",
+    "mountain_climber",
+    "thruster",
+    "seitlicher_ausfallschritt",
+    "negativ_liegestuetz",
+    "glute_bridge",
+    "kurzhantelrudern",
+    "kb_march",
+    "side_plank_reach",
+    "seitheben",
+    "kb_press",
+    "upright_row",
+    "scapular_pushup",
+    "trizepsheben",
+    "bicycle_crunch",
+    "hollow_hold",
+    "bird_dog_row",
+    "superman",
+    "side_plank",
+    "kb_sumo_squat",
+    "goblet_squat",
+    "kettlebell_swing",
+    "seitliches_beinheben",
+    "tibialis_raise"
+   ],
+   "done": [
+    "anfersen",
+    "dampflok",
+    "bear_crawl",
+    "mountain_climber",
+    "thruster",
+    "seitlicher_ausfallschritt",
+    "negativ_liegestuetz",
+    "glute_bridge",
+    "kurzhantelrudern",
+    "kb_march"
+   ],
+   "completed": false,
+   "durationSec": 158,
+   "t": 1795981366141,
+   "kg": {
+    "kurzhantelrudern": 4
+   }
   }
  ],
  "favorites": [],
