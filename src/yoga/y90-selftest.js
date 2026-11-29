@@ -24,7 +24,12 @@ App.YSelfTest = (function () {
         out.push('INFO ' + r.id + ' ' + lid + ': ' + (sec / 60).toFixed(1) + ' Min.');
       });
       const nrm = App.YFlow.seconds(r, { factor: 1, breath: 6 }) / 60;
-      check('Ablauf ' + r.id + ': Dauer 8–15 Min. (Standard)', nrm >= 8 && nrm <= 15, nrm.toFixed(1) + ' Min.');
+      const rg = r.range || [8, 15];
+      check('Ablauf ' + r.id + ': Dauer ' + rg[0] + '–' + rg[1] + ' Min. (Standard)', nrm >= rg[0] && nrm <= rg[1], nrm.toFixed(1) + ' Min.');
+      if (r.parts) {
+        const n = r.parts.reduce((a, p) => a + p.steps.length, 0), c = App.YUI && App.YUI.compose ? App.YUI.compose(r, [r.parts[0].id]) : null;
+        check('Ablauf ' + r.id + ': Teile ergeben alle Schritte; Abwählen kürzt', n === r.steps.length && (!c || c.steps.length === n - r.parts[0].steps.length));
+      }
       ['voll', 'kurz', 'still'].forEach(g => {
         const f = App.YFlow.build(r, { guide: g }), bad = f.blocks.filter(b => !(b.duration > 0) || b.cues.some(c => c.t < 0 || c.t > b.duration || !c.text));
         check('Ablauf ' + r.id + ' (' + g + '): Blöcke und Sprachhinweise gültig', !bad.length);
@@ -58,12 +63,12 @@ App.YSelfTest = (function () {
     document.getElementById('selftest').textContent = out.join('\n'); document.getElementById('selftest').hidden = false;
     document.title = 'SELFTEST ' + (fails.length ? 'FAIL (' + fails.join('; ') + ')' : 'PASS');
   }
-  /** #geom: alle Haltungen groß nebeneinander (zur optischen Kontrolle per Screenshot). */
-  function gallery() {
+  /** #geom, #geom2, #geom3: je 16 Haltungen groß nebeneinander (zur optischen Kontrolle per Screenshot). */
+  function gallery(page) {
     ['home', 'train', 'done'].forEach(k => { document.getElementById(k).hidden = true; });
     const root = document.createElement('main'); root.className = 'screen wide'; root.id = 'geom'; document.body.appendChild(root);
     const g = document.createElement('div'); g.className = 'gallery'; root.appendChild(g);
-    App.YData.POSES.forEach(p => {
+    App.YData.POSES.slice((page || 0) * 16, (page || 0) * 16 + 16).forEach(p => {
       const c = document.createElement('div'); c.className = 'gcell'; c.innerHTML = '<svg viewBox="0 0 300 190"></svg><b>' + p.id + '</b>'; g.appendChild(c);
       App.YAnim.createPlayer(c.querySelector('svg'), [p.id]).still(p.id);
     });

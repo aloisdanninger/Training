@@ -70,12 +70,14 @@ App.YAnim = (function () {
     const cap = (key, a, b, r1, r2, side, torso) => parts.push({ key: key, a: a, b: b, r1: r1, r2: r2, side: side, torso: !!torso });
     const ct = (p, r) => contacts.push({ p: p, r: r });
     /* Rumpf */
-    const chest = mid2(j.mid, j.neck, 0.55);
-    cap('pelvis', W(j.hip, 5.5), W(j.hip, -5.5), 7.4, 7.4, 'c', true);
+    /* Becken, Brustkorb und Schultergürtel folgen den Drehungen (py, ty): Gelenkpunkte kommen aus y10 */
+    const chest = mid2(j.mid, j.neck, 0.55), upAng = q.t + (q.c || 0);
+    const cN = Y.lateral(chest, upAng, q.ty || 0, 4.8, 1), cF = Y.lateral(chest, upAng, q.ty || 0, 4.8, -1);
+    cap('pelvis', W(j.near.leg[0], j.near.legZ[0]), W(j.far.leg[0], j.far.legZ[0]), 7.4, 7.4, 'c', true);
     cap('torsoLow', W(j.hip), W(j.mid), RAD.hip, RAD.mid, 'c', true);
-    cap('chest', W(chest, 4.8), W(chest, -4.8), 6.8, 6.8, 'c', true);
+    cap('chest', W(cN.p, cN.z), W(cF.p, cF.z), 6.8, 6.8, 'c', true);
     cap('torsoUp', W(j.mid), W(j.neck), RAD.mid, RAD.neck, 'c', true);
-    cap('girdle', W(j.neck, 8.5), W(j.neck, -8.5), 5, 5, 'c', true);
+    cap('girdle', W(j.near.arm[0], j.near.armZ[0]), W(j.far.arm[0], j.far.armZ[0]), 5, 5, 'c', true);
     cap('neck', W(j.neck), W(j.head), 3.9, 3.6, 'c');
     ct(W(j.hip), RAD.hip); ct(W(j.mid), RAD.mid); ct(W(j.neck), RAD.neck); ct(W(j.head), RAD.head);
     /* Seiten: n = nah (+z), f = fern (-z) */
@@ -86,22 +88,29 @@ App.YAnim = (function () {
       const auto = angLerp(fore, 90, clamp(1 - hgt / 5, 0, 1));
       let hn = q.hn != null ? q.hn : auto;
       if (q.hnMix) hn = angLerp(q.hnMix[0] != null ? q.hnMix[0] : auto, q.hnMix[1] != null ? q.hnMix[1] : auto, q.hnMix[2]);
-      const zE = sg * q.az[0], zH = sg * q.az[1];
-      const sh = W(j.neck, sg * 8.5), el2 = W(A[1], zE), wr = W(A[2], zH), kn = W(at(A[2], hn, 5.2), zH), tip = W(at(A[2], hn, 9), zH);
+      const AZ = o[2].armZ, LZ = o[2].legZ, zE = AZ[1], zH = AZ[2];
+      const sh = W(A[0], AZ[0]), el2 = W(A[1], zE), wr = W(A[2], zH), kn = W(at(A[2], hn, 5.2), zH), tip = W(at(A[2], hn, 9), zH);
       cap(s + 'UA', sh, el2, 4.1, 3.3, s); cap(s + 'FA', el2, wr, 3.3, RAD.wrist, s);
       cap(s + 'Palm', wr, kn, 2.7, 2.5, s); cap(s + 'Fing', kn, tip, 2.2, 1.6, s);
       ct(el2, RAD.elbow); ct(wr, RAD.wrist); ct(tip, 1.6);
       // Bein + Fuß
-      const f = Y.footOf(q, o[3]), zK = sg * q.lz[0], zA = sg * q.lz[1], zT = sg * (q.lz[1] + (q.fo || 0));
+      const f = Y.footOf(q, o[3]), zK = LZ[1], zA = LZ[2], zT = LZ[3];
       const sole = at(L[2], f + 90, 1.1), heel = at(sole, f, -2.2), ball = at(sole, f, 7.4);
-      const hp = W(j.hip, sg * 5.5), knee = W(L[1], zK), ank = W(L[2], zA), bl = W(ball, lerp(zA, zT, 0.7)), toe = W(L[3], zT);
+      const hp = W(L[0], LZ[0]), knee = W(L[1], zK), ank = W(L[2], zA), bl = W(ball, lerp(zA, zT, 0.7)), toe = W(L[3], zT);
       cap(s + 'Thigh', hp, knee, 6.4, RAD.knee, s); cap(s + 'Shin', knee, ank, RAD.knee, RAD.ankle, s);
       cap(s + 'Heel', W(heel, zA), bl, 2.2, 2.2, s); cap(s + 'Instep', ank, bl, 3, 2.2, s); cap(s + 'Toes', bl, toe, RAD.toe, 1.8, s);
       ct(knee, RAD.knee); ct(ank, RAD.ankle); ct(toe, RAD.toe); ct(W(heel, zA), 2.2);
     });
     /* Kopf: Mitte, Blickrichtung (hd + 90) und Scheitelrichtung (hd) */
     const hd = q.hd == null ? q.t + q.c : q.hd;
-    const head = { c: W(j.head), hd: hd, at: (dirA, d, z) => W(at(j.head, dirA, d), z) };
+    /* face(vor, seitlich, hoch): Punkt am Kopf; Kopfdrehung hy dreht Blickrichtung und Ohren um die Scheitelachse */
+    const hyR = (q.hy || 0) * D2R, Fw = Y.v(hd + 90, 1), Up = Y.v(hd, 1);
+    const face = (fw, side, up) => {
+      const cf = Math.cos(hyR), sf = Math.sin(hyR);
+      const x = Fw[0] * (fw * cf + side * sf) + Up[0] * (up || 0), y = Fw[1] * (fw * cf + side * sf) + Up[1] * (up || 0), z = -fw * sf + side * cf;
+      return W([j.head[0] + x, j.head[1] + y], z);
+    };
+    const head = { c: W(j.head), hd: hd, at: (dirA, d, z) => W(at(j.head, dirA, d), z), face: face };
     /* Wirbelsäule: Bogen Becken -> Nacken (durch Rückenmitte), etwas zur Rückseite versetzt */
     const ctrl = [2 * j.mid[0] - (j.hip[0] + j.neck[0]) / 2, 2 * j.mid[1] - (j.hip[1] + j.neck[1]) / 2], spine = [];
     const bez = u => [(1 - u) * (1 - u) * j.hip[0] + 2 * (1 - u) * u * ctrl[0] + u * u * j.neck[0], (1 - u) * (1 - u) * j.hip[1] + 2 * (1 - u) * u * ctrl[1] + u * u * j.neck[1]];
@@ -140,17 +149,17 @@ App.YAnim = (function () {
       /* Kopf */
       const H = M.head, hc = proj(H.c), hz = hc[2], R0 = RAD.head;
       add('head', circPath(hc, R0), hz, fillOf('c'));
-      const nose = proj(H.at(H.hd + 90, R0 - 0.6, 0));
+      const nose = proj(H.face(R0 - 0.6, 0, 0));
       if (nose[2] > hz - 4) add('nose', circPath(nose, 2), Math.max(nose[2], hz + 0.01), fillOf('c'));
       [1, -1].forEach(sg => {
-        const eye = proj(H.at(H.hd + 90, 6.6, sg * 3.6)), ey2 = [eye[0], eye[1]], up = proj(H.at(H.hd, 2.4, 0));
+        const eye = proj(H.face(6.6, sg * 3.6, 0)), ey2 = [eye[0], eye[1]], up = proj(H.at(H.hd, 2.4, 0));
         const e2 = [ey2[0] + (up[0] - hc[0]), ey2[1] + (up[1] - hc[1])];
         if (eye[2] > hz + 1) add('eye' + sg, circPath(e2, 1.15), eye[2] + 0.02, null, 'y-eye');
-        const ear = proj(H.at(H.hd, -0.5, sg * (R0 - 0.5)));
+        const ear = proj(H.face(0, sg * (R0 - 0.5), -0.5));
         if (ear[2] > hz + 1) add('ear' + sg, circPath(ear, 2.3), ear[2], fillOf('c'));
       });
       { // Haar: Kappe zur Scheitel-/Hinterkopfseite
-        const up = proj(H.at(H.hd, R0, 0)), fw = proj(H.at(H.hd + 90, R0, 0));
+        const up = proj(H.at(H.hd, R0, 0)), fw = proj(H.face(R0, 0, 0));
         const cx = (up[0] - hc[0]) - 0.75 * (fw[0] - hc[0]), cy = (up[1] - hc[1]) - 0.75 * (fw[1] - hc[1]);
         const th = Math.atan2(cy, cx), pts = [];
         for (let i = 0; i <= 12; i++) { const t = th - 1.5 + 3 * i / 12; pts.push(f1(hc[0] + Math.cos(t) * (R0 + 0.4)) + ' ' + f1(hc[1] + Math.sin(t) * (R0 + 0.4))); }

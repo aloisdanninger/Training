@@ -5,7 +5,8 @@
           watch (Hinweise zu häufigen Fehlern ansagen), keepAll (nichts weglassen – nur für die Liste der Aufnahmen) }
    Block: { duration, motion(t)->{from,to,k}, kind:'intro'|'move'|'hold'|'outro', step, cues:[{t, text, low, cut}] }
    Schritt-Felder zusätzlich: fixed (Atemzüge nicht mit der Länge skalieren), ms (Mindestdauer des Übergangs in s,
-   damit die Ansage ausgesprochen ist, bevor die nächste Haltung beginnt).
+   damit die Ansage ausgesprochen ist, bevor die nächste Haltung beginnt), tips (ersetzt die Hinweise der Haltung),
+   free (eigener Atemrhythmus, z. B. Atemübungen: keine Atemwörter, kein Herunterzählen, nur die tips des Schritts).
    Wichtige Hinweise werden zeitlich so gelegt, dass sie sich nicht überschneiden (geschätzte Sprechdauer).
    ========================================================================== */
 App.YFlow = (function () {
@@ -69,18 +70,18 @@ App.YFlow = (function () {
           if (opt.knee && P.kneeHint) hints.push(P.kneeHint);
           if (opt.wrist && P.wristHint) hints.push(P.wristHint);
           if (full && hints.length) cues.push({ t: opt.breath * 1.5, text: hints.join(' ') });
-          if (full) (P.tips || []).forEach(tp => { if (tp[0] < s.b - 1) cues.push({ t: tp[0] * opt.breath + opt.breath * 0.15, text: tp[1] }); });
+          if (full) (s.tips || (s.free ? [] : P.tips) || []).forEach(tp => { if (tp[0] < s.b - 1) cues.push({ t: tp[0] * opt.breath + opt.breath * 0.15, text: tp[1] }); });
           /* Hinweise zu häufigen Fehlern: ab dem zweiten Atemzug, jeweils mit etwas Abstand */
-          if (opt.watch && P.practice && P.practice.watch && s.b >= 3) {
+          if (opt.watch && !s.free && P.practice && P.practice.watch && s.b >= 3) {
             const W = P.practice.watch, gap = Math.max(1.5, (s.b - 1.5) / (W.length + 0.5));
             W.forEach((w, k) => { const at = (1.3 + k * gap) * opt.breath; if (at < dur - opt.breath) cues.push({ t: at, text: (k === 0 ? 'Achte darauf: ' : '') + w }); });
           }
-          for (let n = 0; n < s.b; n++) {
+          for (let n = 0; n < s.b && !s.free; n++) {
             const left = s.b - n;
             if (n > 0 && s.b >= 4 && left <= 3 && left >= 2 && full) cues.push({ t: n * opt.breath + opt.breath * 0.05, text: left === 3 ? 'Noch drei Atemzüge.' : 'Noch zwei Atemzüge.', low: true });
             if (full && n > 0) { cues.push({ t: n * opt.breath + opt.breath * 0.1, text: WORDS.ein, low: true }); cues.push({ t: n * opt.breath + opt.breath * 0.5, text: WORDS.aus, low: true }); }
           }
-          if (!full && s.b >= 4) cues.push({ t: dur - opt.breath * 1.5, text: 'Noch ein Atemzug.', low: true });
+          if (!full && s.b >= 4 && !s.free) cues.push({ t: dur - opt.breath * 1.5, text: 'Noch ein Atemzug.', low: true });
         }
         blocks.push({ kind: 'hold', step: i, duration: dur, motion: still(s.p), cues: space(cues, carry, dur, opt.keepAll) });
       }

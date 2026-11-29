@@ -20,6 +20,15 @@ App.YUI = (function () {
   const runOpts = r => r.practice ? Object.assign(opts(), { factor: 1, guide: 'voll' }) : opts();
   const rid = () => st().yogaRoutine || D.ROUTINES[0].id;
   const rt = id => D.ROUTINES.filter(r => r.id === id)[0] || D.ROUTINES[0];
+  /* Übungsauswahl: abgewählte Teile eines Ablaufs mit parts (z. B. Sivananda) weglassen */
+  const offParts = r => { const v = st()['yogaOff_' + r.id]; return Array.isArray(v) ? v : []; };
+  function compose(r, off) {
+    if (!r.parts) return r;
+    off = off || offParts(r);
+    const keep = r.parts.filter(p => off.indexOf(p.id) < 0);
+    return Object.assign({}, r, { steps: [].concat.apply([], (keep.length ? keep : r.parts).map(p => p.steps)) });
+  }
+  const sel = id => compose(rt(id));
   const mins = s => Math.max(1, Math.round(s / 60));
   const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };
   function show(id) { ['home', 'train', 'done'].forEach(k => { $(k).hidden = k !== id; }); window.scrollTo(0, 0); }
@@ -44,9 +53,21 @@ App.YUI = (function () {
     $('routines').textContent = '';
     D.ROUTINES.forEach(r => {
       const b = document.createElement('button'); b.className = 'btn choice rcard'; b.setAttribute('aria-pressed', String(r.id === rid()));
-      b.innerHTML = '<span class="ic">' + r.icon + '</span><span><b>' + r.name + '</b><small>ca. ' + mins(App.YFlow.seconds(r, o)) + ' Min. · ' + r.level + '</small><small>' + r.desc + '</small></span>';
+      b.innerHTML = '<span class="ic">' + r.icon + '</span><span><b>' + r.name + '</b><small>ca. ' + mins(App.YFlow.seconds(compose(r), o)) + ' Min. · ' + r.level + '</small><small>' + r.desc + '</small></span>';
       b.onclick = () => { S.setSettings({ yogaRoutine: r.id }); renderHome(); };
       $('routines').appendChild(b);
+    });
+    const cur = rt(rid());
+    $('secParts').hidden = !cur.parts; $('parts').textContent = '';
+    (cur.parts || []).forEach(p => {
+      const off = offParts(cur), on = off.indexOf(p.id) < 0;
+      const b = document.createElement('button'); b.className = 'btn'; b.textContent = p.name; b.setAttribute('aria-pressed', String(on));
+      b.onclick = () => {
+        const o2 = on ? off.concat([p.id]) : off.filter(x => x !== p.id);
+        if (o2.length >= cur.parts.length) return;   // mindestens ein Teil bleibt
+        S.setSettings({ ['yogaOff_' + cur.id]: o2 }); renderHome();
+      };
+      $('parts').appendChild(b);
     });
     $('lengths').textContent = '';
     C.lengths.forEach(l => { const b = document.createElement('button'); b.className = 'btn choice'; b.textContent = l.label; b.setAttribute('aria-pressed', String(l.id === length().id)); b.onclick = () => { S.setSettings({ yogaLength: l.id }); renderHome(); }; $('lengths').appendChild(b); });
@@ -175,7 +196,7 @@ App.YUI = (function () {
   /* ---------------- Einheit ---------------- */
   /** custom: fertiges Routine-Objekt (Probeübung); sonst die gewählte Einheit. */
   function start(custom) {
-    routine = custom && custom.steps ? custom : rt(rid()); ro = runOpts(routine); flow = App.YFlow.build(routine, ro);
+    routine = custom && custom.steps ? custom : sel(rid()); ro = runOpts(routine); flow = App.YFlow.build(routine, ro);
     // iOS: erster Satz muss hörbar direkt aus dem Tippen kommen -> ersten Sprachhinweis hier sprechen, im Takt dann überspringen
     const c0 = flow.blocks[0] && flow.blocks[0].cues[0];
     primed = c0 && c0.t < 0.5 ? c0.text : null;
@@ -302,5 +323,5 @@ App.YUI = (function () {
     renderHome(); setTab(curTab());
     if (App.Sync.hasToken()) App.Sync.sync().then(renderHome);
   }
-  return { init: init };
+  return { init: init, compose: compose };
 })();

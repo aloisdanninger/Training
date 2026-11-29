@@ -1,0 +1,203 @@
+/* ==========================================================================
+   y21-data-poses-more.js  –  Yoga: weitere Haltungen für Vinyasa, Hatha und Sivananda (Daten)
+   Felder wie in y20-data-poses.js. Einseitige Haltungen zeigen die Figur immer gleich,
+   gesprochen wird "rechts"/"links".
+   Drehungen (ty, py, hy) siehe y10-body.js: ty -90 = Brust zum Betrachter (Krieger II, Dreieck).
+   ========================================================================== */
+(function () {
+  const P = App.YPose.P, D = App.YData;
+  const KNEE = 'Leg eine gefaltete Decke unter die Knie.';
+  const MORE = [
+    /* ---------------------------- Sonnengruß / Vinyasa ---------------------------- */
+    { id: 'brett', prev: 'hund', de: 'Brett', sa: 'Phalakasana', tags: ['vierfuss', 'kraft'],
+      effect: 'Kräftigt Bauch, Schultern und Arme, stabilisiert den Rumpf',
+      how: ['Hände schulterbreit unter den Schultern, Finger gespreizt.', 'Beine lang nach hinten, Zehen aufgestellt.', 'Körper bildet eine gerade Linie vom Kopf bis zu den Fersen.', 'Bauch und Gesäß leicht anspannen, Blick auf den Boden vor den Händen.'],
+      mistakes: ['Becken hängt durch', 'Gesäß zu hoch', 'Schultern sinken ein'], easy: 'Knie am Boden ablegen.',
+      say: 'Komm in das Brett. Die Hände sind unter den Schultern, die Beine lang nach hinten. Dein Körper bildet eine gerade Linie.',
+      tips: [[2, 'Spanne den Bauch leicht an. Die Fersen schieben nach hinten, der Scheitel nach vorn.']],
+      kneeHint: 'Du darfst die Knie ablegen.', wristHint: 'Verteile den Druck über die ganze Hand, oder geh auf die Unterarme.',
+      pose: P(66, { l: [246, 256], f: 150, h: [0, 0, 1], hd: 74, az: [10, 9.5], touch: ['hands', 'feet'], pin: 'hand', px: 0 }), stretch: [] },
+
+    { id: 'chaturanga', prev: 'brett', de: 'Tiefes Brett', sa: 'Chaturanga Dandasana', tags: ['vierfuss', 'kraft'],
+      effect: 'Kräftigt Arme, Brust und Rumpf',
+      how: ['Aus dem Brett etwas nach vorn schieben.', 'Mit dem Ausatmen die Ellbogen nah am Körper nach hinten beugen.', 'Körper bleibt gerade und sinkt, bis die Oberarme etwa waagrecht sind.', 'Schultern nicht tiefer als die Ellbogen.'],
+      mistakes: ['Ellbogen zeigen nach außen', 'Becken hängt durch', 'Schultern sacken nach vorn unten'], easy: 'Knie absetzen und nur halb tief gehen.',
+      say: 'Mit dem Ausatmen die Ellbogen nah am Körper beugen und gerade nach unten sinken.',
+      tips: [[1, 'Die Ellbogen bleiben nah am Körper, der Bauch ist fest.']],
+      kneeHint: 'Setze die Knie ab, bevor du nach unten sinkst.', wristHint: 'Lass die Knie am Boden und geh nur wenig tief.',
+      pose: P(78, { l: [258, 258], f: 168, h: [-15, 0, 1], hd: 84, az: [9, 9], touch: ['hands', 'feet'], pin: 'hand', px: 0 }), stretch: [] },
+
+    { id: 'acht-punkte', prev: 'brett', de: 'Knie-Brust-Kinn', sa: 'Ashtanga Namaskara', tags: ['vierfuss'],
+      effect: 'Sanfte Vorbereitung auf die Kobra, kräftigt die Arme',
+      how: ['Aus dem Brett die Knie absetzen.', 'Brust und Kinn zwischen die Hände senken, das Becken bleibt oben.', 'Ellbogen zeigen nach hinten, nah am Körper.'],
+      mistakes: ['Becken sinkt zuerst', 'Ellbogen nach außen'], easy: 'Ganz auf den Bauch legen.',
+      say: 'Setze die Knie ab und senke Brust und Kinn zwischen die Hände. Das Becken bleibt oben.',
+      tips: [],
+      kneeHint: KNEE, wristHint: 'Leg dich direkt auf den Bauch.',
+      pose: P(112, { c: 5, l: [205, 268], f: 258, h: [-10, 0, 1], hd: 98, az: [10, 9], touch: ['knees', 'hands', 'feet'], pin: 'hand', px: 0 }), stretch: ['chest'] },
+
+    { id: 'kobra', prev: 'bauchlage', de: 'Kobra', sa: 'Bhujangasana', tags: ['boden', 'rueckbeuge'],
+      effect: 'Kräftigt den Rücken, öffnet Brust und Bauch',
+      how: ['In Bauchlage die Hände neben die Brust legen, Ellbogen nah am Körper.', 'Beine lang, Fußrücken am Boden, Becken bleibt am Boden.', 'Mit dem Einatmen Kopf und Brust heben, vor allem aus der Rückenkraft.', 'Ellbogen bleiben leicht gebeugt, Schultern weg von den Ohren.'],
+      mistakes: ['Arme ganz durchgestreckt', 'Schultern hochgezogen', 'Nacken überstreckt'], easy: 'Kleine Kobra: nur so hoch, wie es ohne Druck in den Händen geht.',
+      say: 'Leg die Hände neben die Brust. Mit dem Einatmen hebe Kopf und Brust. Das Becken bleibt am Boden, die Ellbogen nah am Körper.',
+      tips: [[2, 'Die Schultern sinken weg von den Ohren. Die Kraft kommt aus dem Rücken.'], [4, 'Der Nacken ist lang, der Blick geht nach vorn.']],
+      wristHint: 'Geh lieber auf die Unterarme in die Sphinx.',
+      pose: P(80, { c: -38, l: [266, 268], f: 258, h: [3, 0, 1], hd: 30, az: [11, 9], touch: ['hip', 'hands', 'knees', 'feet'], pin: 'hip', px: 0 }), stretch: ['belly', 'chest'] },
+
+    { id: 'ausfall-haende', prev: 'vorbeuge', de: 'Reiterhaltung', sa: 'Ashwa Sanchalanasana', tags: ['stehen', 'hueften'],
+      effect: 'Dehnt Hüftbeuger, Teil des Sonnengrußes',
+      how: ['Ein Bein weit nach hinten, das Knie am Boden.', 'Vorderes Knie über dem Knöchel, Hände neben dem vorderen Fuß.', 'Becken sinkt nach vorn unten, Blick nach vorn.'],
+      mistakes: ['Vorderes Knie vor den Zehen', 'Schultern hochgezogen'], easy: 'Hände auf Blöcke oder Bücher.',
+      say: 'Setze ein Bein weit nach hinten, das Knie am Boden. Die Hände stehen neben dem vorderen Fuß. Das Becken sinkt.',
+      tips: [[2, 'Das Becken sinkt sanft nach vorn unten.']],
+      kneeHint: 'Leg eine Decke unter das hintere Knie.',
+      pose: P(50, { l: [85, 140], r: [235, 268], g: 258, h: [0, 0, 1], hd: 72, az: [13, 12], touch: ['hands', 'feet', 'knees'], pin: 'foot', px: 0 }), stretch: ['hipflexor'] },
+
+    { id: 'krieger1', prev: 'berg', de: 'Krieger I', sa: 'Virabhadrasana I', tags: ['stehen', 'kraft', 'hueften'],
+      effect: 'Kräftigt Beine und Rücken, öffnet Hüftbeuger und Brust',
+      how: ['Großer Schritt: vorderes Knie über dem Knöchel gebeugt, hinteres Bein gestreckt.', 'Hinterer Fuß ganz am Boden, Zehen leicht nach außen.', 'Becken zeigt nach vorn, Oberkörper aufrecht.', 'Arme nach oben, Schultern locker.'],
+      mistakes: ['Vorderes Knie kippt nach innen', 'Hohlkreuz', 'Hintere Ferse hebt ab'], easy: 'Kürzerer Schritt, Hände an die Hüften.',
+      say: 'Krieger eins. Das vordere Knie ist gebeugt, das hintere Bein lang. Das Becken zeigt nach vorn. Mit dem Einatmen die Arme nach oben strecken.',
+      tips: [[2, 'Drück die hintere Ferse in den Boden. Der Oberkörper wächst nach oben.'], [4, 'Die Schultern bleiben weich, der Bauch hält dich.']],
+      pose: P(0, { l: [122, 180], r: [218, 218], g: 70, a: [4, 4], hd: -6, az: [10, 9], rz: [7, 9], touch: ['feet', 'heels'], pin: 'foot', px: 0 }), view2: 'front', stretch: ['hipflexor', 'shoulders'] },
+
+    { id: 'krieger2', prev: 'berg', de: 'Krieger II', sa: 'Virabhadrasana II', tags: ['stehen', 'kraft', 'hueften'],
+      effect: 'Kräftigt Beine, öffnet Hüften und Brust, Ausdauer',
+      how: ['Weiter Schritt, hinterer Fuß quer, vorderer Fuß zeigt nach vorn.', 'Vorderes Knie über dem Knöchel beugen, es zeigt Richtung kleine Zehe.', 'Becken und Brust öffnen zur Seite, Oberkörper aufrecht.', 'Arme auf Schulterhöhe ausstrecken, Blick über die vordere Hand.'],
+      mistakes: ['Knie kippt nach innen', 'Oberkörper lehnt nach vorn', 'Schultern hochgezogen'], easy: 'Vorderes Knie weniger beugen.',
+      say: 'Krieger zwei. Der hintere Fuß steht quer, das vordere Knie beugt sich über den Knöchel. Öffne Becken und Brust zur Seite und strecke die Arme auf Schulterhöhe aus. Der Blick geht über die vordere Hand.',
+      tips: [[2, 'Das vordere Knie zeigt zur kleinen Zehe. Der Oberkörper bleibt genau über dem Becken.'], [4, 'Die Arme sind lang und leicht, die Schultern sinken.']],
+      pose: P(0, { r: [112, 180], l: [232, 232], f: 125, py: -90, ty: -90, a: [270, 270], b: [90, 90], hd: -3, az: [13, 13], touch: ['feet', 'heels'], pin: 'hip', px: 0 }), view2: 'top', stretch: ['hips', 'shoulders'] },
+
+    { id: 'dreieck', prev: 'krieger2', de: 'Dreieck', sa: 'Utthita Trikonasana', tags: ['stehen', 'hueften'],
+      effect: 'Dehnt Beinrückseiten und Flanken, öffnet Brust und Hüften',
+      how: ['Weiter Stand, beide Beine gestreckt, vorderer Fuß zeigt nach vorn, hinterer quer.', 'Oberkörper zieht weit über das vordere Bein, dann kippt er zur Seite.', 'Untere Hand am Schienbein, obere Hand zeigt zur Decke.', 'Brust öffnet sich, Blick zur oberen Hand oder geradeaus.'],
+      mistakes: ['Oberkörper kippt nach vorn statt zur Seite', 'Vorderes Knie durchgedrückt', 'Gewicht auf der Hand'], easy: 'Hand höher am Bein ablegen, Blick nach vorn.',
+      say: 'Dreieck. Beide Beine sind gestreckt. Schiebe den Oberkörper weit über das vordere Bein und lass ihn dann zur Seite sinken. Die untere Hand ruht am Schienbein, der obere Arm zeigt zur Decke.',
+      tips: [[2, 'Öffne die Brust zur Seite, als stündest du zwischen zwei Glasscheiben.'], [4, 'Die untere Hand stützt nur leicht. Die Flanken sind lang.']],
+      pose: P(108, { r: [146, 150], l: [214, 214], f: 80, g: 88, py: -90, ty: -90, a: [12, 12], grab: [null, 'shin'], hd: 98, hy: -70, az: [13, 13], touch: ['feet', 'heels'], pin: 'hip', px: 0 }), view2: 'top', stretch: ['hamstrings', 'flanks'] },
+
+    { id: 'baum', prev: 'berg', de: 'Baum', sa: 'Vrksasana', tags: ['stehen', 'balance'],
+      effect: 'Gleichgewicht, Konzentration, kräftigt Fuß und Bein',
+      how: ['Gewicht auf ein Bein verlagern, Blick auf einen festen Punkt.', 'Den anderen Fuß an Knöchel, Wade oder Oberschenkel innen setzen, nicht ans Knie.', 'Knie zeigt zur Seite, Becken bleibt gerade.', 'Hände vor der Brust oder über dem Kopf.'],
+      mistakes: ['Fuß drückt gegen das Knie', 'Hüfte schiebt zur Seite', 'Standbein durchgedrückt'], easy: 'Fuß am Knöchel, Zehen am Boden; an der Wand abstützen.',
+      say: 'Baum. Verlagere das Gewicht auf ein Bein und setze den anderen Fuß innen an Wade oder Oberschenkel, nicht ans Knie. Das Knie zeigt zur Seite. Die Hände kommen vor der Brust zusammen.',
+      tips: [[2, 'Der Blick ruht auf einem festen Punkt. Wackeln gehört dazu.'], [4, 'Drück den Fuß und das Bein sanft gegeneinander. Wachse nach oben.']],
+      pose: P(0, { r: [180, 180], l: [150, 300], f: 180, lz: [27, 2], a: [172, 28], hd: 2, az: [12, 1.7], touch: ['feet', 'heels'], pin: 'hip', px: 0 }), view2: 'front', stretch: ['hips'] },
+
+    /* ---------------------------- Sitzen ---------------------------- */
+    { id: 'schneidersitz', prev: 'savasana', de: 'Bequemer Sitz', sa: 'Sukhasana', tags: ['boden', 'sitzen', 'atem'],
+      effect: 'Aufrechter, ruhiger Sitz für Atemübungen und Meditation',
+      how: ['Im Schneidersitz sitzen, gern auf einem Kissen.', 'Knie sinken locker nach außen.', 'Wirbelsäule aufrecht, Scheitel zur Decke.', 'Hände ruhen auf den Knien, Schultern locker.'],
+      mistakes: ['Rücken rund', 'Knie höher als die Hüfte'], easy: 'Auf ein hohes Kissen oder einen Stuhl setzen.',
+      say: 'Setz dich bequem in den Schneidersitz, gern auf ein Kissen. Die Wirbelsäule ist aufrecht, die Hände ruhen auf den Knien.',
+      tips: [[3, 'Der Scheitel wächst zur Decke, die Schultern sinken.']],
+      kneeHint: 'Setz dich höher, zum Beispiel auf ein dickes Kissen.',
+      pose: P(0, { l: [88, 255], lz: [19, -3], f: 260, grab: ['knee', 'knee'], gb: [1, 1], hd: 2, az: [15, 17], touch: ['hip'], pin: 'hip', px: 0 }), view2: 'front', stretch: ['hips'] },
+
+    { id: 'sitz-vorbeuge', prev: 'stockhaltung', de: 'Sitzende Vorbeuge', sa: 'Paschimottanasana', tags: ['boden', 'sitzen', 'vorbeuge'],
+      effect: 'Dehnt Rücken und Beinrückseiten, beruhigt',
+      how: ['Sitzen mit langen Beinen, Füße aufgestellt.', 'Mit dem Einatmen die Arme heben, den Rücken lang machen.', 'Mit dem Ausatmen aus der Hüfte nach vorn beugen.', 'Hände an Schienbeine, Knöchel oder Füße, ohne zu ziehen.'],
+      mistakes: ['Rücken rund aus der Taille', 'Mit den Armen ziehen', 'Knie durchgedrückt'], easy: 'Knie beugen oder auf ein Kissen setzen.',
+      say: 'Mit dem Ausatmen beuge dich aus der Hüfte nach vorn über die Beine. Die Hände ruhen an den Schienbeinen oder Füßen.',
+      tips: [[2, 'Mit jedem Einatmen wird der Rücken lang, mit jedem Ausatmen lässt du etwas los.'], [5, 'Der Nacken ist locker. Du ziehst nicht, du lässt geschehen.']],
+      kneeHint: 'Beuge die Knie ruhig etwas.',
+      pose: P(52, { c: 22, l: [95, 95], hd: 104, grab: ['shin', 'shin'], gb: [1, 1], az: [10, 9], touch: ['hip', 'heels'], pin: 'hip', px: 0 }), stretch: ['hamstrings', 'back'] },
+
+    { id: 'stockhaltung', prev: 'savasana', de: 'Stocksitz', sa: 'Dandasana', tags: ['boden', 'sitzen'],
+      effect: 'Aufrechter Sitz mit langen Beinen, Grundhaltung für Vorbeuge und Drehung',
+      how: ['Sitzen, Beine lang nach vorn, Füße aufgestellt.', 'Hände neben dem Becken am Boden.', 'Wirbelsäule aufrecht, Brust offen.'],
+      mistakes: ['Rücken rund'], easy: 'Auf ein Kissen setzen, Knie leicht gebeugt.',
+      say: 'Setz dich auf und strecke die Beine lang nach vorn. Die Hände stehen neben dem Becken, der Rücken ist aufrecht.',
+      tips: [[2, 'Die Zehen zeigen zur Decke, der Scheitel wächst nach oben.']],
+      pose: P(0, { l: [95, 95], h: [-2, 0, 1], hd: 2, az: [13, 13], touch: ['hip', 'heels', 'hands'], pin: 'hip', px: 0 }), stretch: ['hamstrings'] },
+
+    { id: 'drehsitz', prev: 'stockhaltung', de: 'Drehsitz', sa: 'Ardha Matsyendrasana', tags: ['boden', 'sitzen', 'drehung'],
+      effect: 'Mobilisiert die Wirbelsäule, löst den Rücken',
+      how: ['Sitzen, ein Bein lang, das andere Knie aufstellen, den Fuß außen neben das gestreckte Knie.', 'Mit dem Einatmen aufrichten.', 'Mit dem Ausatmen zum aufgestellten Knie drehen, die Hand hinter dem Becken stützt.', 'Der andere Arm umfasst das Knie, Blick über die hintere Schulter.'],
+      mistakes: ['Rücken sinkt zusammen', 'Drehung nur aus dem Nacken'], easy: 'Beide Beine lang lassen, nur den Oberkörper drehen.',
+      say: 'Stelle ein Knie auf und setze den Fuß außen neben das andere Knie. Mit dem Einatmen richte dich auf, mit dem Ausatmen drehe dich zum aufgestellten Knie. Der Blick geht über die Schulter.',
+      tips: [[2, 'Mit jedem Einatmen wirst du länger, mit jedem Ausatmen drehst du ein klein wenig weiter.'], [4, 'Die Drehung beginnt im Bauch, der Kopf folgt zuletzt.']],
+      pose: P(0, { l: [42, 172], lz: [3, -2], r: [90, 90], ty: -55, hy: -85, h: [-24, 0, 1], b: [125, 40], bz: [6, 6], hd: 2, az: [12, 12], touch: ['hip', 'heels'], pin: 'hip', px: 0 }), view2: 'top', stretch: ['back', 'spine'] },
+
+    /* ---------------------------- Umkehrhaltungen ---------------------------- */
+    { id: 'delfin', prev: 'kind', de: 'Delfin', sa: 'Ardha Pincha Mayurasana', tags: ['vierfuss', 'umkehr', 'kraft'],
+      effect: 'Kräftigt Schultern und Rumpf, Vorbereitung für den Kopfstand',
+      how: ['Aus dem Vierfüßlerstand die Unterarme schulterbreit ablegen, Hände gefaltet oder parallel.', 'Zehen aufstellen und die Hüfte nach oben schieben.', 'Kopf hängt frei, die Schultern schieben weg vom Boden.', 'Knie dürfen gebeugt bleiben.'],
+      mistakes: ['Schultern sinken zum Boden', 'Ellbogen rutschen auseinander', 'Kopf drückt auf den Boden'], easy: 'Knie am Boden lassen und nur die Unterarme stützen.',
+      say: 'Leg die Unterarme schulterbreit ab, stelle die Zehen auf und schiebe die Hüfte nach oben. Der Kopf hängt frei. Drück dich aus den Unterarmen weg vom Boden.',
+      tips: [[2, 'Die Schultern schieben weg vom Boden, der Rücken ist lang.'], [4, 'Die Knie dürfen gebeugt sein.']],
+      kneeHint: 'Lass die Knie gebeugt.', wristHint: 'Diese Haltung schont die Handgelenke: das Gewicht liegt auf den Unterarmen.',
+      pose: P(158, { l: [216, 216], a: [180, 90], hd: 172, az: [9, 7], touch: ['forearms', 'hands', 'feet'], pin: 'hand', px: 0 }), stretch: ['hamstrings', 'shoulders'] },
+
+    { id: 'schulterstand', prev: 'savasana', de: 'Schulterstand', sa: 'Salamba Sarvangasana', tags: ['boden', 'umkehr'],
+      effect: 'Umkehrhaltung: beruhigt, kräftigt Rumpf und Beine',
+      how: ['In Rückenlage die Beine heben und das Becken mit den Händen stützen.', 'Hände wandern den Rücken hinauf, Ellbogen schulterbreit am Boden.', 'Beine strecken sich zur Decke, das Kinn zeigt zur Brust.', 'Kopf nicht drehen, ruhig atmen.'],
+      mistakes: ['Kopf drehen', 'Ellbogen gleiten auseinander', 'Gewicht auf dem Nacken'], easy: 'Halber Schulterstand mit Becken in den Händen, oder Beine an der Wand.',
+      say: 'Heb die Beine und das Becken, stütze den Rücken mit den Händen und strecke die Beine zur Decke. Die Ellbogen bleiben schulterbreit. Dreh den Kopf nicht.',
+      tips: [[2, 'Das Gewicht liegt auf den Schultern, nicht auf dem Nacken.'], [5, 'Die Beine sind lang und leicht, der Atem ruhig.']],
+      pose: P(176, { c: 4, l: [2, 2], a: [105, 330], hd: 270, az: [11, 7], touch: ['head', 'back', 'forearms'], pin: 'hip', px: 0 }), stretch: ['neck'] },
+
+    { id: 'pflug', prev: 'schulterstand', de: 'Pflug', sa: 'Halasana', tags: ['boden', 'umkehr', 'vorbeuge'],
+      effect: 'Dehnt Rücken und Nacken, beruhigt',
+      how: ['Aus dem Schulterstand die gestreckten Beine hinter den Kopf sinken lassen.', 'Zehen am Boden ablegen, wenn es geht.', 'Arme liegen lang am Boden oder stützen den Rücken.', 'Kopf nicht drehen, ruhig atmen.'],
+      mistakes: ['Kopf drehen', 'Mit Schwung in die Haltung'], easy: 'Füße auf einem Stuhl oder Kissen ablegen, Knie beugen.',
+      say: 'Lass die gestreckten Beine langsam über den Kopf sinken, bis die Zehen den Boden berühren. Die Arme liegen lang am Boden.',
+      tips: [[2, 'Atme ruhig in den Rücken. Der Kopf bleibt gerade.'], [4, 'Wenn die Füße nicht zum Boden kommen, stütze den Rücken mit den Händen.']],
+      pose: P(160, { c: 6, l: [232, 240], f: 130, h: [42, 0, -1], hd: 270, az: [11, 10], touch: ['head', 'back', 'feet', 'hands'], pin: 'hip', px: 0 }), stretch: ['back', 'hamstrings', 'neck'] },
+
+    { id: 'fisch', prev: 'savasana', de: 'Fisch', sa: 'Matsyasana', tags: ['boden', 'rueckbeuge'],
+      effect: 'Öffnet Brust und Hals, Ausgleich zum Schulterstand',
+      how: ['In Rückenlage die Hände mit den Handflächen nach unten unter das Gesäß legen.', 'Auf die Unterarme stützen und die Brust heben.', 'Kopf sanft nach hinten sinken lassen, der Scheitel berührt leicht den Boden.', 'Das Gewicht liegt auf den Unterarmen, nicht auf dem Kopf.'],
+      mistakes: ['Gewicht auf dem Kopf', 'Schultern hochgezogen'], easy: 'Kopf am Boden lassen, nur die Brust heben; Kissen unter den Rücken.',
+      say: 'Leg die Hände unter das Gesäß, stütz dich auf die Unterarme und hebe die Brust. Lass den Kopf sanft nach hinten sinken. Das Gewicht liegt auf den Unterarmen.',
+      tips: [[2, 'Atme tief in die offene Brust.'], [4, 'Der Kopf trägt kaum Gewicht, die Arme halten dich.']],
+      pose: P(295, { c: -12, l: [95, 95], a: [220, 60], hd: 218, az: [9, 6], touch: ['hip', 'heels'], pin: 'hip', px: 0 }), stretch: ['chest', 'neck'] },
+
+    /* ---------------------------- Bauchlage ---------------------------- */
+    { id: 'bauchlage', prev: 'kind', de: 'Bauchlage', sa: 'Makarasana', tags: ['boden', 'ruhe'],
+      effect: 'Entspannung zwischen den Rückbeugen',
+      how: ['Auf den Bauch legen, Beine locker, Fersen fallen nach außen.', 'Hände übereinander, die Stirn oder eine Wange darauf ablegen.', 'Ruhig in den Bauch atmen.'],
+      mistakes: ['Schultern angespannt'], easy: 'Kissen unter den Bauch.',
+      say: 'Leg dich auf den Bauch. Leg die Hände übereinander und die Stirn darauf. Die Beine sind locker. Atme ruhig in den Bauch.',
+      tips: [[2, 'Spüre, wie sich der Bauch beim Einatmen gegen den Boden drückt.']],
+      pose: P(88, { l: [262, 268], f: 260, a: [100, 260], hd: 92, az: [12, 4], touch: ['hip', 'knees', 'feet', 'hands', 'head'], pin: 'hip', px: 0 }), stretch: [] },
+
+    { id: 'heuschrecke', prev: 'bauchlage', de: 'Heuschrecke', sa: 'Shalabhasana', tags: ['boden', 'rueckbeuge', 'kraft'],
+      effect: 'Kräftigt Rücken, Gesäß und Beinrückseiten',
+      how: ['In Bauchlage, Arme neben dem Körper oder Hände unter den Oberschenkeln.', 'Kinn am Boden, Nacken lang.', 'Mit dem Einatmen die gestreckten Beine heben.', 'Becken bleibt am Boden, kein Schwung.'],
+      mistakes: ['Mit Schwung heben', 'Nacken überstreckt'], easy: 'Nur ein Bein heben, dann das andere.',
+      say: 'Leg die Arme neben den Körper, das Kinn am Boden. Mit dem Einatmen hebe die gestreckten Beine. Das Becken bleibt am Boden.',
+      tips: [[2, 'Die Beine sind lang, wie aus der Hüfte herausgezogen.']],
+      pose: P(86, { l: [276, 282], f: 282, a: [256, 266], hd: 92, az: [10, 8], touch: ['hip', 'head'], pin: 'hip', px: 0 }), stretch: ['back'] },
+
+    { id: 'bogen', prev: 'bauchlage', de: 'Bogen', sa: 'Dhanurasana', tags: ['boden', 'rueckbeuge'],
+      effect: 'Öffnet die ganze Vorderseite, kräftigt den Rücken',
+      how: ['In Bauchlage die Knie beugen und mit den Händen die Fußgelenke fassen.', 'Mit dem Einatmen die Füße in die Hände drücken.', 'Dadurch heben sich Brust und Oberschenkel.', 'Knie etwa hüftbreit, Blick nach vorn.'],
+      mistakes: ['Knie weit auseinander', 'Nur mit den Armen ziehen'], easy: 'Nur ein Fußgelenk fassen, oder einen Gurt nehmen.',
+      say: 'Beuge die Knie und fasse mit den Händen die Fußgelenke. Mit dem Einatmen drücke die Füße in die Hände, so heben sich Brust und Oberschenkel.',
+      tips: [[2, 'Die Kraft kommt aus den Beinen, die Arme sind nur Seile.']],
+      pose: P(60, { c: -35, l: [280, 0], grab: ['ankle', 'ankle'], gb: [-1, -1], hd: 50, az: [10, 8], touch: ['hip'], pin: 'hip', px: 0 }), stretch: ['belly', 'hipflexors', 'chest'] },
+
+    /* ---------------------------- Gleichgewicht auf den Händen ---------------------------- */
+    { id: 'kraehe', prev: 'hocke', de: 'Krähe', sa: 'Kakasana', tags: ['vierfuss', 'kraft', 'balance'],
+      effect: 'Kräftigt Arme und Bauch, Gleichgewicht, Mut',
+      how: ['In der Hocke die Hände schulterbreit vor die Füße setzen, Finger gespreizt.', 'Ellbogen leicht beugen, die Knie an die Oberarme legen.', 'Gewicht langsam nach vorn verlagern, Blick nach vorn.', 'Erst eine, dann beide Fußspitzen anheben.'],
+      mistakes: ['Blick zwischen die Füße', 'Mit Schwung nach vorn'], easy: 'Füße am Boden lassen, nur das Gewicht verlagern; Kissen vor den Kopf.',
+      say: 'Setze die Hände schulterbreit vor die Füße und leg die Knie an die Oberarme. Verlagere das Gewicht nach vorn und hebe die Füße an, wenn es geht.',
+      tips: [[1, 'Der Blick geht nach vorn, nicht nach unten.']],
+      wristHint: 'Bleib mit den Füßen am Boden und verlagere nur wenig Gewicht.',
+      pose: P(112, { c: 12, l: [96, 232], f: 182, lz: [11, 5], h: [7, 0, 1], hd: 74, az: [11, 10], touch: ['hands'], pin: 'hand', px: 0 }), stretch: [] },
+
+    { id: 'hocke', prev: 'vorbeuge', de: 'Hocke', sa: 'Malasana', tags: ['stehen', 'hueften'],
+      effect: 'Öffnet Hüften und Knöchel, Übergang zur Krähe',
+      how: ['Füße etwas weiter als hüftbreit, Zehen leicht nach außen.', 'Tief in die Hocke sinken, Fersen möglichst am Boden.', 'Hände vor der Brust oder am Boden.'],
+      mistakes: ['Knie kippen nach innen'], easy: 'Gefaltete Decke unter die Fersen.',
+      say: 'Komm in die Hocke. Die Füße stehen etwas weiter als hüftbreit, die Hände berühren den Boden vor dir.',
+      tips: [],
+      kneeHint: 'Setz dich auf einen Block oder ein Kissen.',
+      pose: P(30, { c: 20, l: [55, 190], lz: [13, 8], f: 85, h: [12, 0, 1], hd: 80, az: [12, 11], touch: ['feet', 'heels', 'hands'], pin: 'foot', px: 0 }), view2: 'front', stretch: ['hips'] }
+  ];
+  MORE.forEach(p => { p.resolved = App.YPose.resolve(p.pose); D.POSES.push(p); D.byId[p.id] = p; });
+})();

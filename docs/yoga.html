@@ -214,6 +214,7 @@ body.night .controls .btn{background:#0a0f1c}
 
   <div id="tab-ueben" class="tabpane">
     <section><h2>Ablauf</h2><div id="routines" class="routines"></div></section>
+    <section id="secParts" hidden><h2>Übungsauswahl</h2><div id="parts" class="chips"></div><p class="muted small">Abgewählte Teile werden übersprungen.</p></section>
     <section><h2>Länge</h2><div id="lengths" class="seg"></div></section>
     <section><h2>Sprachanleitung</h2><div id="guides" class="seg"></div><p id="guideInfo" class="muted small"></p></section>
     <section><h2>Atemtempo</h2><label class="slider"><span id="breathLbl"></span><input type="range" id="breath" aria-label="Sekunden pro Atemzug"></label></section>
@@ -956,6 +957,212 @@ App.YData = (function () {
 })();
 
 
+/* ===== y21-data-poses-more.js ===== */
+/* ==========================================================================
+   y21-data-poses-more.js  –  Yoga: weitere Haltungen für Vinyasa, Hatha und Sivananda (Daten)
+   Felder wie in y20-data-poses.js. Einseitige Haltungen zeigen die Figur immer gleich,
+   gesprochen wird "rechts"/"links".
+   Drehungen (ty, py, hy) siehe y10-body.js: ty -90 = Brust zum Betrachter (Krieger II, Dreieck).
+   ========================================================================== */
+(function () {
+  const P = App.YPose.P, D = App.YData;
+  const KNEE = 'Leg eine gefaltete Decke unter die Knie.';
+  const MORE = [
+    /* ---------------------------- Sonnengruß / Vinyasa ---------------------------- */
+    { id: 'brett', prev: 'hund', de: 'Brett', sa: 'Phalakasana', tags: ['vierfuss', 'kraft'],
+      effect: 'Kräftigt Bauch, Schultern und Arme, stabilisiert den Rumpf',
+      how: ['Hände schulterbreit unter den Schultern, Finger gespreizt.', 'Beine lang nach hinten, Zehen aufgestellt.', 'Körper bildet eine gerade Linie vom Kopf bis zu den Fersen.', 'Bauch und Gesäß leicht anspannen, Blick auf den Boden vor den Händen.'],
+      mistakes: ['Becken hängt durch', 'Gesäß zu hoch', 'Schultern sinken ein'], easy: 'Knie am Boden ablegen.',
+      say: 'Komm in das Brett. Die Hände sind unter den Schultern, die Beine lang nach hinten. Dein Körper bildet eine gerade Linie.',
+      tips: [[2, 'Spanne den Bauch leicht an. Die Fersen schieben nach hinten, der Scheitel nach vorn.']],
+      kneeHint: 'Du darfst die Knie ablegen.', wristHint: 'Verteile den Druck über die ganze Hand, oder geh auf die Unterarme.',
+      pose: P(66, { l: [246, 256], f: 150, h: [0, 0, 1], hd: 74, az: [10, 9.5], touch: ['hands', 'feet'], pin: 'hand', px: 0 }), stretch: [] },
+
+    { id: 'chaturanga', prev: 'brett', de: 'Tiefes Brett', sa: 'Chaturanga Dandasana', tags: ['vierfuss', 'kraft'],
+      effect: 'Kräftigt Arme, Brust und Rumpf',
+      how: ['Aus dem Brett etwas nach vorn schieben.', 'Mit dem Ausatmen die Ellbogen nah am Körper nach hinten beugen.', 'Körper bleibt gerade und sinkt, bis die Oberarme etwa waagrecht sind.', 'Schultern nicht tiefer als die Ellbogen.'],
+      mistakes: ['Ellbogen zeigen nach außen', 'Becken hängt durch', 'Schultern sacken nach vorn unten'], easy: 'Knie absetzen und nur halb tief gehen.',
+      say: 'Mit dem Ausatmen die Ellbogen nah am Körper beugen und gerade nach unten sinken.',
+      tips: [[1, 'Die Ellbogen bleiben nah am Körper, der Bauch ist fest.']],
+      kneeHint: 'Setze die Knie ab, bevor du nach unten sinkst.', wristHint: 'Lass die Knie am Boden und geh nur wenig tief.',
+      pose: P(78, { l: [258, 258], f: 168, h: [-15, 0, 1], hd: 84, az: [9, 9], touch: ['hands', 'feet'], pin: 'hand', px: 0 }), stretch: [] },
+
+    { id: 'acht-punkte', prev: 'brett', de: 'Knie-Brust-Kinn', sa: 'Ashtanga Namaskara', tags: ['vierfuss'],
+      effect: 'Sanfte Vorbereitung auf die Kobra, kräftigt die Arme',
+      how: ['Aus dem Brett die Knie absetzen.', 'Brust und Kinn zwischen die Hände senken, das Becken bleibt oben.', 'Ellbogen zeigen nach hinten, nah am Körper.'],
+      mistakes: ['Becken sinkt zuerst', 'Ellbogen nach außen'], easy: 'Ganz auf den Bauch legen.',
+      say: 'Setze die Knie ab und senke Brust und Kinn zwischen die Hände. Das Becken bleibt oben.',
+      tips: [],
+      kneeHint: KNEE, wristHint: 'Leg dich direkt auf den Bauch.',
+      pose: P(112, { c: 5, l: [205, 268], f: 258, h: [-10, 0, 1], hd: 98, az: [10, 9], touch: ['knees', 'hands', 'feet'], pin: 'hand', px: 0 }), stretch: ['chest'] },
+
+    { id: 'kobra', prev: 'bauchlage', de: 'Kobra', sa: 'Bhujangasana', tags: ['boden', 'rueckbeuge'],
+      effect: 'Kräftigt den Rücken, öffnet Brust und Bauch',
+      how: ['In Bauchlage die Hände neben die Brust legen, Ellbogen nah am Körper.', 'Beine lang, Fußrücken am Boden, Becken bleibt am Boden.', 'Mit dem Einatmen Kopf und Brust heben, vor allem aus der Rückenkraft.', 'Ellbogen bleiben leicht gebeugt, Schultern weg von den Ohren.'],
+      mistakes: ['Arme ganz durchgestreckt', 'Schultern hochgezogen', 'Nacken überstreckt'], easy: 'Kleine Kobra: nur so hoch, wie es ohne Druck in den Händen geht.',
+      say: 'Leg die Hände neben die Brust. Mit dem Einatmen hebe Kopf und Brust. Das Becken bleibt am Boden, die Ellbogen nah am Körper.',
+      tips: [[2, 'Die Schultern sinken weg von den Ohren. Die Kraft kommt aus dem Rücken.'], [4, 'Der Nacken ist lang, der Blick geht nach vorn.']],
+      wristHint: 'Geh lieber auf die Unterarme in die Sphinx.',
+      pose: P(80, { c: -38, l: [266, 268], f: 258, h: [3, 0, 1], hd: 30, az: [11, 9], touch: ['hip', 'hands', 'knees', 'feet'], pin: 'hip', px: 0 }), stretch: ['belly', 'chest'] },
+
+    { id: 'ausfall-haende', prev: 'vorbeuge', de: 'Reiterhaltung', sa: 'Ashwa Sanchalanasana', tags: ['stehen', 'hueften'],
+      effect: 'Dehnt Hüftbeuger, Teil des Sonnengrußes',
+      how: ['Ein Bein weit nach hinten, das Knie am Boden.', 'Vorderes Knie über dem Knöchel, Hände neben dem vorderen Fuß.', 'Becken sinkt nach vorn unten, Blick nach vorn.'],
+      mistakes: ['Vorderes Knie vor den Zehen', 'Schultern hochgezogen'], easy: 'Hände auf Blöcke oder Bücher.',
+      say: 'Setze ein Bein weit nach hinten, das Knie am Boden. Die Hände stehen neben dem vorderen Fuß. Das Becken sinkt.',
+      tips: [[2, 'Das Becken sinkt sanft nach vorn unten.']],
+      kneeHint: 'Leg eine Decke unter das hintere Knie.',
+      pose: P(50, { l: [85, 140], r: [235, 268], g: 258, h: [0, 0, 1], hd: 72, az: [13, 12], touch: ['hands', 'feet', 'knees'], pin: 'foot', px: 0 }), stretch: ['hipflexor'] },
+
+    { id: 'krieger1', prev: 'berg', de: 'Krieger I', sa: 'Virabhadrasana I', tags: ['stehen', 'kraft', 'hueften'],
+      effect: 'Kräftigt Beine und Rücken, öffnet Hüftbeuger und Brust',
+      how: ['Großer Schritt: vorderes Knie über dem Knöchel gebeugt, hinteres Bein gestreckt.', 'Hinterer Fuß ganz am Boden, Zehen leicht nach außen.', 'Becken zeigt nach vorn, Oberkörper aufrecht.', 'Arme nach oben, Schultern locker.'],
+      mistakes: ['Vorderes Knie kippt nach innen', 'Hohlkreuz', 'Hintere Ferse hebt ab'], easy: 'Kürzerer Schritt, Hände an die Hüften.',
+      say: 'Krieger eins. Das vordere Knie ist gebeugt, das hintere Bein lang. Das Becken zeigt nach vorn. Mit dem Einatmen die Arme nach oben strecken.',
+      tips: [[2, 'Drück die hintere Ferse in den Boden. Der Oberkörper wächst nach oben.'], [4, 'Die Schultern bleiben weich, der Bauch hält dich.']],
+      pose: P(0, { l: [122, 180], r: [218, 218], g: 70, a: [4, 4], hd: -6, az: [10, 9], rz: [7, 9], touch: ['feet', 'heels'], pin: 'foot', px: 0 }), view2: 'front', stretch: ['hipflexor', 'shoulders'] },
+
+    { id: 'krieger2', prev: 'berg', de: 'Krieger II', sa: 'Virabhadrasana II', tags: ['stehen', 'kraft', 'hueften'],
+      effect: 'Kräftigt Beine, öffnet Hüften und Brust, Ausdauer',
+      how: ['Weiter Schritt, hinterer Fuß quer, vorderer Fuß zeigt nach vorn.', 'Vorderes Knie über dem Knöchel beugen, es zeigt Richtung kleine Zehe.', 'Becken und Brust öffnen zur Seite, Oberkörper aufrecht.', 'Arme auf Schulterhöhe ausstrecken, Blick über die vordere Hand.'],
+      mistakes: ['Knie kippt nach innen', 'Oberkörper lehnt nach vorn', 'Schultern hochgezogen'], easy: 'Vorderes Knie weniger beugen.',
+      say: 'Krieger zwei. Der hintere Fuß steht quer, das vordere Knie beugt sich über den Knöchel. Öffne Becken und Brust zur Seite und strecke die Arme auf Schulterhöhe aus. Der Blick geht über die vordere Hand.',
+      tips: [[2, 'Das vordere Knie zeigt zur kleinen Zehe. Der Oberkörper bleibt genau über dem Becken.'], [4, 'Die Arme sind lang und leicht, die Schultern sinken.']],
+      pose: P(0, { r: [112, 180], l: [232, 232], f: 125, py: -90, ty: -90, a: [270, 270], b: [90, 90], hd: -3, az: [13, 13], touch: ['feet', 'heels'], pin: 'hip', px: 0 }), view2: 'top', stretch: ['hips', 'shoulders'] },
+
+    { id: 'dreieck', prev: 'krieger2', de: 'Dreieck', sa: 'Utthita Trikonasana', tags: ['stehen', 'hueften'],
+      effect: 'Dehnt Beinrückseiten und Flanken, öffnet Brust und Hüften',
+      how: ['Weiter Stand, beide Beine gestreckt, vorderer Fuß zeigt nach vorn, hinterer quer.', 'Oberkörper zieht weit über das vordere Bein, dann kippt er zur Seite.', 'Untere Hand am Schienbein, obere Hand zeigt zur Decke.', 'Brust öffnet sich, Blick zur oberen Hand oder geradeaus.'],
+      mistakes: ['Oberkörper kippt nach vorn statt zur Seite', 'Vorderes Knie durchgedrückt', 'Gewicht auf der Hand'], easy: 'Hand höher am Bein ablegen, Blick nach vorn.',
+      say: 'Dreieck. Beide Beine sind gestreckt. Schiebe den Oberkörper weit über das vordere Bein und lass ihn dann zur Seite sinken. Die untere Hand ruht am Schienbein, der obere Arm zeigt zur Decke.',
+      tips: [[2, 'Öffne die Brust zur Seite, als stündest du zwischen zwei Glasscheiben.'], [4, 'Die untere Hand stützt nur leicht. Die Flanken sind lang.']],
+      pose: P(108, { r: [146, 150], l: [214, 214], f: 80, g: 88, py: -90, ty: -90, a: [12, 12], grab: [null, 'shin'], hd: 98, hy: -70, az: [13, 13], touch: ['feet', 'heels'], pin: 'hip', px: 0 }), view2: 'top', stretch: ['hamstrings', 'flanks'] },
+
+    { id: 'baum', prev: 'berg', de: 'Baum', sa: 'Vrksasana', tags: ['stehen', 'balance'],
+      effect: 'Gleichgewicht, Konzentration, kräftigt Fuß und Bein',
+      how: ['Gewicht auf ein Bein verlagern, Blick auf einen festen Punkt.', 'Den anderen Fuß an Knöchel, Wade oder Oberschenkel innen setzen, nicht ans Knie.', 'Knie zeigt zur Seite, Becken bleibt gerade.', 'Hände vor der Brust oder über dem Kopf.'],
+      mistakes: ['Fuß drückt gegen das Knie', 'Hüfte schiebt zur Seite', 'Standbein durchgedrückt'], easy: 'Fuß am Knöchel, Zehen am Boden; an der Wand abstützen.',
+      say: 'Baum. Verlagere das Gewicht auf ein Bein und setze den anderen Fuß innen an Wade oder Oberschenkel, nicht ans Knie. Das Knie zeigt zur Seite. Die Hände kommen vor der Brust zusammen.',
+      tips: [[2, 'Der Blick ruht auf einem festen Punkt. Wackeln gehört dazu.'], [4, 'Drück den Fuß und das Bein sanft gegeneinander. Wachse nach oben.']],
+      pose: P(0, { r: [180, 180], l: [150, 300], f: 180, lz: [27, 2], a: [172, 28], hd: 2, az: [12, 1.7], touch: ['feet', 'heels'], pin: 'hip', px: 0 }), view2: 'front', stretch: ['hips'] },
+
+    /* ---------------------------- Sitzen ---------------------------- */
+    { id: 'schneidersitz', prev: 'savasana', de: 'Bequemer Sitz', sa: 'Sukhasana', tags: ['boden', 'sitzen', 'atem'],
+      effect: 'Aufrechter, ruhiger Sitz für Atemübungen und Meditation',
+      how: ['Im Schneidersitz sitzen, gern auf einem Kissen.', 'Knie sinken locker nach außen.', 'Wirbelsäule aufrecht, Scheitel zur Decke.', 'Hände ruhen auf den Knien, Schultern locker.'],
+      mistakes: ['Rücken rund', 'Knie höher als die Hüfte'], easy: 'Auf ein hohes Kissen oder einen Stuhl setzen.',
+      say: 'Setz dich bequem in den Schneidersitz, gern auf ein Kissen. Die Wirbelsäule ist aufrecht, die Hände ruhen auf den Knien.',
+      tips: [[3, 'Der Scheitel wächst zur Decke, die Schultern sinken.']],
+      kneeHint: 'Setz dich höher, zum Beispiel auf ein dickes Kissen.',
+      pose: P(0, { l: [88, 255], lz: [19, -3], f: 260, grab: ['knee', 'knee'], gb: [1, 1], hd: 2, az: [15, 17], touch: ['hip'], pin: 'hip', px: 0 }), view2: 'front', stretch: ['hips'] },
+
+    { id: 'sitz-vorbeuge', prev: 'stockhaltung', de: 'Sitzende Vorbeuge', sa: 'Paschimottanasana', tags: ['boden', 'sitzen', 'vorbeuge'],
+      effect: 'Dehnt Rücken und Beinrückseiten, beruhigt',
+      how: ['Sitzen mit langen Beinen, Füße aufgestellt.', 'Mit dem Einatmen die Arme heben, den Rücken lang machen.', 'Mit dem Ausatmen aus der Hüfte nach vorn beugen.', 'Hände an Schienbeine, Knöchel oder Füße, ohne zu ziehen.'],
+      mistakes: ['Rücken rund aus der Taille', 'Mit den Armen ziehen', 'Knie durchgedrückt'], easy: 'Knie beugen oder auf ein Kissen setzen.',
+      say: 'Mit dem Ausatmen beuge dich aus der Hüfte nach vorn über die Beine. Die Hände ruhen an den Schienbeinen oder Füßen.',
+      tips: [[2, 'Mit jedem Einatmen wird der Rücken lang, mit jedem Ausatmen lässt du etwas los.'], [5, 'Der Nacken ist locker. Du ziehst nicht, du lässt geschehen.']],
+      kneeHint: 'Beuge die Knie ruhig etwas.',
+      pose: P(52, { c: 22, l: [95, 95], hd: 104, grab: ['shin', 'shin'], gb: [1, 1], az: [10, 9], touch: ['hip', 'heels'], pin: 'hip', px: 0 }), stretch: ['hamstrings', 'back'] },
+
+    { id: 'stockhaltung', prev: 'savasana', de: 'Stocksitz', sa: 'Dandasana', tags: ['boden', 'sitzen'],
+      effect: 'Aufrechter Sitz mit langen Beinen, Grundhaltung für Vorbeuge und Drehung',
+      how: ['Sitzen, Beine lang nach vorn, Füße aufgestellt.', 'Hände neben dem Becken am Boden.', 'Wirbelsäule aufrecht, Brust offen.'],
+      mistakes: ['Rücken rund'], easy: 'Auf ein Kissen setzen, Knie leicht gebeugt.',
+      say: 'Setz dich auf und strecke die Beine lang nach vorn. Die Hände stehen neben dem Becken, der Rücken ist aufrecht.',
+      tips: [[2, 'Die Zehen zeigen zur Decke, der Scheitel wächst nach oben.']],
+      pose: P(0, { l: [95, 95], h: [-2, 0, 1], hd: 2, az: [13, 13], touch: ['hip', 'heels', 'hands'], pin: 'hip', px: 0 }), stretch: ['hamstrings'] },
+
+    { id: 'drehsitz', prev: 'stockhaltung', de: 'Drehsitz', sa: 'Ardha Matsyendrasana', tags: ['boden', 'sitzen', 'drehung'],
+      effect: 'Mobilisiert die Wirbelsäule, löst den Rücken',
+      how: ['Sitzen, ein Bein lang, das andere Knie aufstellen, den Fuß außen neben das gestreckte Knie.', 'Mit dem Einatmen aufrichten.', 'Mit dem Ausatmen zum aufgestellten Knie drehen, die Hand hinter dem Becken stützt.', 'Der andere Arm umfasst das Knie, Blick über die hintere Schulter.'],
+      mistakes: ['Rücken sinkt zusammen', 'Drehung nur aus dem Nacken'], easy: 'Beide Beine lang lassen, nur den Oberkörper drehen.',
+      say: 'Stelle ein Knie auf und setze den Fuß außen neben das andere Knie. Mit dem Einatmen richte dich auf, mit dem Ausatmen drehe dich zum aufgestellten Knie. Der Blick geht über die Schulter.',
+      tips: [[2, 'Mit jedem Einatmen wirst du länger, mit jedem Ausatmen drehst du ein klein wenig weiter.'], [4, 'Die Drehung beginnt im Bauch, der Kopf folgt zuletzt.']],
+      pose: P(0, { l: [42, 172], lz: [3, -2], r: [90, 90], ty: -55, hy: -85, h: [-24, 0, 1], b: [125, 40], bz: [6, 6], hd: 2, az: [12, 12], touch: ['hip', 'heels'], pin: 'hip', px: 0 }), view2: 'top', stretch: ['back', 'spine'] },
+
+    /* ---------------------------- Umkehrhaltungen ---------------------------- */
+    { id: 'delfin', prev: 'kind', de: 'Delfin', sa: 'Ardha Pincha Mayurasana', tags: ['vierfuss', 'umkehr', 'kraft'],
+      effect: 'Kräftigt Schultern und Rumpf, Vorbereitung für den Kopfstand',
+      how: ['Aus dem Vierfüßlerstand die Unterarme schulterbreit ablegen, Hände gefaltet oder parallel.', 'Zehen aufstellen und die Hüfte nach oben schieben.', 'Kopf hängt frei, die Schultern schieben weg vom Boden.', 'Knie dürfen gebeugt bleiben.'],
+      mistakes: ['Schultern sinken zum Boden', 'Ellbogen rutschen auseinander', 'Kopf drückt auf den Boden'], easy: 'Knie am Boden lassen und nur die Unterarme stützen.',
+      say: 'Leg die Unterarme schulterbreit ab, stelle die Zehen auf und schiebe die Hüfte nach oben. Der Kopf hängt frei. Drück dich aus den Unterarmen weg vom Boden.',
+      tips: [[2, 'Die Schultern schieben weg vom Boden, der Rücken ist lang.'], [4, 'Die Knie dürfen gebeugt sein.']],
+      kneeHint: 'Lass die Knie gebeugt.', wristHint: 'Diese Haltung schont die Handgelenke: das Gewicht liegt auf den Unterarmen.',
+      pose: P(158, { l: [216, 216], a: [180, 90], hd: 172, az: [9, 7], touch: ['forearms', 'hands', 'feet'], pin: 'hand', px: 0 }), stretch: ['hamstrings', 'shoulders'] },
+
+    { id: 'schulterstand', prev: 'savasana', de: 'Schulterstand', sa: 'Salamba Sarvangasana', tags: ['boden', 'umkehr'],
+      effect: 'Umkehrhaltung: beruhigt, kräftigt Rumpf und Beine',
+      how: ['In Rückenlage die Beine heben und das Becken mit den Händen stützen.', 'Hände wandern den Rücken hinauf, Ellbogen schulterbreit am Boden.', 'Beine strecken sich zur Decke, das Kinn zeigt zur Brust.', 'Kopf nicht drehen, ruhig atmen.'],
+      mistakes: ['Kopf drehen', 'Ellbogen gleiten auseinander', 'Gewicht auf dem Nacken'], easy: 'Halber Schulterstand mit Becken in den Händen, oder Beine an der Wand.',
+      say: 'Heb die Beine und das Becken, stütze den Rücken mit den Händen und strecke die Beine zur Decke. Die Ellbogen bleiben schulterbreit. Dreh den Kopf nicht.',
+      tips: [[2, 'Das Gewicht liegt auf den Schultern, nicht auf dem Nacken.'], [5, 'Die Beine sind lang und leicht, der Atem ruhig.']],
+      pose: P(176, { c: 4, l: [2, 2], a: [105, 330], hd: 270, az: [11, 7], touch: ['head', 'back', 'forearms'], pin: 'hip', px: 0 }), stretch: ['neck'] },
+
+    { id: 'pflug', prev: 'schulterstand', de: 'Pflug', sa: 'Halasana', tags: ['boden', 'umkehr', 'vorbeuge'],
+      effect: 'Dehnt Rücken und Nacken, beruhigt',
+      how: ['Aus dem Schulterstand die gestreckten Beine hinter den Kopf sinken lassen.', 'Zehen am Boden ablegen, wenn es geht.', 'Arme liegen lang am Boden oder stützen den Rücken.', 'Kopf nicht drehen, ruhig atmen.'],
+      mistakes: ['Kopf drehen', 'Mit Schwung in die Haltung'], easy: 'Füße auf einem Stuhl oder Kissen ablegen, Knie beugen.',
+      say: 'Lass die gestreckten Beine langsam über den Kopf sinken, bis die Zehen den Boden berühren. Die Arme liegen lang am Boden.',
+      tips: [[2, 'Atme ruhig in den Rücken. Der Kopf bleibt gerade.'], [4, 'Wenn die Füße nicht zum Boden kommen, stütze den Rücken mit den Händen.']],
+      pose: P(160, { c: 6, l: [232, 240], f: 130, h: [42, 0, -1], hd: 270, az: [11, 10], touch: ['head', 'back', 'feet', 'hands'], pin: 'hip', px: 0 }), stretch: ['back', 'hamstrings', 'neck'] },
+
+    { id: 'fisch', prev: 'savasana', de: 'Fisch', sa: 'Matsyasana', tags: ['boden', 'rueckbeuge'],
+      effect: 'Öffnet Brust und Hals, Ausgleich zum Schulterstand',
+      how: ['In Rückenlage die Hände mit den Handflächen nach unten unter das Gesäß legen.', 'Auf die Unterarme stützen und die Brust heben.', 'Kopf sanft nach hinten sinken lassen, der Scheitel berührt leicht den Boden.', 'Das Gewicht liegt auf den Unterarmen, nicht auf dem Kopf.'],
+      mistakes: ['Gewicht auf dem Kopf', 'Schultern hochgezogen'], easy: 'Kopf am Boden lassen, nur die Brust heben; Kissen unter den Rücken.',
+      say: 'Leg die Hände unter das Gesäß, stütz dich auf die Unterarme und hebe die Brust. Lass den Kopf sanft nach hinten sinken. Das Gewicht liegt auf den Unterarmen.',
+      tips: [[2, 'Atme tief in die offene Brust.'], [4, 'Der Kopf trägt kaum Gewicht, die Arme halten dich.']],
+      pose: P(295, { c: -12, l: [95, 95], a: [220, 60], hd: 218, az: [9, 6], touch: ['hip', 'heels'], pin: 'hip', px: 0 }), stretch: ['chest', 'neck'] },
+
+    /* ---------------------------- Bauchlage ---------------------------- */
+    { id: 'bauchlage', prev: 'kind', de: 'Bauchlage', sa: 'Makarasana', tags: ['boden', 'ruhe'],
+      effect: 'Entspannung zwischen den Rückbeugen',
+      how: ['Auf den Bauch legen, Beine locker, Fersen fallen nach außen.', 'Hände übereinander, die Stirn oder eine Wange darauf ablegen.', 'Ruhig in den Bauch atmen.'],
+      mistakes: ['Schultern angespannt'], easy: 'Kissen unter den Bauch.',
+      say: 'Leg dich auf den Bauch. Leg die Hände übereinander und die Stirn darauf. Die Beine sind locker. Atme ruhig in den Bauch.',
+      tips: [[2, 'Spüre, wie sich der Bauch beim Einatmen gegen den Boden drückt.']],
+      pose: P(88, { l: [262, 268], f: 260, a: [100, 260], hd: 92, az: [12, 4], touch: ['hip', 'knees', 'feet', 'hands', 'head'], pin: 'hip', px: 0 }), stretch: [] },
+
+    { id: 'heuschrecke', prev: 'bauchlage', de: 'Heuschrecke', sa: 'Shalabhasana', tags: ['boden', 'rueckbeuge', 'kraft'],
+      effect: 'Kräftigt Rücken, Gesäß und Beinrückseiten',
+      how: ['In Bauchlage, Arme neben dem Körper oder Hände unter den Oberschenkeln.', 'Kinn am Boden, Nacken lang.', 'Mit dem Einatmen die gestreckten Beine heben.', 'Becken bleibt am Boden, kein Schwung.'],
+      mistakes: ['Mit Schwung heben', 'Nacken überstreckt'], easy: 'Nur ein Bein heben, dann das andere.',
+      say: 'Leg die Arme neben den Körper, das Kinn am Boden. Mit dem Einatmen hebe die gestreckten Beine. Das Becken bleibt am Boden.',
+      tips: [[2, 'Die Beine sind lang, wie aus der Hüfte herausgezogen.']],
+      pose: P(86, { l: [276, 282], f: 282, a: [256, 266], hd: 92, az: [10, 8], touch: ['hip', 'head'], pin: 'hip', px: 0 }), stretch: ['back'] },
+
+    { id: 'bogen', prev: 'bauchlage', de: 'Bogen', sa: 'Dhanurasana', tags: ['boden', 'rueckbeuge'],
+      effect: 'Öffnet die ganze Vorderseite, kräftigt den Rücken',
+      how: ['In Bauchlage die Knie beugen und mit den Händen die Fußgelenke fassen.', 'Mit dem Einatmen die Füße in die Hände drücken.', 'Dadurch heben sich Brust und Oberschenkel.', 'Knie etwa hüftbreit, Blick nach vorn.'],
+      mistakes: ['Knie weit auseinander', 'Nur mit den Armen ziehen'], easy: 'Nur ein Fußgelenk fassen, oder einen Gurt nehmen.',
+      say: 'Beuge die Knie und fasse mit den Händen die Fußgelenke. Mit dem Einatmen drücke die Füße in die Hände, so heben sich Brust und Oberschenkel.',
+      tips: [[2, 'Die Kraft kommt aus den Beinen, die Arme sind nur Seile.']],
+      pose: P(60, { c: -35, l: [280, 0], grab: ['ankle', 'ankle'], gb: [-1, -1], hd: 50, az: [10, 8], touch: ['hip'], pin: 'hip', px: 0 }), stretch: ['belly', 'hipflexors', 'chest'] },
+
+    /* ---------------------------- Gleichgewicht auf den Händen ---------------------------- */
+    { id: 'kraehe', prev: 'hocke', de: 'Krähe', sa: 'Kakasana', tags: ['vierfuss', 'kraft', 'balance'],
+      effect: 'Kräftigt Arme und Bauch, Gleichgewicht, Mut',
+      how: ['In der Hocke die Hände schulterbreit vor die Füße setzen, Finger gespreizt.', 'Ellbogen leicht beugen, die Knie an die Oberarme legen.', 'Gewicht langsam nach vorn verlagern, Blick nach vorn.', 'Erst eine, dann beide Fußspitzen anheben.'],
+      mistakes: ['Blick zwischen die Füße', 'Mit Schwung nach vorn'], easy: 'Füße am Boden lassen, nur das Gewicht verlagern; Kissen vor den Kopf.',
+      say: 'Setze die Hände schulterbreit vor die Füße und leg die Knie an die Oberarme. Verlagere das Gewicht nach vorn und hebe die Füße an, wenn es geht.',
+      tips: [[1, 'Der Blick geht nach vorn, nicht nach unten.']],
+      wristHint: 'Bleib mit den Füßen am Boden und verlagere nur wenig Gewicht.',
+      pose: P(112, { c: 12, l: [96, 232], f: 182, lz: [11, 5], h: [7, 0, 1], hd: 74, az: [11, 10], touch: ['hands'], pin: 'hand', px: 0 }), stretch: [] },
+
+    { id: 'hocke', prev: 'vorbeuge', de: 'Hocke', sa: 'Malasana', tags: ['stehen', 'hueften'],
+      effect: 'Öffnet Hüften und Knöchel, Übergang zur Krähe',
+      how: ['Füße etwas weiter als hüftbreit, Zehen leicht nach außen.', 'Tief in die Hocke sinken, Fersen möglichst am Boden.', 'Hände vor der Brust oder am Boden.'],
+      mistakes: ['Knie kippen nach innen'], easy: 'Gefaltete Decke unter die Fersen.',
+      say: 'Komm in die Hocke. Die Füße stehen etwas weiter als hüftbreit, die Hände berühren den Boden vor dir.',
+      tips: [],
+      kneeHint: 'Setz dich auf einen Block oder ein Kissen.',
+      pose: P(30, { c: 20, l: [55, 190], lz: [13, 8], f: 85, h: [12, 0, 1], hd: 80, az: [12, 11], touch: ['feet', 'heels', 'hands'], pin: 'foot', px: 0 }), view2: 'front', stretch: ['hips'] }
+  ];
+  MORE.forEach(p => { p.resolved = App.YPose.resolve(p.pose); D.POSES.push(p); D.byId[p.id] = p; });
+})();
+
+
 /* ===== y22-data-practice.js ===== */
 /* ==========================================================================
    y22-data-practice.js  –  Yoga: Probeübung je Haltung (Daten) + gesprochene Fehlerhinweise
@@ -1044,6 +1251,118 @@ App.YData = (function () {
 })();
 
 
+/* ===== y23-data-practice-more.js ===== */
+/* ==========================================================================
+   y23-data-practice-more.js  –  Yoga: Probeübungen für die Haltungen aus y21 (Felder wie y22)
+   ========================================================================== */
+(function () {
+  const PR = {
+    brett: { start: 'tisch',
+      in: [['brett', 'Aus dem Vierfüßlerstand setze die Füße nacheinander nach hinten, die Zehen sind aufgestellt. Die Hände sind unter den Schultern. Dein Körper bildet eine gerade Linie vom Kopf bis zu den Fersen. Der Bauch ist fest.']],
+      out: [['tisch', 'Setze die Knie sanft ab.'], ['kind', 'Schiebe das Gesäß zu den Fersen und ruhe in der Kindhaltung.']],
+      watch: ['Lass das Becken nicht durchhängen, spanne Bauch und Gesäß leicht an.', 'Drück dich aus den Händen weg, damit die Schultern nicht einsinken.'] },
+    chaturanga: { start: 'tisch',
+      in: [['brett', 'Komm aus dem Vierfüßlerstand in das Brett, die Beine lang nach hinten.'],
+        ['chaturanga', 'Schiebe dich etwas nach vorn. Mit dem Ausatmen beuge die Ellbogen nah am Körper nach hinten und sinke gerade nach unten, bis die Oberarme etwa waagrecht sind. Wenn es zu schwer ist, setze vorher die Knie ab.']],
+      out: [['kind', 'Leg dich ab, drück dich zurück und ruhe in der Kindhaltung.']],
+      watch: ['Die Ellbogen bleiben nah am Körper und zeigen nach hinten.', 'Die Schultern sinken nicht tiefer als die Ellbogen.'] },
+    'acht-punkte': { start: 'tisch',
+      in: [['brett', 'Komm in das Brett.'],
+        ['acht-punkte', 'Setze die Knie ab. Mit dem Ausatmen senke Brust und Kinn zwischen die Hände. Das Becken bleibt oben, die Ellbogen zeigen nach hinten.']],
+      out: [['kind', 'Schiebe das Gesäß zurück zu den Fersen in die Kindhaltung.']],
+      watch: ['Das Becken bleibt oben, erst Brust und Kinn sinken.', 'Die Ellbogen bleiben nah am Körper.'] },
+    kobra: { start: 'kind',
+      in: [['bauchlage', 'Gleite nach vorn und leg dich auf den Bauch. Die Stirn ruht am Boden.'],
+        ['kobra', 'Stelle die Hände neben die Brust, die Ellbogen nah am Körper. Die Beine sind lang, die Fußrücken am Boden. Mit dem Einatmen hebe Kopf und Brust, vor allem aus der Rückenkraft. Das Becken bleibt am Boden.']],
+      out: [['bauchlage', 'Mit dem Ausatmen lege Brust und Stirn ab.'], ['kind', 'Drück dich zurück in die Kindhaltung.']],
+      watch: ['Strecke die Arme nicht ganz durch, die Ellbogen bleiben leicht gebeugt.', 'Zieh die Schultern weg von den Ohren, der Nacken ist lang.'] },
+    'ausfall-haende': { start: 'berg', sided: true,
+      in: [['vorbeuge', 'Beuge dich nach vorn, beuge die Knie und bring die Hände neben die Füße.'],
+        ['ausfall-haende', 'Mach mit dem {hinten}en Bein einen großen Schritt nach hinten und setze das Knie ab. Das {vorn}e Knie steht über dem Knöchel, die Hände bleiben neben dem Fuß. Lass das Becken sanft nach vorn unten sinken, der Blick geht nach vorn.']],
+      out: [['vorbeuge', 'Stelle die hinteren Zehen auf und setze den {hinten}en Fuß nach vorn.'], ['berg', 'Rolle dich Wirbel für Wirbel auf in die Berghaltung.']],
+      watch: ['Das vordere Knie bleibt über dem Knöchel, nicht davor.', 'Lass die Schultern weit weg von den Ohren.'] },
+    krieger1: { start: 'berg', sided: true,
+      in: [['krieger1', 'Mach mit dem {hinten}en Bein einen großen Schritt nach hinten. Der hintere Fuß steht ganz am Boden, die Zehen zeigen leicht nach außen. Beuge das {vorn}e Knie über den Knöchel. Das Becken zeigt nach vorn. Mit dem Einatmen strecke die Arme nach oben.']],
+      out: [['berg', 'Mit dem Ausatmen lass die Arme sinken und setze den {hinten}en Fuß wieder nach vorn, zurück in die Berghaltung.']],
+      watch: ['Das vordere Knie zeigt über die Fußmitte und kippt nicht nach innen.', 'Vermeide ein Hohlkreuz, der Bauch ist leicht aktiv.', 'Drück die hintere Ferse in den Boden.'] },
+    krieger2: { start: 'berg', sided: true,
+      in: [['krieger2', 'Mach mit dem {hinten}en Bein einen weiten Schritt nach hinten und stelle den hinteren Fuß quer. Der {vorn}e Fuß zeigt nach vorn. Beuge das {vorn}e Knie über den Knöchel. Öffne Becken und Brust zur Seite und strecke die Arme auf Schulterhöhe aus. Der Blick geht über die vordere Hand.']],
+      out: [['berg', 'Strecke das vordere Bein, lass die Arme sinken und setze die Füße wieder zusammen in die Berghaltung.']],
+      watch: ['Das vordere Knie zeigt zur kleinen Zehe und kippt nicht nach innen.', 'Der Oberkörper bleibt genau über dem Becken und lehnt nicht nach vorn.', 'Die Schultern sinken, die Arme bleiben leicht.'] },
+    dreieck: { start: 'berg', sided: true,
+      in: [['krieger2', 'Mach mit dem {hinten}en Bein einen weiten Schritt nach hinten, der hintere Fuß quer, der {vorn}e Fuß zeigt nach vorn. Breite die Arme auf Schulterhöhe aus.'],
+        ['dreieck', 'Strecke beide Beine. Schiebe den Oberkörper weit über das {vorn}e Bein und lass ihn dann zur Seite sinken. Die untere Hand ruht am Schienbein, der obere Arm zeigt zur Decke. Öffne die Brust.']],
+      out: [['berg', 'Mit dem Einatmen komm mit langem Rücken hoch, lass die Arme sinken und setze die Füße zusammen.']],
+      watch: ['Kipp zur Seite, nicht nach vorn. Die Brust bleibt offen.', 'Drück das vordere Knie nicht durch.', 'Leg kein Gewicht auf die untere Hand.'] },
+    baum: { start: 'berg', sided: true,
+      in: [['baum', 'Verlagere das Gewicht auf das {hinten}e Bein und such dir einen festen Punkt für den Blick. Setze den {vorn}en Fuß innen an Knöchel, Wade oder Oberschenkel, nicht ans Knie. Das Knie zeigt zur Seite. Bring die Hände vor der Brust zusammen.']],
+      out: [['berg', 'Setze den Fuß langsam ab und stell dich auf beide Beine in die Berghaltung.']],
+      watch: ['Drück den Fuß nicht gegen das Knie, sondern darüber oder darunter.', 'Die Hüfte schiebt nicht zur Seite, das Becken bleibt gerade.'] },
+    schneidersitz: { start: 'savasana',
+      in: [['schneidersitz', 'Komm über die Seite hoch und setz dich in den Schneidersitz, gern auf ein Kissen. Die Knie sinken locker nach außen. Richte die Wirbelsäule auf, der Scheitel wächst zur Decke. Die Hände ruhen auf den Knien.']],
+      out: [['savasana', 'Löse die Beine, leg dich langsam zurück auf den Rücken und strecke die Beine aus.']],
+      watch: ['Sitz so hoch, dass die Knie tiefer als die Hüfte sind.', 'Lass den Rücken nicht rund werden.'] },
+    stockhaltung: { start: 'savasana',
+      in: [['stockhaltung', 'Komm über die Seite hoch in den Sitz. Strecke die Beine lang nach vorn, die Füße sind aufgestellt. Die Hände stehen neben dem Becken, der Rücken ist aufrecht, die Brust offen.']],
+      out: [['savasana', 'Leg dich langsam zurück auf den Rücken.']],
+      watch: ['Wenn der Rücken rund wird, setz dich auf ein Kissen.', 'Die Zehen zeigen zur Decke.'] },
+    'sitz-vorbeuge': { start: 'savasana',
+      in: [['stockhaltung', 'Komm hoch in den Sitz und strecke die Beine lang nach vorn.'],
+        ['sitz-vorbeuge', 'Mit dem Einatmen hebe die Arme und mach den Rücken lang. Mit dem Ausatmen beuge dich aus der Hüfte nach vorn. Die Hände ruhen an den Schienbeinen oder Füßen. Die Knie dürfen gebeugt sein.']],
+      out: [['stockhaltung', 'Mit dem Einatmen richte dich langsam auf.'], ['savasana', 'Leg dich zurück auf den Rücken.']],
+      watch: ['Beuge dich aus der Hüfte, nicht aus der Taille.', 'Zieh nicht mit den Armen, lass die Schwerkraft arbeiten.'] },
+    drehsitz: { start: 'savasana', sided: true,
+      in: [['stockhaltung', 'Komm hoch in den Sitz und strecke die Beine lang nach vorn.'],
+        ['drehsitz', 'Stelle das {vorn}e Knie auf und setze den Fuß außen neben das andere Knie. Die {vorn}e Hand stützt hinter dem Becken. Mit dem Einatmen richte dich auf, mit dem Ausatmen drehe dich zum aufgestellten Knie. Der andere Arm umfasst das Knie. Der Blick geht über die Schulter.']],
+      out: [['stockhaltung', 'Mit dem Einatmen drehe zurück zur Mitte und strecke das Bein aus.'], ['savasana', 'Leg dich zurück auf den Rücken.']],
+      watch: ['Bleib lang in der Wirbelsäule, sinke nicht zusammen.', 'Die Drehung beginnt im Bauch, der Kopf folgt zuletzt.'] },
+    delfin: { start: 'kind',
+      in: [['tisch', 'Komm nach vorn in den Vierfüßlerstand.'],
+        ['delfin', 'Leg die Unterarme schulterbreit ab, die Hände gefaltet oder parallel. Stelle die Zehen auf und schiebe die Hüfte nach oben. Der Kopf hängt frei. Drück dich aus den Unterarmen weg vom Boden. Die Knie dürfen gebeugt bleiben.']],
+      out: [['kind', 'Setze die Knie ab und ruhe in der Kindhaltung.']],
+      watch: ['Die Schultern schieben weg vom Boden, sie sinken nicht ein.', 'Die Ellbogen bleiben schulterbreit.', 'Der Kopf berührt den Boden nicht.'] },
+    schulterstand: { start: 'savasana',
+      in: [['knie-brust', 'Zieh die Knie zur Brust.'],
+        ['schulterstand', 'Heb mit dem Ausatmen das Becken und stütze den Rücken mit den Händen. Die Ellbogen bleiben schulterbreit am Boden. Strecke die Beine langsam zur Decke. Das Kinn zeigt zur Brust. Dreh den Kopf nicht.']],
+      out: [['knie-brust', 'Beuge die Knie und rolle mit den Händen am Rücken langsam Wirbel für Wirbel ab.'], ['savasana', 'Strecke die Beine lang aus.']],
+      watch: ['Dreh den Kopf nicht zur Seite.', 'Das Gewicht liegt auf den Schultern, nicht auf dem Nacken.', 'Die Ellbogen gleiten nicht auseinander.'] },
+    pflug: { start: 'savasana',
+      in: [['schulterstand', 'Komm mit Hilfe der Hände in den Schulterstand.'],
+        ['pflug', 'Lass die gestreckten Beine langsam über den Kopf sinken, bis die Zehen den Boden berühren. Die Arme liegen lang am Boden oder stützen den Rücken.']],
+      out: [['knie-brust', 'Beuge die Knie und rolle Wirbel für Wirbel ab.'], ['savasana', 'Strecke die Beine lang aus.']],
+      watch: ['Dreh den Kopf nicht.', 'Erzwinge nichts. Wenn die Füße nicht zum Boden kommen, stütze den Rücken mit den Händen.'] },
+    fisch: { start: 'savasana',
+      in: [['fisch', 'Leg die Hände mit den Handflächen nach unten unter das Gesäß. Stütz dich auf die Unterarme und hebe die Brust. Lass den Kopf sanft nach hinten sinken, bis der Scheitel leicht den Boden berührt. Das Gewicht liegt auf den Unterarmen.']],
+      out: [['savasana', 'Heb den Kopf leicht an, leg den Rücken ab und lös die Arme.']],
+      watch: ['Leg kein Gewicht auf den Kopf, die Arme tragen dich.', 'Lass die Schultern sinken.'] },
+    bauchlage: { start: 'kind',
+      in: [['bauchlage', 'Gleite nach vorn und leg dich auf den Bauch. Leg die Hände übereinander und die Stirn darauf. Die Beine sind locker, die Fersen fallen nach außen. Atme ruhig in den Bauch.']],
+      out: [['kind', 'Drück dich zurück in die Kindhaltung.']],
+      watch: ['Lass die Schultern los.', 'Spüre den Atem im Bauch.'] },
+    heuschrecke: { start: 'kind',
+      in: [['bauchlage', 'Gleite nach vorn und leg dich auf den Bauch.'],
+        ['heuschrecke', 'Leg die Arme neben den Körper, das Kinn am Boden. Mit dem Einatmen hebe die gestreckten Beine, ohne Schwung. Das Becken bleibt am Boden.']],
+      out: [['bauchlage', 'Mit dem Ausatmen lege die Beine ab und dreh den Kopf zur Seite.'], ['kind', 'Drück dich zurück in die Kindhaltung.']],
+      watch: ['Heb die Beine ohne Schwung.', 'Überstrecke den Nacken nicht, das Kinn bleibt am Boden.'] },
+    bogen: { start: 'kind',
+      in: [['bauchlage', 'Gleite nach vorn und leg dich auf den Bauch.'],
+        ['bogen', 'Beuge die Knie und fasse mit den Händen die Fußgelenke. Mit dem Einatmen drücke die Füße in die Hände. So heben sich Brust und Oberschenkel.']],
+      out: [['bauchlage', 'Mit dem Ausatmen lege dich ab und löse die Hände.'], ['kind', 'Drück dich zurück in die Kindhaltung.']],
+      watch: ['Die Knie bleiben etwa hüftbreit.', 'Die Kraft kommt aus den Beinen, die Arme sind nur Seile.'] },
+    hocke: { start: 'berg',
+      in: [['hocke', 'Stelle die Füße etwas weiter als hüftbreit, die Zehen leicht nach außen. Sinke tief in die Hocke. Die Hände berühren den Boden vor dir.']],
+      out: [['berg', 'Stell dich langsam auf in die Berghaltung.']],
+      watch: ['Die Knie zeigen in Richtung der Zehen.', 'Eine gefaltete Decke unter den Fersen hilft.'] },
+    kraehe: { start: 'berg',
+      in: [['hocke', 'Komm in die Hocke.'],
+        ['kraehe', 'Setze die Hände schulterbreit vor die Füße, die Finger gespreizt. Beuge die Ellbogen leicht und leg die Knie an die Oberarme. Verlagere das Gewicht langsam nach vorn und hebe, wenn es geht, die Füße an. Der Blick geht nach vorn.']],
+      out: [['hocke', 'Setze die Füße ab.'], ['berg', 'Stell dich langsam auf.']],
+      watch: ['Schau nach vorn, nicht zwischen die Füße.', 'Kein Schwung: verlagere das Gewicht langsam. Ein Kissen vor dem Kopf gibt Sicherheit.'] }
+  };
+  Object.keys(PR).forEach(id => { const p = App.YData.byId[id]; if (p) p.practice = PR[id]; });
+})();
+
+
 /* ===== y25-data-routines.js ===== */
 /* ==========================================================================
    y25-data-routines.js  –  Yoga: feste Abläufe (Daten)
@@ -1101,6 +1420,194 @@ App.YData.ROUTINES = (function () {
         { p: 'savasana', b: 18, say: 'Lass die Beine sinken. Leg dich flach auf den Rücken. Die Handflächen zeigen nach oben. Schließe die Augen, lass den Atem frei fließen und lass jeden Muskel los.' }
       ]) }
   ];
+})();
+
+
+/* ===== y26-data-routines-styles.js ===== */
+/* ==========================================================================
+   y26-data-routines-styles.js  –  Yoga: Abläufe nach Stil (Vinyasa, Hatha, Sivananda)
+   Schritt-Felder wie y25, zusätzlich (y50): tips (eigene Hinweise), free (eigener Atemrhythmus, z. B. Atemübungen).
+   range: [min, max] Minuten in Standardlänge (Selbsttest).
+   parts: [{id, name, steps}] – Übungsauswahl: einzelne Teile lassen sich abwählen (y70 compose()).
+          Jeder Teil beginnt mit einer vollständigen Ansage, damit er auch ohne die vorigen Teile funktioniert.
+   ========================================================================== */
+(function () {
+  const fl = (p, say, side) => ({ p: p, b: 0, m: 1, say: say, side: side });
+
+  /* ---------------- Vinyasa: Sonnengruß A, fließend, eine Bewegung pro Atemzug ---------------- */
+  function sunA(first) {
+    return [
+      fl('arme-hoch', first ? 'Einatmen: die Arme in einem großen Bogen nach oben.' : 'Einatmen: Arme hoch.'),
+      fl('vorbeuge', first ? 'Ausatmen: aus der Hüfte nach vorn beugen, die Knie weich.' : 'Ausatmen: Vorbeuge.'),
+      fl('halbe-vorbeuge', first ? 'Einatmen: Hände an die Schienbeine, der Rücken wird lang.' : 'Einatmen: halbe Vorbeuge.'),
+      fl('brett', first ? 'Hände zum Boden, die Füße nach hinten ins Brett.' : 'Brett.'),
+      fl('chaturanga', first ? 'Ausatmen: die Ellbogen nah am Körper beugen und tief sinken. Gern mit den Knien am Boden.' : 'Ausatmen: tief sinken.'),
+      fl('kobra', first ? 'Einatmen: die Brust nach vorn oben in die Kobra.' : 'Einatmen: Kobra.'),
+      { p: 'hund', b: 5, say: first ? 'Ausatmen: die Zehen aufstellen und die Hüfte nach oben und hinten schieben. Der herabschauende Hund. Bleib hier fünf Atemzüge.' : 'Ausatmen: Hund. Fünf Atemzüge.' },
+      fl('halbe-vorbeuge', first ? 'Geh mit den Füßen zu den Händen. Einatmen: der Rücken wird lang.' : 'Füße zu den Händen, Einatmen: lang.'),
+      fl('vorbeuge', 'Ausatmen: Vorbeuge.'),
+      fl('arme-hoch', first ? 'Einatmen: mit langem Rücken aufrichten, die Arme nach oben.' : 'Einatmen: aufrichten, Arme hoch.'),
+      fl('berg', 'Ausatmen: die Arme sinken. Berghaltung.')
+    ];
+  }
+  const vinyasa = (who) => [
+    fl('brett', 'Hände zum Boden, die Füße nach hinten ins Brett.'),
+    fl('chaturanga', 'Ausatmen: tief sinken.'),
+    fl('kobra', 'Einatmen: Kobra.'),
+    { p: 'hund', b: 3, say: 'Ausatmen: Hund.' + (who ? ' ' + who : '') }
+  ];
+  function standingSide(side, other) {
+    const S = side === 'rechts' ? 'rechten' : 'linken';
+    return [
+      { p: 'krieger1', b: 5, side: side, say: 'Setze den ' + S + ' Fuß mit einem großen Schritt zwischen die Hände. Die hintere Ferse sinkt zum Boden. Mit dem Einatmen richte dich auf in Krieger eins, die Arme nach oben.' },
+      { p: 'krieger2', b: 5, side: side, say: 'Öffne Becken und Brust zur Seite. Die Arme sinken auf Schulterhöhe. Krieger zwei. Der Blick geht über die vordere Hand.' },
+      { p: 'dreieck', b: 5, side: side, say: 'Strecke das vordere Bein. Schiebe den Oberkörper weit nach vorn und lass ihn zur Seite sinken. Das Dreieck. Die untere Hand am Schienbein, der obere Arm zur Decke.' }
+    ].concat(vinyasa(other ? 'Gleich die andere Seite.' : ''));
+  }
+
+  const VINYASA = { id: 'vinyasa', name: 'Vinyasa Flow', icon: '🌊', kind: 'vinyasa', level: 'fließend, kräftigend', range: [14, 24],
+    desc: 'Bewegung im Rhythmus des Atems: drei Sonnengrüße, Krieger I, Krieger II und Dreieck verbunden durch kurze Vinyasas, Baum, dann ruhiges Ausklingen am Boden.',
+    intro: 'Willkommen zum Vinyasa Flow. Hier verbindest du jede Bewegung mit einem Atemzug. Geh in deinem Tempo, die Knie dürfen jederzeit am Boden bleiben. Stell dich an das vordere Ende der Matte.',
+    outro: 'Der Flow ist zu Ende. Bleib noch liegen und spüre, wie die Energie in deinem Körper nachklingt. Namaste.',
+    steps: [{ p: 'berg', b: 4, say: 'Berghaltung. Die Füße stehen hüftbreit, der Atem fließt ruhig durch die Nase. Spüre den Boden unter dir.' }]
+      .concat(sunA(true), sunA(false), sunA(false), [
+        { p: 'vorbeuge', b: 0, m: 1, say: 'Ausatmen: Vorbeuge.' },
+        { p: 'brett', b: 0, m: 1, say: 'Hände zum Boden, die Füße nach hinten ins Brett.' },
+        { p: 'hund', b: 3, say: 'Schiebe die Hüfte nach oben in den Hund.' }
+      ], standingSide('rechts', true), standingSide('links', false), [
+        { p: 'vorbeuge', b: 3, say: 'Geh mit kleinen Schritten zu den Händen und lass dich in die Vorbeuge hängen.' },
+        { p: 'berg', b: 2, say: 'Rolle dich Wirbel für Wirbel auf in die Berghaltung.' },
+        { p: 'baum', b: 6, side: 'rechts', say: 'Baum. Das Gewicht kommt auf das linke Bein, den rechten Fuß setzt du innen an Wade oder Oberschenkel. Die Hände vor der Brust.' },
+        { p: 'berg', b: 1, say: 'Fuß absetzen.' },
+        { p: 'baum', b: 6, side: 'links', say: 'Jetzt die andere Seite. Das Gewicht auf das rechte Bein, den linken Fuß innen an Wade oder Oberschenkel.' },
+        { p: 'stockhaltung', b: 2, say: 'Komm langsam zum Sitzen. Strecke die Beine lang nach vorn.' },
+        { p: 'sitz-vorbeuge', b: 8, say: 'Mit dem Einatmen wird der Rücken lang, mit dem Ausatmen beugst du dich aus der Hüfte nach vorn über die Beine.' },
+        { p: 'drehsitz', b: 5, side: 'rechts', say: 'Komm hoch. Stelle das rechte Knie auf, den Fuß außen neben das linke Knie, und drehe dich mit dem Ausatmen nach rechts.' },
+        { p: 'drehsitz', b: 5, side: 'links', say: 'Zur Mitte, Beine wechseln. Das linke Knie aufstellen und mit dem Ausatmen nach links drehen.' },
+        { p: 'bruecke', b: 5, say: 'Leg dich auf den Rücken, stelle die Füße hüftbreit auf. Mit dem Einatmen hebe das Becken in die Brücke.' },
+        { p: 'knie-brust', b: 4, say: 'Rolle langsam ab und zieh die Knie zur Brust.' },
+        { p: 'savasana', b: 15, say: 'Strecke die Beine aus und lass dich ganz in den Boden sinken. Schließe die Augen. Endentspannung.' }
+      ]) };
+
+  /* ---------------- Hatha: langsam, längeres Halten ---------------- */
+  const catcow = n => { const a = []; for (let i = 0; i < n; i++) { a.push({ p: 'kuh', b: 0, m: 0.5, say: i ? 'Einatmen: Kuh.' : 'Einatmen: Kuh. Der Bauch sinkt, die Brust öffnet sich.' }); a.push({ p: 'katze', b: 0, m: 0.5, say: i ? 'Ausatmen: Katze.' : 'Ausatmen: Katze. Der Rücken rundet sich.' }); } return a; };
+  const HATHA = { id: 'hatha', name: 'Hatha – Ruhig und klar', icon: '🪷', kind: 'hatha', level: 'langsam, ausgewogen', range: [14, 24],
+    desc: 'Klassische Haltungen in Ruhe gehalten: Ankommen im Sitz, Vierfüßler, Hund, Krieger II, Dreieck, Baum, Kobra und Heuschrecke, Vorbeuge, Drehsitz und Entspannung.',
+    intro: 'Willkommen zur Hatha-Einheit. Wir nehmen uns Zeit für jede Haltung und halten sie mit ruhigem Atem. Setz dich bequem auf die Matte.',
+    outro: 'Die Einheit ist zu Ende. Nimm dir noch einen Moment, bevor du langsam aufstehst. Namaste.',
+    steps: [
+      { p: 'schneidersitz', b: 8, say: 'Setz dich bequem in den Schneidersitz. Richte die Wirbelsäule auf und schließe die Augen. Lass den Atem ruhig durch die Nase fließen und komm an.' },
+      { p: 'tisch', b: 2, say: 'Komm in den Vierfüßlerstand. Die Hände unter den Schultern, die Knie unter den Hüften.' }
+    ].concat(catcow(4), [
+      { p: 'hund', b: 6, say: 'Stelle die Zehen auf und schiebe die Hüfte nach oben und hinten in den Hund. Die Knie dürfen gebeugt bleiben.' },
+      { p: 'vorbeuge', b: 5, say: 'Geh mit kleinen Schritten zu den Händen nach vorn und lass dich in die Vorbeuge hängen.' },
+      { p: 'berg', b: 4, say: 'Rolle dich Wirbel für Wirbel auf. Berghaltung. Spüre deine Füße am Boden.' },
+      { p: 'krieger2', b: 6, side: 'rechts', say: 'Mach mit dem linken Bein einen weiten Schritt nach hinten, der linke Fuß quer. Beuge das rechte Knie und breite die Arme aus. Krieger zwei.' },
+      { p: 'dreieck', b: 6, side: 'rechts', say: 'Strecke das rechte Bein. Schiebe den Oberkörper nach vorn und lass ihn zur Seite sinken in das Dreieck.' },
+      { p: 'berg', b: 2, say: 'Mit dem Einatmen komm hoch und setze die Füße zusammen.' },
+      { p: 'krieger2', b: 6, side: 'links', say: 'Jetzt die andere Seite. Das rechte Bein weit nach hinten, der rechte Fuß quer. Beuge das linke Knie und breite die Arme aus.' },
+      { p: 'dreieck', b: 6, side: 'links', say: 'Strecke das linke Bein und lass den Oberkörper zur Seite sinken in das Dreieck.' },
+      { p: 'berg', b: 2, say: 'Komm hoch und setze die Füße zusammen.' },
+      { p: 'baum', b: 6, side: 'rechts', say: 'Baum. Das Gewicht auf das linke Bein, der rechte Fuß innen an Wade oder Oberschenkel. Die Hände vor der Brust.' },
+      { p: 'baum', b: 6, side: 'links', say: 'Wechsel. Das Gewicht auf das rechte Bein, der linke Fuß innen an Wade oder Oberschenkel.' },
+      { p: 'tisch', b: 2, say: 'Komm langsam auf die Matte in den Vierfüßlerstand.' },
+      { p: 'bauchlage', b: 3, say: 'Leg dich auf den Bauch, die Stirn auf den Händen.' },
+      { p: 'kobra', b: 5, say: 'Stelle die Hände neben die Brust. Mit dem Einatmen hebe Kopf und Brust in die Kobra. Das Becken bleibt am Boden.' },
+      { p: 'bauchlage', b: 3, say: 'Mit dem Ausatmen ablegen und ruhen.' },
+      { p: 'heuschrecke', b: 4, say: 'Die Arme neben den Körper, das Kinn am Boden. Mit dem Einatmen hebe die gestreckten Beine. Die Heuschrecke.' },
+      { p: 'kind', b: 5, say: 'Lege die Beine ab und drück dich zurück in die Kindhaltung.' },
+      { p: 'stockhaltung', b: 3, say: 'Komm zum Sitzen und strecke die Beine lang nach vorn.' },
+      { p: 'sitz-vorbeuge', b: 8, say: 'Mit dem Ausatmen beuge dich aus der Hüfte nach vorn über die Beine. Lass los, ohne zu ziehen.' },
+      { p: 'drehsitz', b: 6, side: 'rechts', say: 'Richte dich auf. Das rechte Knie aufstellen, der Fuß außen neben das linke Knie. Mit dem Ausatmen nach rechts drehen.' },
+      { p: 'drehsitz', b: 6, side: 'links', say: 'Zur Mitte und wechseln. Das linke Knie aufstellen und nach links drehen.' },
+      { p: 'bruecke', b: 6, say: 'Leg dich auf den Rücken und stelle die Füße auf. Mit dem Einatmen hebe das Becken in die Brücke.' },
+      { p: 'knie-brust', b: 4, say: 'Rolle ab und zieh die Knie zur Brust.' },
+      { p: 'savasana', b: 20, say: 'Strecke dich lang aus. Endentspannung. Lass den Atem frei fließen und jeden Muskel los.' }
+    ]) };
+
+  /* ---------------- Sivananda: zwölf Grundstellungen in fester Reihenfolge, Teile abwählbar ---------------- */
+  const wechsel = n => { const t = [[1, 'Schließe mit dem rechten Daumen das rechte Nasenloch. Atme links ein … schließe links mit dem Ringfinger, öffne rechts und atme rechts aus.']]; for (let i = 3; i < n - 1; i += 2) t.push([i, i % 4 === 3 ? 'Rechts ein … links aus.' : 'Links ein … rechts aus.']); return t; };
+  const relax = [[2, 'Spüre deine Füße und Beine. Lass sie schwer werden.'], [6, 'Lass Becken und Bauch los. Der Atem fließt von allein.'], [10, 'Lass den Rücken in den Boden sinken. Die Schultern werden weich.'],
+    [14, 'Arme und Hände sind schwer und warm.'], [18, 'Lass den Kiefer los, die Zunge, die Augen, die Stirn.'], [24, 'Dein ganzer Körper ruht. Du beobachtest nur noch den Atem.'], [34, 'Bleib in dieser Stille.']];
+  function sunS(side, first) {
+    const S = side === 'rechts' ? 'rechte' : 'linke';
+    return [
+      { p: 'gebet', b: 1, say: first ? 'Stell dich aufrecht hin und bring die Hände vor der Brust zusammen.' : 'Hände vor der Brust.' },
+      fl('arme-hoch', first ? 'Einatmen: die Arme nach oben strecken.' : 'Einatmen: Arme hoch.'),
+      fl('vorbeuge', first ? 'Ausatmen: nach vorn beugen, die Hände neben die Füße.' : 'Ausatmen: Vorbeuge.'),
+      fl('ausfall-haende', first ? 'Einatmen: das ' + S + ' Bein weit nach hinten, das Knie ab, der Blick nach vorn.' : 'Einatmen: das ' + S + ' Bein nach hinten.', side),
+      fl('brett', 'Atem anhalten: auch das andere Bein nach hinten ins Brett.'),
+      fl('acht-punkte', first ? 'Ausatmen: Knie, Brust und Kinn sinken zum Boden.' : 'Ausatmen: Knie, Brust, Kinn.'),
+      fl('kobra', 'Einatmen: Kobra.'),
+      { p: 'hund', b: 2, say: first ? 'Ausatmen: die Hüfte nach oben in den Hund.' : 'Ausatmen: Hund.' },
+      fl('ausfall-haende', 'Einatmen: das ' + S + ' Bein nach vorn zwischen die Hände.', side),
+      fl('vorbeuge', 'Ausatmen: das andere Bein dazu, Vorbeuge.'),
+      fl('arme-hoch', 'Einatmen: aufrichten, die Arme nach oben.'),
+      fl('gebet', 'Ausatmen: die Hände zurück vor die Brust.')
+    ];
+  }
+  const PARTS = [
+    { id: 'anfang', name: 'Anfangsentspannung', steps: [
+      { p: 'savasana', b: 12, say: 'Leg dich auf den Rücken, die Beine etwas geöffnet, die Arme neben dem Körper. Schließe die Augen und komm an. Lass den Atem ruhig werden.' }] },
+    { id: 'atem', name: 'Atemübungen', steps: [
+      { p: 'schneidersitz', b: 3, say: 'Setz dich aufrecht in den Schneidersitz. Die Hände ruhen auf den Knien.' },
+      { p: 'schneidersitz', b: 10, fixed: true, free: true, say: 'Kapalabhati, die Schnellatmung. Atme kurz und kräftig durch die Nase aus, der Bauch zieht dabei nach innen. Das Einatmen geschieht von allein. Beginne langsam.',
+        tips: [[3, 'Ausatmen, ausatmen, ausatmen … in deinem Tempo.'], [6, 'Atme jetzt tief ein … und halte den Atem kurz an.'], [8, 'Atme langsam aus und atme normal weiter.']] },
+      { p: 'schneidersitz', b: 10, fixed: true, free: true, say: 'Zweite Runde Kapalabhati. Kurz und kräftig ausatmen, das Einatmen kommt von allein.',
+        tips: [[3, 'Bleib gleichmäßig.'], [6, 'Atme tief ein … und halte den Atem an.'], [8, 'Langsam ausatmen.']] },
+      { p: 'schneidersitz', b: 20, fixed: true, free: true, say: 'Wechselatmung. Die rechte Hand formt das Vishnu Mudra: Zeige- und Mittelfinger sind eingerollt.', tips: wechsel(20) },
+      { p: 'schneidersitz', b: 3, say: 'Lass die Hand sinken und spüre nach.' }] },
+    { id: 'sonne', name: 'Sonnengruß', steps: sunS('rechts', true).concat(sunS('links', false), [
+      { p: 'savasana', b: 4, say: 'Leg dich auf den Rücken und ruhe einen Moment.' }]) },
+    { id: 'delfin', name: 'Delfin (statt Kopfstand)', steps: [
+      { p: 'kind', b: 3, say: 'Komm in die Kindhaltung.' },
+      { p: 'delfin', b: 8, say: 'Komm auf die Unterarme, die Ellbogen schulterbreit, die Hände gefaltet. Stelle die Zehen auf und schiebe die Hüfte nach oben. Der Delfin bereitet den Kopfstand vor.' },
+      { p: 'kind', b: 5, say: 'Setze die Knie ab und ruhe in der Kindhaltung.' }] },
+    { id: 'schulter', name: 'Schulterstand, Pflug, Fisch', steps: [
+      { p: 'savasana', b: 2, say: 'Leg dich auf den Rücken.' },
+      { p: 'schulterstand', b: 12, say: 'Heb die Beine und das Becken, stütze den Rücken mit den Händen und strecke die Beine zur Decke. Der Schulterstand.' },
+      { p: 'pflug', b: 8, say: 'Lass die gestreckten Beine langsam über den Kopf sinken. Der Pflug.' },
+      { p: 'savasana', b: 3, say: 'Rolle langsam Wirbel für Wirbel ab und strecke die Beine aus.' },
+      { p: 'fisch', b: 8, say: 'Die Hände unter das Gesäß, auf die Unterarme stützen und die Brust heben. Der Kopf sinkt sanft nach hinten. Der Fisch.' },
+      { p: 'savasana', b: 3, say: 'Leg dich ab und entspanne.' }] },
+    { id: 'vorbeuge', name: 'Sitzende Vorbeuge', steps: [
+      { p: 'stockhaltung', b: 3, say: 'Komm hoch zum Sitzen und strecke die Beine lang nach vorn.' },
+      { p: 'sitz-vorbeuge', b: 12, say: 'Mit dem Einatmen die Arme heben, mit dem Ausatmen aus der Hüfte nach vorn beugen. Die sitzende Vorbeuge.' },
+      { p: 'stockhaltung', b: 2, say: 'Richte dich langsam auf.' }] },
+    { id: 'bauch', name: 'Kobra, Heuschrecke, Bogen', steps: [
+      { p: 'bauchlage', b: 3, say: 'Leg dich auf den Bauch, die Stirn auf den Händen.' },
+      { p: 'kobra', b: 6, say: 'Die Hände neben die Brust. Mit dem Einatmen Kopf und Brust heben. Die Kobra.' },
+      { p: 'bauchlage', b: 3, say: 'Ablegen und ruhen.' },
+      { p: 'heuschrecke', b: 5, say: 'Die Arme unter den Körper oder neben den Körper. Mit dem Einatmen die Beine heben. Die Heuschrecke.' },
+      { p: 'bauchlage', b: 3, say: 'Ablegen und ruhen.' },
+      { p: 'bogen', b: 5, say: 'Beuge die Knie und fasse die Fußgelenke. Mit dem Einatmen Brust und Oberschenkel heben. Der Bogen.' },
+      { p: 'kind', b: 5, say: 'Löse die Hände und ruhe in der Kindhaltung.' }] },
+    { id: 'drehsitz', name: 'Drehsitz', steps: [
+      { p: 'stockhaltung', b: 2, say: 'Komm zum Sitzen, die Beine lang nach vorn.' },
+      { p: 'drehsitz', b: 8, side: 'rechts', say: 'Das rechte Knie aufstellen, den Fuß außen neben das linke Knie. Mit dem Ausatmen nach rechts drehen. Der Drehsitz.' },
+      { p: 'drehsitz', b: 8, side: 'links', say: 'Zur Mitte und wechseln. Das linke Knie aufstellen und nach links drehen.' }] },
+    { id: 'kraehe', name: 'Krähe', steps: [
+      { p: 'hocke', b: 3, say: 'Komm in die Hocke, die Hände vor dir am Boden.' },
+      { p: 'kraehe', b: 5, say: 'Die Knie an die Oberarme, das Gewicht nach vorn, und wenn es geht, die Füße anheben. Die Krähe.' },
+      { p: 'kind', b: 4, say: 'Setze die Füße ab und ruhe in der Kindhaltung.' }] },
+    { id: 'stehen', name: 'Stehende Vorbeuge, Dreieck', steps: [
+      { p: 'berg', b: 3, say: 'Stell dich aufrecht hin, die Füße zusammen.' },
+      { p: 'vorbeuge', b: 8, say: 'Mit dem Einatmen die Arme heben, mit dem Ausatmen aus der Hüfte nach vorn beugen. Die stehende Vorbeuge.' },
+      { p: 'berg', b: 2, say: 'Rolle dich langsam auf.' },
+      { p: 'dreieck', b: 6, side: 'rechts', say: 'Grätsche die Beine weit, der rechte Fuß zeigt nach vorn. Schiebe den Oberkörper nach rechts und lass ihn zur Seite sinken. Das Dreieck.' },
+      { p: 'berg', b: 2, say: 'Komm hoch.' },
+      { p: 'dreieck', b: 6, side: 'links', say: 'Jetzt der linke Fuß nach vorn, und zur linken Seite sinken.' },
+      { p: 'berg', b: 2, say: 'Komm hoch und setze die Füße zusammen.' }] },
+    { id: 'ende', name: 'Endentspannung', steps: [
+      { p: 'savasana', b: 40, fixed: true, free: true, say: 'Leg dich auf den Rücken zur Endentspannung. Schließe die Augen. Lass deinen Körper ganz schwer werden.', tips: relax }] }
+  ];
+  const SIVANANDA = { id: 'sivananda', name: 'Sivananda – Die zwölf Grundstellungen', icon: '🕉️', kind: 'sivananda', level: 'klassisch, mit Atemübungen', range: [25, 50],
+    desc: 'Die klassische Reihe: Entspannung, Atemübungen, Sonnengruß, Delfin, Schulterstand, Pflug, Fisch, Vorbeuge, Kobra, Heuschrecke, Bogen, Drehsitz, Krähe, Dreieck, Endentspannung. Teile lassen sich abwählen.',
+    intro: 'Willkommen zur Sivananda-Einheit. Wir folgen der klassischen Reihe mit Ruhepausen zwischen den Haltungen. Atme durch die Nase und geh nie über deine Grenze.',
+    outro: 'Die Einheit ist zu Ende. Bewege langsam Finger und Zehen, strecke dich und komm über die rechte Seite hoch. Om Shanti.',
+    parts: PARTS, steps: [].concat.apply([], PARTS.map(p => p.steps)) };
+
+  App.YData.ROUTINES.push(VINYASA, HATHA, SIVANANDA);
 })();
 
 
@@ -1215,12 +1722,14 @@ App.YAnim = (function () {
     const cap = (key, a, b, r1, r2, side, torso) => parts.push({ key: key, a: a, b: b, r1: r1, r2: r2, side: side, torso: !!torso });
     const ct = (p, r) => contacts.push({ p: p, r: r });
     /* Rumpf */
-    const chest = mid2(j.mid, j.neck, 0.55);
-    cap('pelvis', W(j.hip, 5.5), W(j.hip, -5.5), 7.4, 7.4, 'c', true);
+    /* Becken, Brustkorb und Schultergürtel folgen den Drehungen (py, ty): Gelenkpunkte kommen aus y10 */
+    const chest = mid2(j.mid, j.neck, 0.55), upAng = q.t + (q.c || 0);
+    const cN = Y.lateral(chest, upAng, q.ty || 0, 4.8, 1), cF = Y.lateral(chest, upAng, q.ty || 0, 4.8, -1);
+    cap('pelvis', W(j.near.leg[0], j.near.legZ[0]), W(j.far.leg[0], j.far.legZ[0]), 7.4, 7.4, 'c', true);
     cap('torsoLow', W(j.hip), W(j.mid), RAD.hip, RAD.mid, 'c', true);
-    cap('chest', W(chest, 4.8), W(chest, -4.8), 6.8, 6.8, 'c', true);
+    cap('chest', W(cN.p, cN.z), W(cF.p, cF.z), 6.8, 6.8, 'c', true);
     cap('torsoUp', W(j.mid), W(j.neck), RAD.mid, RAD.neck, 'c', true);
-    cap('girdle', W(j.neck, 8.5), W(j.neck, -8.5), 5, 5, 'c', true);
+    cap('girdle', W(j.near.arm[0], j.near.armZ[0]), W(j.far.arm[0], j.far.armZ[0]), 5, 5, 'c', true);
     cap('neck', W(j.neck), W(j.head), 3.9, 3.6, 'c');
     ct(W(j.hip), RAD.hip); ct(W(j.mid), RAD.mid); ct(W(j.neck), RAD.neck); ct(W(j.head), RAD.head);
     /* Seiten: n = nah (+z), f = fern (-z) */
@@ -1231,22 +1740,29 @@ App.YAnim = (function () {
       const auto = angLerp(fore, 90, clamp(1 - hgt / 5, 0, 1));
       let hn = q.hn != null ? q.hn : auto;
       if (q.hnMix) hn = angLerp(q.hnMix[0] != null ? q.hnMix[0] : auto, q.hnMix[1] != null ? q.hnMix[1] : auto, q.hnMix[2]);
-      const zE = sg * q.az[0], zH = sg * q.az[1];
-      const sh = W(j.neck, sg * 8.5), el2 = W(A[1], zE), wr = W(A[2], zH), kn = W(at(A[2], hn, 5.2), zH), tip = W(at(A[2], hn, 9), zH);
+      const AZ = o[2].armZ, LZ = o[2].legZ, zE = AZ[1], zH = AZ[2];
+      const sh = W(A[0], AZ[0]), el2 = W(A[1], zE), wr = W(A[2], zH), kn = W(at(A[2], hn, 5.2), zH), tip = W(at(A[2], hn, 9), zH);
       cap(s + 'UA', sh, el2, 4.1, 3.3, s); cap(s + 'FA', el2, wr, 3.3, RAD.wrist, s);
       cap(s + 'Palm', wr, kn, 2.7, 2.5, s); cap(s + 'Fing', kn, tip, 2.2, 1.6, s);
       ct(el2, RAD.elbow); ct(wr, RAD.wrist); ct(tip, 1.6);
       // Bein + Fuß
-      const f = Y.footOf(q, o[3]), zK = sg * q.lz[0], zA = sg * q.lz[1], zT = sg * (q.lz[1] + (q.fo || 0));
+      const f = Y.footOf(q, o[3]), zK = LZ[1], zA = LZ[2], zT = LZ[3];
       const sole = at(L[2], f + 90, 1.1), heel = at(sole, f, -2.2), ball = at(sole, f, 7.4);
-      const hp = W(j.hip, sg * 5.5), knee = W(L[1], zK), ank = W(L[2], zA), bl = W(ball, lerp(zA, zT, 0.7)), toe = W(L[3], zT);
+      const hp = W(L[0], LZ[0]), knee = W(L[1], zK), ank = W(L[2], zA), bl = W(ball, lerp(zA, zT, 0.7)), toe = W(L[3], zT);
       cap(s + 'Thigh', hp, knee, 6.4, RAD.knee, s); cap(s + 'Shin', knee, ank, RAD.knee, RAD.ankle, s);
       cap(s + 'Heel', W(heel, zA), bl, 2.2, 2.2, s); cap(s + 'Instep', ank, bl, 3, 2.2, s); cap(s + 'Toes', bl, toe, RAD.toe, 1.8, s);
       ct(knee, RAD.knee); ct(ank, RAD.ankle); ct(toe, RAD.toe); ct(W(heel, zA), 2.2);
     });
     /* Kopf: Mitte, Blickrichtung (hd + 90) und Scheitelrichtung (hd) */
     const hd = q.hd == null ? q.t + q.c : q.hd;
-    const head = { c: W(j.head), hd: hd, at: (dirA, d, z) => W(at(j.head, dirA, d), z) };
+    /* face(vor, seitlich, hoch): Punkt am Kopf; Kopfdrehung hy dreht Blickrichtung und Ohren um die Scheitelachse */
+    const hyR = (q.hy || 0) * D2R, Fw = Y.v(hd + 90, 1), Up = Y.v(hd, 1);
+    const face = (fw, side, up) => {
+      const cf = Math.cos(hyR), sf = Math.sin(hyR);
+      const x = Fw[0] * (fw * cf + side * sf) + Up[0] * (up || 0), y = Fw[1] * (fw * cf + side * sf) + Up[1] * (up || 0), z = -fw * sf + side * cf;
+      return W([j.head[0] + x, j.head[1] + y], z);
+    };
+    const head = { c: W(j.head), hd: hd, at: (dirA, d, z) => W(at(j.head, dirA, d), z), face: face };
     /* Wirbelsäule: Bogen Becken -> Nacken (durch Rückenmitte), etwas zur Rückseite versetzt */
     const ctrl = [2 * j.mid[0] - (j.hip[0] + j.neck[0]) / 2, 2 * j.mid[1] - (j.hip[1] + j.neck[1]) / 2], spine = [];
     const bez = u => [(1 - u) * (1 - u) * j.hip[0] + 2 * (1 - u) * u * ctrl[0] + u * u * j.neck[0], (1 - u) * (1 - u) * j.hip[1] + 2 * (1 - u) * u * ctrl[1] + u * u * j.neck[1]];
@@ -1285,17 +1801,17 @@ App.YAnim = (function () {
       /* Kopf */
       const H = M.head, hc = proj(H.c), hz = hc[2], R0 = RAD.head;
       add('head', circPath(hc, R0), hz, fillOf('c'));
-      const nose = proj(H.at(H.hd + 90, R0 - 0.6, 0));
+      const nose = proj(H.face(R0 - 0.6, 0, 0));
       if (nose[2] > hz - 4) add('nose', circPath(nose, 2), Math.max(nose[2], hz + 0.01), fillOf('c'));
       [1, -1].forEach(sg => {
-        const eye = proj(H.at(H.hd + 90, 6.6, sg * 3.6)), ey2 = [eye[0], eye[1]], up = proj(H.at(H.hd, 2.4, 0));
+        const eye = proj(H.face(6.6, sg * 3.6, 0)), ey2 = [eye[0], eye[1]], up = proj(H.at(H.hd, 2.4, 0));
         const e2 = [ey2[0] + (up[0] - hc[0]), ey2[1] + (up[1] - hc[1])];
         if (eye[2] > hz + 1) add('eye' + sg, circPath(e2, 1.15), eye[2] + 0.02, null, 'y-eye');
-        const ear = proj(H.at(H.hd, -0.5, sg * (R0 - 0.5)));
+        const ear = proj(H.face(0, sg * (R0 - 0.5), -0.5));
         if (ear[2] > hz + 1) add('ear' + sg, circPath(ear, 2.3), ear[2], fillOf('c'));
       });
       { // Haar: Kappe zur Scheitel-/Hinterkopfseite
-        const up = proj(H.at(H.hd, R0, 0)), fw = proj(H.at(H.hd + 90, R0, 0));
+        const up = proj(H.at(H.hd, R0, 0)), fw = proj(H.face(R0, 0, 0));
         const cx = (up[0] - hc[0]) - 0.75 * (fw[0] - hc[0]), cy = (up[1] - hc[1]) - 0.75 * (fw[1] - hc[1]);
         const th = Math.atan2(cy, cx), pts = [];
         for (let i = 0; i <= 12; i++) { const t = th - 1.5 + 3 * i / 12; pts.push(f1(hc[0] + Math.cos(t) * (R0 + 0.4)) + ' ' + f1(hc[1] + Math.sin(t) * (R0 + 0.4))); }
@@ -1696,7 +2212,8 @@ App.YVoice = (function () {
           watch (Hinweise zu häufigen Fehlern ansagen), keepAll (nichts weglassen – nur für die Liste der Aufnahmen) }
    Block: { duration, motion(t)->{from,to,k}, kind:'intro'|'move'|'hold'|'outro', step, cues:[{t, text, low, cut}] }
    Schritt-Felder zusätzlich: fixed (Atemzüge nicht mit der Länge skalieren), ms (Mindestdauer des Übergangs in s,
-   damit die Ansage ausgesprochen ist, bevor die nächste Haltung beginnt).
+   damit die Ansage ausgesprochen ist, bevor die nächste Haltung beginnt), tips (ersetzt die Hinweise der Haltung),
+   free (eigener Atemrhythmus, z. B. Atemübungen: keine Atemwörter, kein Herunterzählen, nur die tips des Schritts).
    Wichtige Hinweise werden zeitlich so gelegt, dass sie sich nicht überschneiden (geschätzte Sprechdauer).
    ========================================================================== */
 App.YFlow = (function () {
@@ -1760,18 +2277,18 @@ App.YFlow = (function () {
           if (opt.knee && P.kneeHint) hints.push(P.kneeHint);
           if (opt.wrist && P.wristHint) hints.push(P.wristHint);
           if (full && hints.length) cues.push({ t: opt.breath * 1.5, text: hints.join(' ') });
-          if (full) (P.tips || []).forEach(tp => { if (tp[0] < s.b - 1) cues.push({ t: tp[0] * opt.breath + opt.breath * 0.15, text: tp[1] }); });
+          if (full) (s.tips || (s.free ? [] : P.tips) || []).forEach(tp => { if (tp[0] < s.b - 1) cues.push({ t: tp[0] * opt.breath + opt.breath * 0.15, text: tp[1] }); });
           /* Hinweise zu häufigen Fehlern: ab dem zweiten Atemzug, jeweils mit etwas Abstand */
-          if (opt.watch && P.practice && P.practice.watch && s.b >= 3) {
+          if (opt.watch && !s.free && P.practice && P.practice.watch && s.b >= 3) {
             const W = P.practice.watch, gap = Math.max(1.5, (s.b - 1.5) / (W.length + 0.5));
             W.forEach((w, k) => { const at = (1.3 + k * gap) * opt.breath; if (at < dur - opt.breath) cues.push({ t: at, text: (k === 0 ? 'Achte darauf: ' : '') + w }); });
           }
-          for (let n = 0; n < s.b; n++) {
+          for (let n = 0; n < s.b && !s.free; n++) {
             const left = s.b - n;
             if (n > 0 && s.b >= 4 && left <= 3 && left >= 2 && full) cues.push({ t: n * opt.breath + opt.breath * 0.05, text: left === 3 ? 'Noch drei Atemzüge.' : 'Noch zwei Atemzüge.', low: true });
             if (full && n > 0) { cues.push({ t: n * opt.breath + opt.breath * 0.1, text: WORDS.ein, low: true }); cues.push({ t: n * opt.breath + opt.breath * 0.5, text: WORDS.aus, low: true }); }
           }
-          if (!full && s.b >= 4) cues.push({ t: dur - opt.breath * 1.5, text: 'Noch ein Atemzug.', low: true });
+          if (!full && s.b >= 4 && !s.free) cues.push({ t: dur - opt.breath * 1.5, text: 'Noch ein Atemzug.', low: true });
         }
         blocks.push({ kind: 'hold', step: i, duration: dur, motion: still(s.p), cues: space(cues, carry, dur, opt.keepAll) });
       }
@@ -1812,6 +2329,15 @@ App.YUI = (function () {
   const runOpts = r => r.practice ? Object.assign(opts(), { factor: 1, guide: 'voll' }) : opts();
   const rid = () => st().yogaRoutine || D.ROUTINES[0].id;
   const rt = id => D.ROUTINES.filter(r => r.id === id)[0] || D.ROUTINES[0];
+  /* Übungsauswahl: abgewählte Teile eines Ablaufs mit parts (z. B. Sivananda) weglassen */
+  const offParts = r => { const v = st()['yogaOff_' + r.id]; return Array.isArray(v) ? v : []; };
+  function compose(r, off) {
+    if (!r.parts) return r;
+    off = off || offParts(r);
+    const keep = r.parts.filter(p => off.indexOf(p.id) < 0);
+    return Object.assign({}, r, { steps: [].concat.apply([], (keep.length ? keep : r.parts).map(p => p.steps)) });
+  }
+  const sel = id => compose(rt(id));
   const mins = s => Math.max(1, Math.round(s / 60));
   const fmt = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); };
   function show(id) { ['home', 'train', 'done'].forEach(k => { $(k).hidden = k !== id; }); window.scrollTo(0, 0); }
@@ -1836,9 +2362,21 @@ App.YUI = (function () {
     $('routines').textContent = '';
     D.ROUTINES.forEach(r => {
       const b = document.createElement('button'); b.className = 'btn choice rcard'; b.setAttribute('aria-pressed', String(r.id === rid()));
-      b.innerHTML = '<span class="ic">' + r.icon + '</span><span><b>' + r.name + '</b><small>ca. ' + mins(App.YFlow.seconds(r, o)) + ' Min. · ' + r.level + '</small><small>' + r.desc + '</small></span>';
+      b.innerHTML = '<span class="ic">' + r.icon + '</span><span><b>' + r.name + '</b><small>ca. ' + mins(App.YFlow.seconds(compose(r), o)) + ' Min. · ' + r.level + '</small><small>' + r.desc + '</small></span>';
       b.onclick = () => { S.setSettings({ yogaRoutine: r.id }); renderHome(); };
       $('routines').appendChild(b);
+    });
+    const cur = rt(rid());
+    $('secParts').hidden = !cur.parts; $('parts').textContent = '';
+    (cur.parts || []).forEach(p => {
+      const off = offParts(cur), on = off.indexOf(p.id) < 0;
+      const b = document.createElement('button'); b.className = 'btn'; b.textContent = p.name; b.setAttribute('aria-pressed', String(on));
+      b.onclick = () => {
+        const o2 = on ? off.concat([p.id]) : off.filter(x => x !== p.id);
+        if (o2.length >= cur.parts.length) return;   // mindestens ein Teil bleibt
+        S.setSettings({ ['yogaOff_' + cur.id]: o2 }); renderHome();
+      };
+      $('parts').appendChild(b);
     });
     $('lengths').textContent = '';
     C.lengths.forEach(l => { const b = document.createElement('button'); b.className = 'btn choice'; b.textContent = l.label; b.setAttribute('aria-pressed', String(l.id === length().id)); b.onclick = () => { S.setSettings({ yogaLength: l.id }); renderHome(); }; $('lengths').appendChild(b); });
@@ -1967,7 +2505,7 @@ App.YUI = (function () {
   /* ---------------- Einheit ---------------- */
   /** custom: fertiges Routine-Objekt (Probeübung); sonst die gewählte Einheit. */
   function start(custom) {
-    routine = custom && custom.steps ? custom : rt(rid()); ro = runOpts(routine); flow = App.YFlow.build(routine, ro);
+    routine = custom && custom.steps ? custom : sel(rid()); ro = runOpts(routine); flow = App.YFlow.build(routine, ro);
     // iOS: erster Satz muss hörbar direkt aus dem Tippen kommen -> ersten Sprachhinweis hier sprechen, im Takt dann überspringen
     const c0 = flow.blocks[0] && flow.blocks[0].cues[0];
     primed = c0 && c0.t < 0.5 ? c0.text : null;
@@ -2094,7 +2632,7 @@ App.YUI = (function () {
     renderHome(); setTab(curTab());
     if (App.Sync.hasToken()) App.Sync.sync().then(renderHome);
   }
-  return { init: init };
+  return { init: init, compose: compose };
 })();
 
 
@@ -2125,7 +2663,12 @@ App.YSelfTest = (function () {
         out.push('INFO ' + r.id + ' ' + lid + ': ' + (sec / 60).toFixed(1) + ' Min.');
       });
       const nrm = App.YFlow.seconds(r, { factor: 1, breath: 6 }) / 60;
-      check('Ablauf ' + r.id + ': Dauer 8–15 Min. (Standard)', nrm >= 8 && nrm <= 15, nrm.toFixed(1) + ' Min.');
+      const rg = r.range || [8, 15];
+      check('Ablauf ' + r.id + ': Dauer ' + rg[0] + '–' + rg[1] + ' Min. (Standard)', nrm >= rg[0] && nrm <= rg[1], nrm.toFixed(1) + ' Min.');
+      if (r.parts) {
+        const n = r.parts.reduce((a, p) => a + p.steps.length, 0), c = App.YUI && App.YUI.compose ? App.YUI.compose(r, [r.parts[0].id]) : null;
+        check('Ablauf ' + r.id + ': Teile ergeben alle Schritte; Abwählen kürzt', n === r.steps.length && (!c || c.steps.length === n - r.parts[0].steps.length));
+      }
       ['voll', 'kurz', 'still'].forEach(g => {
         const f = App.YFlow.build(r, { guide: g }), bad = f.blocks.filter(b => !(b.duration > 0) || b.cues.some(c => c.t < 0 || c.t > b.duration || !c.text));
         check('Ablauf ' + r.id + ' (' + g + '): Blöcke und Sprachhinweise gültig', !bad.length);
@@ -2159,12 +2702,12 @@ App.YSelfTest = (function () {
     document.getElementById('selftest').textContent = out.join('\n'); document.getElementById('selftest').hidden = false;
     document.title = 'SELFTEST ' + (fails.length ? 'FAIL (' + fails.join('; ') + ')' : 'PASS');
   }
-  /** #geom: alle Haltungen groß nebeneinander (zur optischen Kontrolle per Screenshot). */
-  function gallery() {
+  /** #geom, #geom2, #geom3: je 16 Haltungen groß nebeneinander (zur optischen Kontrolle per Screenshot). */
+  function gallery(page) {
     ['home', 'train', 'done'].forEach(k => { document.getElementById(k).hidden = true; });
     const root = document.createElement('main'); root.className = 'screen wide'; root.id = 'geom'; document.body.appendChild(root);
     const g = document.createElement('div'); g.className = 'gallery'; root.appendChild(g);
-    App.YData.POSES.forEach(p => {
+    App.YData.POSES.slice((page || 0) * 16, (page || 0) * 16 + 16).forEach(p => {
       const c = document.createElement('div'); c.className = 'gcell'; c.innerHTML = '<svg viewBox="0 0 300 190"></svg><b>' + p.id + '</b>'; g.appendChild(c);
       App.YAnim.createPlayer(c.querySelector('svg'), [p.id]).still(p.id);
     });
@@ -2178,7 +2721,7 @@ App.YSelfTest = (function () {
 document.addEventListener('DOMContentLoaded', function () {
   App.YUI.init();
   if (location.hash === '#selftest') App.YSelfTest.run();
-  else if (location.hash === '#geom') App.YSelfTest.gallery();
+  else if (/^#geom\d?$/.test(location.hash)) App.YSelfTest.gallery((+location.hash.slice(5) || 1) - 1);
   else if (location.hash === '#texts') {   // für tools/make-voice.py: alle Ansagen als JSON
     const pre = document.createElement('pre'); pre.id = 'voicetexts';
     pre.textContent = JSON.stringify(App.YVoice.texts()); document.body.appendChild(pre);
