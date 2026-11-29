@@ -236,6 +236,90 @@
    "t": 1795461775644
   },
   {
+   "id": "s17954622565566cx0",
+   "date": "2026-11-23T19:30:56.556Z",
+   "kind": "stretch",
+   "areaIds": [],
+   "modeId": "stretch",
+   "programType": "stretch",
+   "exerciseIds": [
+    "st_rotation",
+    "st_catcow",
+    "st_cobra",
+    "st_seitbeuge",
+    "st_child"
+   ],
+   "completed": false,
+   "durationSec": 34,
+   "t": 1795462290210
+  },
+  {
+   "id": "s1795463072032hbct",
+   "date": "2026-11-23T19:44:32.032Z",
+   "kind": "foam",
+   "areaIds": [],
+   "modeId": "foam",
+   "programType": "foam",
+   "exerciseIds": [
+    "fr_waden",
+    "fr_quad",
+    "fr_bws_ext",
+    "fr_flanke",
+    "fr_trizeps",
+    "fr_unterarm"
+   ],
+   "completed": false,
+   "durationSec": 87,
+   "t": 1795463158946
+  },
+  {
+   "id": "s1795497937741rizb",
+   "date": "2026-11-24T05:25:37.741Z",
+   "kind": "strength",
+   "areaIds": [
+    "upper",
+    "core",
+    "lower"
+   ],
+   "modeId": "kieser",
+   "programType": "reference",
+   "exerciseIds": [
+    "knie_liegestuetz",
+    "schulterdruecken",
+    "bent_over_row",
+    "trizeps_ueberkopf",
+    "plank",
+    "dead_bug",
+    "superman",
+    "side_plank",
+    "kniebeuge",
+    "romanian_deadlift",
+    "glute_bridge",
+    "ausfallschritt"
+   ],
+   "completed": true,
+   "durationSec": 100,
+   "t": 1795498037982,
+   "ref": {
+    "mode": "Kieser 90 Sekunden",
+    "secs": {
+     "knie_liegestuetz": 90,
+     "schulterdruecken": 90,
+     "bent_over_row": 90,
+     "trizeps_ueberkopf": 90,
+     "plank": 90,
+     "dead_bug": 95,
+     "superman": 90,
+     "side_plank": 90,
+     "kniebeuge": 90,
+     "romanian_deadlift": 90,
+     "glute_bridge": 90,
+     "ausfallschritt": 90
+    },
+    "felt": {}
+   }
+  },
+  {
    "id": "s17955455106408m34",
    "date": "2026-11-24T18:38:30.640Z",
    "kind": "strength",
