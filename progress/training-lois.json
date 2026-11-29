@@ -1,10 +1,10 @@
 {
  "version": 1,
- "updatedAt": 1795896363404,
+ "updatedAt": 1795974300424,
  "settings": {
   "areas": [
    "upper",
-   "full"
+   "lower"
   ],
   "style": "classic",
   "kieserSeconds": 120,
