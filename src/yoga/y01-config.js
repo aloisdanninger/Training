@@ -5,8 +5,10 @@
    ========================================================================== */
 App.Config.storageKey = 'yoga-state-v1';
 App.Config.github = Object.assign({}, App.Config.github, { path: 'progress/yoga.json' });
-/* iPad/iPhone: 'playback' = Sprache und Töne auch bei Stummschalter hörbar (statt 'ambient' der Kraft-App). */
-App.Config.audioSession = 'playback';
+/* iPad/iPhone: 'ambient' (Standard, "Musik nebenbei") = Stimme und Gong mischen sich über laufende Musik
+   (Spotify, Apple Music) wie in der Kraft-App; dann gilt aber der Stummmodus.
+   'playback' (Musik nebenbei aus) = auch bei Stummmodus hörbar, unterbricht aber andere Audio-Apps. */
+App.Config.audioSession = (function () { try { return localStorage.getItem('yoga-music') === '0' ? 'playback' : 'ambient'; } catch (e) { return 'ambient'; } })();
 App.Config.yoga = {
   /* Dauer eines Atemzugs in Sekunden (ein + aus) – Tempo der Anleitung */
   breath: { min: 4, max: 9, def: 6 },

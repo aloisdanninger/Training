@@ -111,10 +111,18 @@ App.YUI = (function () {
   }
 
   /* ---------------- Profil ---------------- */
+  /** Schalter "Musik nebenbei" (Audio-Sitzung ambient/playback, gesetzt in y01-config). */
+  function musicInfo() {
+    const m = App.Config.audioSession !== 'playback';
+    $('music').checked = m;
+    $('musicInfo').textContent = m
+      ? 'Musik zuerst in Spotify/Apple Music starten, dann hier das Yoga. Stimme und Gong liegen über der Musik. Wichtig: Stummmodus (Glocke im Kontrollzentrum) aus, sonst bleibt die Stimme still.'
+      : 'Stimme ist auch im Stummmodus hörbar, andere Musik wird beim Start aber angehalten.';
+  }
   function renderProfile() {
     $('stats').textContent = yogaSessions().filter(s => s.completed).length + ' abgeschlossene Einheiten · Profil ' + App.Profile.label();
     $('syncBtn').textContent = App.Sync.hasToken() ? '☁ Jetzt synchronisieren' : '🔑 GitHub-Sync';
-    $('speechOn').checked = Sp.isOn(); $('sound').checked = S.sound();
+    $('speechOn').checked = Sp.isOn(); $('sound').checked = S.sound(); musicInfo();
     const sel = $('voiceSel'); sel.textContent = '';
     const v = Sp.voices(), cur = Sp.current();
     if (!v.length) { const o = document.createElement('option'); o.textContent = Sp.supported ? 'Standardstimme (keine deutsche Stimme gefunden)' : 'Sprachausgabe nicht verfügbar'; sel.appendChild(o); }
@@ -239,6 +247,12 @@ App.YUI = (function () {
     $('overlay').onclick = e => { if (e.target === $('overlay')) closePose(); };
     $('speechOn').onchange = e => Sp.setOn(e.target.checked);
     $('sound').onchange = e => S.setSound(e.target.checked);
+    $('music').onchange = e => {
+      try { localStorage.setItem('yoga-music', e.target.checked ? '1' : '0'); } catch (x) { /* ignorieren */ }
+      App.Config.audioSession = e.target.checked ? 'ambient' : 'playback';
+      try { if (navigator.audioSession) navigator.audioSession.type = App.Config.audioSession; } catch (x) { /* optional */ }
+      musicInfo();
+    };
     $('voiceSel').onchange = e => { Sp.setVoice(e.target.value); Sp.unlock('So klinge ich. Atme ruhig ein … und wieder aus.'); };
     $('rate').oninput = e => { Sp.setRate(e.target.value); $('rateLbl').textContent = 'Sprechtempo ' + (+e.target.value).toFixed(2).replace('.', ','); };
     $('voiceTest').onclick = () => {
