@@ -200,7 +200,7 @@ App.YUI = (function () {
     // Sprachhinweise nach Zeit abarbeiten
     while (fired < b.cues.length && b.cues[fired].t <= s.elapsed) {
       const c = b.cues[fired++];
-      if (primed && c.text === primed) primed = null; else Sp.speak(c.text, { low: !!c.low });
+      if (primed && c.text === primed) primed = null; else Sp.speak(c.text, { low: !!c.low, cut: !!c.cut });
       if (!c.low && b.kind !== 'intro' && b.kind !== 'outro' && opts().guide !== 'still') $('tSay').textContent = c.text;
     }
   }
@@ -242,7 +242,7 @@ App.YUI = (function () {
     $('voiceTest').onclick = () => {
       Sp.unlock('Guten Morgen. Atme ein und lass mit dem Ausatmen die Schultern sinken.');
       $('voiceInfo').textContent = 'Test läuft …';
-      setTimeout(() => { $('voiceInfo').textContent = Sp.status() + '. Kein Ton? Lautstärke prüfen; iPad: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch, Stimme laden.'; }, 2500);
+      setTimeout(() => { $('voiceInfo').textContent = Sp.status() + '. Kein Ton? Lautstärke prüfen und den Stummmodus im Kontrollzentrum (Glocke) ausschalten; fehlt die Stimme: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch, Stimme laden.'; }, 2500);
     };
     if (Sp.supported) { try { window.speechSynthesis.addEventListener('voiceschanged', () => { if (!$('tab-profil').hidden) renderProfile(); }); } catch (e) { /* ignorieren */ } }
     $('syncBtn').onclick = function () {

@@ -6,7 +6,8 @@
    ========================================================================== */
 App.YFlow = (function () {
   const D = () => App.YData;
-  const WORDS = { ein: 'Einatmen', aus: 'Ausatmen' };
+  /* Atemwörter als kleine Phrasen: einzelne Wörter klingen bei Gerätestimmen flach und abgehackt */
+  const WORDS = { ein: 'und ein …', aus: 'und aus …' };
 
   function steps(routine, factor) {
     return routine.steps.map(s => {
@@ -28,11 +29,11 @@ App.YFlow = (function () {
       const mv = s.b === 0 ? opt.breath * (s.m || 0.5) : (prev === s.p ? 0 : (s.m ? s.m * opt.breath : opt.move));
       if (mv > 0) {
         const from = prev, to = s.p;
-        blocks.push({ kind: 'move', step: i, duration: mv, motion: t => ({ from: from, to: to, k: t / mv }), cues: spoken ? [{ t: 0.1, text: spoken }] : [] });
+        blocks.push({ kind: 'move', step: i, duration: mv, motion: t => ({ from: from, to: to, k: t / mv }), cues: spoken ? [{ t: 0.1, text: spoken, cut: true }] : [] });
       }
       if (s.b > 0) {
         const dur = s.b * opt.breath, cues = [];
-        if (mv === 0 && spoken) cues.push({ t: 0.1, text: spoken });
+        if (mv === 0 && spoken) cues.push({ t: 0.1, text: spoken, cut: true });
         if (!quiet) {
           const hints = [];
           if (opt.knee && P.kneeHint) hints.push(P.kneeHint);

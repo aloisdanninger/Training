@@ -1,7 +1,8 @@
 /* ==========================================================================
    y40-speech.js  –  Sprachausgabe (Web Speech API, eingebaute Gerätestimme)
-   speak(text, {low:true})  low = unwichtig (Atemwörter): wird übersprungen, wenn gerade gesprochen wird.
-   Normale Texte unterbrechen die laufende Ausgabe, damit Sprache und Bild synchron bleiben.
+   speak(text, {low, cut})  low = unwichtig (Atemwörter): wird übersprungen, wenn gerade gesprochen wird.
+   cut = Haltungswechsel: unterbricht die laufende Ausgabe (Sprache bleibt synchron zum Bild).
+   Andere Hinweise werden angehängt (höchstens einer wartet), damit kein Satz mittendrin abbricht.
    iOS/iPadOS:
      - Die erste Ausgabe muss HÖRBAR aus einer Nutzergeste kommen (stumme/leere Texte schalten nicht frei)
        -> unlock(text) beim Start-Tippen spricht direkt den ersten Satz.
@@ -51,8 +52,9 @@ App.Speech = (function () {
     last = u; return u;
   }
   function go(text) {
-    const u = make(text);
+    const u = make(text), busy = ss.speaking || ss.pending;
     ss.speak(u);
+    if (busy) return;   // wartet in der Warteschlange -> Start kommt später, kein Wächter
     clearTimeout(wd);
     if (!plain && u.voice) wd = setTimeout(() => {
       if (u._started || last !== u) return;
@@ -69,9 +71,12 @@ App.Speech = (function () {
     o = o || {};
     if (!ss || !on || !text) return;
     try {
-      if (o.low && (ss.speaking || ss.pending)) return;
-      clearTimeout(timer);
-      if (ss.speaking || ss.pending) { ss.cancel(); timer = setTimeout(() => now(text), 120); } else now(text);
+      const busy = ss.speaking || ss.pending;
+      if (o.low && busy) return;
+      /* Nur ein Haltungswechsel (cut) unterbricht; andere Hinweise reihen sich ein, damit Sätze ganz ausgesprochen werden */
+      if (busy && o.cut) { clearTimeout(timer); ss.cancel(); timer = setTimeout(() => now(text), 120); }
+      else if (busy) { if (ss.pending) return; go(text); }
+      else now(text);
     } catch (e) { lastEvent = 'Ausnahme: ' + e.message; }
   }
   /** Aus der Nutzergeste (Start-Tippen) aufrufen: spricht sofort und hörbar -> iOS gibt die Sprachausgabe frei. */
