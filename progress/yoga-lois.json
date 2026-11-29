@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 0,
+ "updatedAt": 1795967167201,
  "settings": {
   "areas": [
    "upper"
@@ -15,9 +15,20 @@
   "hiitWork": 30,
   "hiitRest": 15,
   "programType": "random",
-  "sound": false
+  "sound": false,
+  "yogaBreath": 8
  },
- "sessions": [],
+ "sessions": [
+  {
+   "id": "ymx1zzb085r4v",
+   "date": "2026-11-29T15:32:07.160Z",
+   "kind": "yoga",
+   "routine": "morgen",
+   "name": "Morgen – Guter Start",
+   "completed": true,
+   "secs": 840
+  }
+ ],
  "favorites": [],
  "weights": {},
  "ratings": {},
