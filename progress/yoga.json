@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1795979340252,
+ "updatedAt": 1795982156226,
  "settings": {
   "areas": [
    "upper"
@@ -113,6 +113,24 @@
    "name": "Vinyasa Flow",
    "completed": false,
    "secs": 81
+  },
+  {
+   "id": "ymx28r5u1khsj",
+   "date": "2026-11-29T19:37:43.753Z",
+   "kind": "yoga",
+   "routine": "morgen",
+   "name": "Morgen – Guter Start",
+   "completed": false,
+   "secs": 198
+  },
+  {
+   "id": "ymx28t4c9u3sd",
+   "date": "2026-11-29T19:39:15.129Z",
+   "kind": "yoga",
+   "routine": "vinyasa",
+   "name": "Vinyasa Flow",
+   "completed": true,
+   "secs": 1260
   }
  ],
  "favorites": [],
