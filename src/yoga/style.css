@@ -22,7 +22,12 @@
 .say{font-size:1.1rem;font-weight:600;min-height:3.4em;margin:.6em 0}
 .ybar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0}.ybar i{display:block;height:100%;width:0;background:var(--accent)}
 .bdot{position:absolute;right:12px;top:12px;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
-.bdot::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent);opacity:.25;transform:scale(var(--bs,.6))}
+.bdot::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent);opacity:.25;transform:scale(var(--bs,.6));transition:background-color .5s,opacity .5s}
+/* Einatmen kühl-türkis, Ausatmen warm-orange: Farbe wechselt mit der Atemphase */
+.bdot{--b-in:#1fa3b8;--b-out:#e8833a}
+.bdot[data-b="in"]::before{background:var(--b-in);opacity:.4}.bdot[data-b="out"]::before{background:var(--b-out);opacity:.4}
+.bdot[data-b="in"] span{color:var(--b-in)}.bdot[data-b="out"] span{color:var(--b-out)}
+body.night .bdot{--b-in:#1d6f7d;--b-out:#9a5526}
 .bdot span{position:relative;font-size:.78rem;font-weight:700;color:var(--muted)}
 .routines{display:grid;gap:10px}
 .rcard{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;flex-direction:row;padding:12px 16px;min-height:0}

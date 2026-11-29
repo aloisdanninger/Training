@@ -2,7 +2,7 @@
    y50-flow.js  –  Yoga: aus einem Ablauf (Routine) die Timer-Blöcke mit gesprochenen Hinweisen bauen
    build(routine, opt) -> { blocks, total, steps }
    opt: { factor, breath (s je Atemzug), move (s Übergang), guide: 'voll'|'kurz'|'still', knee, wrist,
-          watch (Hinweise zu häufigen Fehlern ansagen) }
+          watch (Hinweise zu häufigen Fehlern ansagen), keepAll (nichts weglassen – nur für die Liste der Aufnahmen) }
    Block: { duration, motion(t)->{from,to,k}, kind:'intro'|'move'|'hold'|'outro', step, cues:[{t, text, low, cut}] }
    Schritt-Felder zusätzlich: fixed (Atemzüge nicht mit der Länge skalieren), ms (Mindestdauer des Übergangs in s,
    damit die Ansage ausgesprochen ist, bevor die nächste Haltung beginnt).
@@ -14,6 +14,8 @@ App.YFlow = (function () {
   const WORDS = { ein: 'und ein …', aus: 'und aus …' };
   /** geschätzte Sprechdauer in Sekunden (ca. 13 Zeichen/s bei Tempo 0,85). */
   function speechSecs(text) {
+    const rd = App.YVoice && App.YVoice.active() ? App.YVoice.duration(text || '') : null;
+    if (rd) return rd + 0.4;   // aufgenommene Stimme: echte Dauer
     const r = App.Speech && App.Speech.rate ? App.Speech.rate() : 0.85;
     return (text || '').length / 13 * (0.85 / r) + 0.8;
   }
@@ -26,14 +28,14 @@ App.YFlow = (function () {
   }
 
   /** Wichtige Hinweise (nicht low) nacheinander legen; was nicht mehr in den Block passt, entfällt. */
-  function space(cues, startFree, dur) {
+  function space(cues, startFree, dur, keepAll) {
     let free = startFree;
     const out = [];
     cues.sort((a, b) => a.t - b.t).forEach(c => {
       if (c.low) { out.push(c); return; }
       if (c.cut) { out.push(c); free = c.t + speechSecs(c.text); return; }
       const t = Math.max(c.t, free);
-      if (t + speechSecs(c.text) > dur + 1) return;
+      if (t + speechSecs(c.text) > dur + 1 && !keepAll) return;
       out.push(Object.assign(c, { t: t })); free = t + speechSecs(c.text) + 0.6;
     });
     return out.sort((a, b) => a.t - b.t);
@@ -80,7 +82,7 @@ App.YFlow = (function () {
           }
           if (!full && s.b >= 4) cues.push({ t: dur - opt.breath * 1.5, text: 'Noch ein Atemzug.', low: true });
         }
-        blocks.push({ kind: 'hold', step: i, duration: dur, motion: still(s.p), cues: space(cues, carry, dur) });
+        blocks.push({ kind: 'hold', step: i, duration: dur, motion: still(s.p), cues: space(cues, carry, dur, opt.keepAll) });
       }
       prev = s.p;
     });

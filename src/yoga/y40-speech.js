@@ -78,9 +78,16 @@ App.Speech = (function () {
     try { if (ss.paused) ss.resume(); } catch (e) { /* ignorieren */ }
     go(text);
   }
+  /* Aufgenommene Stimme (y45) hat Vorrang: mischt sich mit Musik. Fehlt ein Satz, wird er im Musikmodus
+     übersprungen (die Gerätestimme würde die Musik stoppen), sonst von der Gerätestimme gesprochen. */
+  const rec = () => App.YVoice && App.YVoice.active() ? App.YVoice : null;
+  const musicMode = () => !App.Config || App.Config.audioSession !== 'playback';
   function speak(text, o) {
     o = o || {};
-    if (!ss || !on || !text) return;
+    if (!on || !text) return;
+    const V = rec();
+    if (V) { if (V.has(text)) { V.speak(text, o); return; } if (musicMode()) { lastEvent = 'Satz fehlt in der Aufnahme'; return; } }
+    if (!ss) return;
     try {
       const busy = ss.speaking || ss.pending;
       if (o.low && busy) return;
@@ -92,6 +99,8 @@ App.Speech = (function () {
   }
   /** Aus der Nutzergeste (Start-Tippen) aufrufen: spricht sofort und hörbar -> iOS gibt die Sprachausgabe frei. */
   function unlock(text) {
+    const V = rec();
+    if (V) { V.unlock(); unlocked = true; lastEvent = 'Aufnahme'; speak(on && text ? text : App.YVoice.EXTRA.start, { cut: true }); return; }
     if (!ss) return;
     /* nur abbrechen, wenn wirklich etwas läuft: cancel() direkt vor speak() verschluckt auf dem iPad die Ausgabe */
     try {
@@ -104,15 +113,17 @@ App.Speech = (function () {
   return {
     supported: !!ss, voices: ranked, current: pick, quality: v => score(v) >= 30 ? 'natürlich' : FUN.test(v.name || '') ? 'Effektstimme' : 'Standard',
     speak: speak, unlock: unlock,
-    cancel: () => { clearTimeout(timer); try { if (ss) ss.cancel(); } catch (e) { /* ignorieren */ } },
-    pause: () => { clearTimeout(timer); try { if (ss) ss.cancel(); } catch (e) { /* ignorieren */ } },  // iOS: pause() hängt oft -> abbrechen
+    cancel: () => { clearTimeout(timer); if (App.YVoice) App.YVoice.stop(); try { if (ss && (ss.speaking || ss.pending)) ss.cancel(); } catch (e) { /* ignorieren */ } },
+    pause: () => { clearTimeout(timer); if (App.YVoice) App.YVoice.stop(); try { if (ss && (ss.speaking || ss.pending)) ss.cancel(); } catch (e) { /* ignorieren */ } },  // iOS: pause() hängt oft -> abbrechen
+    recorded: () => !!rec(),
     resume: () => { try { if (ss && ss.paused) ss.resume(); } catch (e) { /* ignorieren */ } },
     isOn: () => on, setOn: v => { on = !!v; put(KE, on ? '1' : '0'); if (!on) try { ss.cancel(); } catch (e) { /* ignorieren */ } },
     rate: () => parseFloat(get(KR, '0.85')) || 0.85, setRate: v => put(KR, v),
     voiceId: () => get(K, '').replace(/\|[01]$/, ''), setVoice: id => put(K, id + '|' + (hasNatural() ? '1' : '0')),
     hasNatural: hasNatural, isNatural: v => !!v && score(v) >= 30,
     /** Diagnose-Text für das Profil. */
-    status: () => !ss ? 'Dieser Browser hat keine Sprachausgabe.' :
+    status: () => rec() ? 'Aufgenommene Stimme' + (App.YVoice.name() ? ' (' + App.YVoice.name() + ')' : '') + ' · ' + App.YVoice.count() + ' Ansagen · Letzte Ausgabe: ' + lastEvent + (App.YVoice.error() ? ' · Fehler: ' + App.YVoice.error() : '') :
+      !ss ? 'Dieser Browser hat keine Sprachausgabe.' :
       'Deutsche Stimmen: ' + voices.length + (pick() ? ' (' + pick().name + ')' : ' – Standardstimme') +
       ' · Letzte Ausgabe: ' + lastEvent + (unlocked ? '' : ' · noch nicht freigeschaltet') + (plain ? ' · Ersatzweg aktiv' : '')
   };

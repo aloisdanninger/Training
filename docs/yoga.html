@@ -172,7 +172,12 @@ summary{cursor:pointer;font-weight:600;padding:12px 0}
 .say{font-size:1.1rem;font-weight:600;min-height:3.4em;margin:.6em 0}
 .ybar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0}.ybar i{display:block;height:100%;width:0;background:var(--accent)}
 .bdot{position:absolute;right:12px;top:12px;width:64px;height:64px;display:flex;align-items:center;justify-content:center}
-.bdot::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent);opacity:.25;transform:scale(var(--bs,.6))}
+.bdot::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--accent);opacity:.25;transform:scale(var(--bs,.6));transition:background-color .5s,opacity .5s}
+/* Einatmen kühl-türkis, Ausatmen warm-orange: Farbe wechselt mit der Atemphase */
+.bdot{--b-in:#1fa3b8;--b-out:#e8833a}
+.bdot[data-b="in"]::before{background:var(--b-in);opacity:.4}.bdot[data-b="out"]::before{background:var(--b-out);opacity:.4}
+.bdot[data-b="in"] span{color:var(--b-in)}.bdot[data-b="out"] span{color:var(--b-out)}
+body.night .bdot{--b-in:#1d6f7d;--b-out:#9a5526}
 .bdot span{position:relative;font-size:.78rem;font-weight:700;color:var(--muted)}
 .routines{display:grid;gap:10px}
 .rcard{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;flex-direction:row;padding:12px 16px;min-height:0}
@@ -233,6 +238,7 @@ body.night .controls .btn{background:#0a0f1c}
       <p id="syncInfo" class="muted small"></p></section>
     <section class="card"><h2>Stimme</h2>
       <label class="switch"><input type="checkbox" id="speechOn"><span>🔊 Sprachausgabe</span></label>
+      <label class="switch" id="recRow" hidden><input type="checkbox" id="recOn"><span>🎙 Aufgenommene Stimme (natürlich, Musik läuft weiter)</span></label>
       <label class="slider">Stimme<select id="voiceSel" class="sel"></select></label>
       <label class="slider"><span id="rateLbl"></span><input type="range" id="rate" min="0.6" max="1.2" step="0.05" aria-label="Sprechtempo"></label>
       <div class="row wrap"><button id="voiceTest" class="btn">▶ Stimme testen</button></div>
@@ -1520,9 +1526,16 @@ App.Speech = (function () {
     try { if (ss.paused) ss.resume(); } catch (e) { /* ignorieren */ }
     go(text);
   }
+  /* Aufgenommene Stimme (y45) hat Vorrang: mischt sich mit Musik. Fehlt ein Satz, wird er im Musikmodus
+     übersprungen (die Gerätestimme würde die Musik stoppen), sonst von der Gerätestimme gesprochen. */
+  const rec = () => App.YVoice && App.YVoice.active() ? App.YVoice : null;
+  const musicMode = () => !App.Config || App.Config.audioSession !== 'playback';
   function speak(text, o) {
     o = o || {};
-    if (!ss || !on || !text) return;
+    if (!on || !text) return;
+    const V = rec();
+    if (V) { if (V.has(text)) { V.speak(text, o); return; } if (musicMode()) { lastEvent = 'Satz fehlt in der Aufnahme'; return; } }
+    if (!ss) return;
     try {
       const busy = ss.speaking || ss.pending;
       if (o.low && busy) return;
@@ -1534,6 +1547,8 @@ App.Speech = (function () {
   }
   /** Aus der Nutzergeste (Start-Tippen) aufrufen: spricht sofort und hörbar -> iOS gibt die Sprachausgabe frei. */
   function unlock(text) {
+    const V = rec();
+    if (V) { V.unlock(); unlocked = true; lastEvent = 'Aufnahme'; speak(on && text ? text : App.YVoice.EXTRA.start, { cut: true }); return; }
     if (!ss) return;
     /* nur abbrechen, wenn wirklich etwas läuft: cancel() direkt vor speak() verschluckt auf dem iPad die Ausgabe */
     try {
@@ -1546,17 +1561,129 @@ App.Speech = (function () {
   return {
     supported: !!ss, voices: ranked, current: pick, quality: v => score(v) >= 30 ? 'natürlich' : FUN.test(v.name || '') ? 'Effektstimme' : 'Standard',
     speak: speak, unlock: unlock,
-    cancel: () => { clearTimeout(timer); try { if (ss) ss.cancel(); } catch (e) { /* ignorieren */ } },
-    pause: () => { clearTimeout(timer); try { if (ss) ss.cancel(); } catch (e) { /* ignorieren */ } },  // iOS: pause() hängt oft -> abbrechen
+    cancel: () => { clearTimeout(timer); if (App.YVoice) App.YVoice.stop(); try { if (ss && (ss.speaking || ss.pending)) ss.cancel(); } catch (e) { /* ignorieren */ } },
+    pause: () => { clearTimeout(timer); if (App.YVoice) App.YVoice.stop(); try { if (ss && (ss.speaking || ss.pending)) ss.cancel(); } catch (e) { /* ignorieren */ } },  // iOS: pause() hängt oft -> abbrechen
+    recorded: () => !!rec(),
     resume: () => { try { if (ss && ss.paused) ss.resume(); } catch (e) { /* ignorieren */ } },
     isOn: () => on, setOn: v => { on = !!v; put(KE, on ? '1' : '0'); if (!on) try { ss.cancel(); } catch (e) { /* ignorieren */ } },
     rate: () => parseFloat(get(KR, '0.85')) || 0.85, setRate: v => put(KR, v),
     voiceId: () => get(K, '').replace(/\|[01]$/, ''), setVoice: id => put(K, id + '|' + (hasNatural() ? '1' : '0')),
     hasNatural: hasNatural, isNatural: v => !!v && score(v) >= 30,
     /** Diagnose-Text für das Profil. */
-    status: () => !ss ? 'Dieser Browser hat keine Sprachausgabe.' :
+    status: () => rec() ? 'Aufgenommene Stimme' + (App.YVoice.name() ? ' (' + App.YVoice.name() + ')' : '') + ' · ' + App.YVoice.count() + ' Ansagen · Letzte Ausgabe: ' + lastEvent + (App.YVoice.error() ? ' · Fehler: ' + App.YVoice.error() : '') :
+      !ss ? 'Dieser Browser hat keine Sprachausgabe.' :
       'Deutsche Stimmen: ' + voices.length + (pick() ? ' (' + pick().name + ')' : ' – Standardstimme') +
       ' · Letzte Ausgabe: ' + lastEvent + (unlocked ? '' : ' · noch nicht freigeschaltet') + (plain ? ' · Ersatzweg aktiv' : '')
+  };
+})();
+
+
+/* ===== y45-voice.js ===== */
+/* ==========================================================================
+   y45-voice.js  –  Aufgenommene Stimme: Ansagen als MP3 (docs/voice/<hash>.mp3), abgespielt über WebAudio
+   Warum: Auf iOS stoppt die eingebaute Sprachausgabe (speechSynthesis) laufende Musik (Spotify, Apple Music).
+   WebAudio mit Audio-Sitzung 'ambient' mischt sich dagegen darüber – wie die Signaltöne der Kraft-App.
+   Die Dateien erzeugt tools/make-voice.py (einmalig, Cloud-Stimme); voice/manifest.json listet sie mit Dauer.
+   Ohne Manifest (oder ausgeschaltet) bleibt alles bei der Gerätestimme (y40).
+   speak(text, {low, cut}) hat dieselbe Bedeutung wie in y40: low = nur wenn frei, cut = unterbricht, sonst einreihen.
+   texts() liefert ALLE Sätze, die die App sprechen kann (für die Aufnahme).
+   ========================================================================== */
+App.YVoice = (function () {
+  const KEY = 'yoga-rec-voice';
+  let man = null, ctx = null, master = null, cur = null, pending = null, lastErr = '';
+  const raw = new Map(), dec = new Map(), recent = [];
+  /** Sätze außerhalb der Abläufe (Profil, Haltungen). */
+  const EXTRA = { start: 'Los geht’s', sample: 'So klinge ich. Atme ruhig ein … und wieder aus.', test: 'Guten Morgen. Atme ein und lass mit dem Ausatmen die Schultern sinken.' };
+
+  /** FNV-1a (32 Bit) über die UTF-8-Bytes – identisch in tools/make-voice.py. */
+  function hash(text) {
+    const b = new TextEncoder().encode(text); let h = 0x811c9dc5;
+    for (let i = 0; i < b.length; i++) { h ^= b[i]; h = Math.imul(h, 0x01000193) >>> 0; }
+    return ('0000000' + h.toString(16)).slice(-8);
+  }
+  const on = () => { try { return localStorage.getItem(KEY) !== '0'; } catch (e) { return true; } };
+  const has = text => !!(man && man.files && man.files[hash(text)] != null);
+  const active = () => !!man && on();
+
+  function load() {
+    if (!window.fetch || location.protocol === 'file:') return;
+    fetch('voice/manifest.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(m => { if (m && m.files) man = m; }).catch(() => {});
+  }
+  load();
+
+  function context() {
+    try { if (navigator.audioSession) navigator.audioSession.type = (App.Config && App.Config.audioSession) || 'ambient'; } catch (e) { /* optional */ }
+    if (!ctx || ctx.state === 'closed') { ctx = new (window.AudioContext || window.webkitAudioContext)(); master = ctx.createGain(); master.gain.value = 1; master.connect(ctx.destination); }
+    if (ctx.state !== 'running') ctx.resume();
+    return ctx;
+  }
+  /** Aus einer Nutzergeste: Audio freischalten (iOS) – kurzer stiller Puffer. */
+  function unlock() {
+    try { const c = context(), s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(master); s.start(0); } catch (e) { lastErr = e.message; }
+  }
+
+  function fetchRaw(h) {
+    if (!raw.has(h)) raw.set(h, fetch('voice/' + h + '.mp3').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.arrayBuffer(); }).catch(e => { raw.delete(h); lastErr = e.message; return null; }));
+    return raw.get(h);
+  }
+  /** Dekodierter Puffer (nur die letzten paar bleiben im Speicher, die MP3-Daten bleiben alle). */
+  function buffer(text) {
+    const h = hash(text);
+    if (!dec.has(h)) {
+      dec.set(h, fetchRaw(h).then(ab => ab && new Promise((ok, no) => context().decodeAudioData(ab.slice(0), ok, no))).catch(e => { dec.delete(h); lastErr = 'Dekodieren: ' + (e && e.message || e); return null; }));
+      recent.push(h); if (recent.length > 12) { const old = recent.shift(); if (recent.indexOf(old) < 0) dec.delete(old); }
+    }
+    return dec.get(h);
+  }
+  /** Alle Sätze einer Einheit im Hintergrund laden (komprimiert, klein). */
+  function preload(texts) { if (!active()) return; texts.filter(has).forEach(t => fetchRaw(hash(t))); }
+
+  function stopCur() {
+    const c = cur; cur = null;
+    if (c && c.src) { try { const t = ctx.currentTime; c.g.gain.setValueAtTime(c.g.gain.value, t); c.g.gain.linearRampToValueAtTime(0.0001, t + 0.08); c.src.stop(t + 0.1); } catch (e) { /* schon zu Ende */ } }
+  }
+  function begin(text) {
+    const token = { text: text }; cur = token;
+    buffer(text).then(buf => {
+      if (cur !== token) return;               // inzwischen unterbrochen
+      if (!buf) { cur = null; next(); return; }
+      const c = context(), src = c.createBufferSource(), g = c.createGain();
+      src.buffer = buf; src.connect(g); g.connect(master);
+      src.onended = () => { if (cur === token) { cur = null; next(); } };
+      token.src = src; token.g = g; src.start();
+    });
+  }
+  function next() { if (pending) { const p = pending; pending = null; begin(p); } }
+  function speak(text, o) {
+    o = o || {};
+    const busy = !!cur;
+    if (o.low && busy) return;
+    if (busy && o.cut) { stopCur(); pending = null; begin(text); }
+    else if (busy) { if (!pending) pending = text; }
+    else begin(text);
+  }
+  function stop() { pending = null; stopCur(); }
+
+  /** Alle Sätze, die die App sprechen kann (Abläufe in allen Varianten, Probeübungen, feste Sätze). */
+  function texts() {
+    const set = new Set(Object.keys(EXTRA).map(k => EXTRA[k])), D = App.YData, F = App.YFlow;
+    const add = f => f.blocks.forEach(b => b.cues.forEach(c => set.add(c.text)));
+    const combos = []; [false, true].forEach(knee => [false, true].forEach(wrist => [false, true].forEach(watch => combos.push({ knee: knee, wrist: wrist, watch: watch, keepAll: true }))));
+    D.ROUTINES.forEach(r => App.Config.yoga.lengths.forEach(l => ['voll', 'kurz'].forEach(g => combos.forEach(c => add(F.build(r, Object.assign({ factor: l.factor, guide: g }, c)))))));
+    D.POSES.forEach(p => {
+      set.add(p.de + '. ' + p.how.join(' '));
+      [4, 6, 8, 12].forEach(n => combos.forEach(c => add(F.build(App.YPractice.build(p.id, { breaths: n }), Object.assign({ factor: 1, guide: 'voll' }, c)))));
+    });
+    return Array.from(set).filter(Boolean).sort();
+  }
+
+  return {
+    EXTRA: EXTRA, hash: hash, texts: texts, has: has, active: active, on: on,
+    setOn: v => { try { localStorage.setItem(KEY, v ? '1' : '0'); } catch (e) { /* ignorieren */ } if (!v) stop(); },
+    available: () => !!man, count: () => man ? Object.keys(man.files).length : 0, name: () => man && man.voice ? man.voice : '',
+    /** tatsächliche Sprechdauer (s) einer Aufnahme oder null */
+    duration: text => { const d = man && man.files[hash(text)]; return typeof d === 'number' && d > 0 ? d : null; },
+    unlock: unlock, preload: preload, speak: speak, stop: stop, busy: () => !!cur, error: () => lastErr
   };
 })();
 
@@ -1566,7 +1693,7 @@ App.Speech = (function () {
    y50-flow.js  –  Yoga: aus einem Ablauf (Routine) die Timer-Blöcke mit gesprochenen Hinweisen bauen
    build(routine, opt) -> { blocks, total, steps }
    opt: { factor, breath (s je Atemzug), move (s Übergang), guide: 'voll'|'kurz'|'still', knee, wrist,
-          watch (Hinweise zu häufigen Fehlern ansagen) }
+          watch (Hinweise zu häufigen Fehlern ansagen), keepAll (nichts weglassen – nur für die Liste der Aufnahmen) }
    Block: { duration, motion(t)->{from,to,k}, kind:'intro'|'move'|'hold'|'outro', step, cues:[{t, text, low, cut}] }
    Schritt-Felder zusätzlich: fixed (Atemzüge nicht mit der Länge skalieren), ms (Mindestdauer des Übergangs in s,
    damit die Ansage ausgesprochen ist, bevor die nächste Haltung beginnt).
@@ -1578,6 +1705,8 @@ App.YFlow = (function () {
   const WORDS = { ein: 'und ein …', aus: 'und aus …' };
   /** geschätzte Sprechdauer in Sekunden (ca. 13 Zeichen/s bei Tempo 0,85). */
   function speechSecs(text) {
+    const rd = App.YVoice && App.YVoice.active() ? App.YVoice.duration(text || '') : null;
+    if (rd) return rd + 0.4;   // aufgenommene Stimme: echte Dauer
     const r = App.Speech && App.Speech.rate ? App.Speech.rate() : 0.85;
     return (text || '').length / 13 * (0.85 / r) + 0.8;
   }
@@ -1590,14 +1719,14 @@ App.YFlow = (function () {
   }
 
   /** Wichtige Hinweise (nicht low) nacheinander legen; was nicht mehr in den Block passt, entfällt. */
-  function space(cues, startFree, dur) {
+  function space(cues, startFree, dur, keepAll) {
     let free = startFree;
     const out = [];
     cues.sort((a, b) => a.t - b.t).forEach(c => {
       if (c.low) { out.push(c); return; }
       if (c.cut) { out.push(c); free = c.t + speechSecs(c.text); return; }
       const t = Math.max(c.t, free);
-      if (t + speechSecs(c.text) > dur + 1) return;
+      if (t + speechSecs(c.text) > dur + 1 && !keepAll) return;
       out.push(Object.assign(c, { t: t })); free = t + speechSecs(c.text) + 0.6;
     });
     return out.sort((a, b) => a.t - b.t);
@@ -1644,7 +1773,7 @@ App.YFlow = (function () {
           }
           if (!full && s.b >= 4) cues.push({ t: dur - opt.breath * 1.5, text: 'Noch ein Atemzug.', low: true });
         }
-        blocks.push({ kind: 'hold', step: i, duration: dur, motion: still(s.p), cues: space(cues, carry, dur) });
+        blocks.push({ kind: 'hold', step: i, duration: dur, motion: still(s.p), cues: space(cues, carry, dur, opt.keepAll) });
       }
       prev = s.p;
     });
@@ -1806,7 +1935,8 @@ App.YUI = (function () {
     if (!v.length) { const o = document.createElement('option'); o.textContent = Sp.supported ? 'Standardstimme (keine deutsche Stimme gefunden)' : 'Sprachausgabe nicht verfügbar'; sel.appendChild(o); }
     v.forEach(x => { const o = document.createElement('option'); o.value = x.voiceURI; o.textContent = x.name.replace(/\s*\(.*\)$/, '') + ' – ' + Sp.quality(x) + ' (' + x.lang + ')'; o.selected = !!cur && cur.voiceURI === x.voiceURI; sel.appendChild(o); });
     $('rate').value = Sp.rate(); $('rateLbl').textContent = 'Sprechtempo ' + Sp.rate().toFixed(2).replace('.', ',');
-    $('voiceInfo').textContent = !Sp.supported ? '' : Sp.isNatural(cur)
+    $('recRow').hidden = !App.YVoice.available(); $('recOn').checked = App.YVoice.on();
+    $('voiceInfo').textContent = Sp.recorded() ? '✓ Aufgenommene Stimme aktiv (' + App.YVoice.count() + ' Ansagen). Sie mischt sich mit laufender Musik; Auswahl und Tempo unten gelten nur für die Gerätestimme.' : !Sp.supported ? '' : Sp.isNatural(cur)
       ? '✓ Natürliche Stimme aktiv: ' + cur.name + '.'
       : 'Aktiv ist eine einfache Gerätestimme (klingt hart). Natürlichere Stimme laden: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch → „Anna“ antippen → „Anna (Premium)“ laden (ca. 300 MB, WLAN). Danach diese App ganz schließen und neu öffnen – die Stimme wird automatisch gewählt. Steht danach in der Liste keine Stimme mit „natürlich“, gibt Safari sie auf diesem Gerät nicht frei.';
   }
@@ -1841,6 +1971,7 @@ App.YUI = (function () {
     // iOS: erster Satz muss hörbar direkt aus dem Tippen kommen -> ersten Sprachhinweis hier sprechen, im Takt dann überspringen
     const c0 = flow.blocks[0] && flow.blocks[0].cues[0];
     primed = c0 && c0.t < 0.5 ? c0.text : null;
+    App.YVoice.preload([].concat.apply([], flow.blocks.map(b => b.cues.map(c => c.text))));
     if (Sp.isOn() && ro.guide !== 'still') Sp.unlock(primed || routine.name);
     App.Audio.setEnabled(S.sound()); App.Audio.unlock(); App.Audio.setVolume(1);
     player = App.YAnim.createPlayer($('fig'), routine.steps.map(s => s.p));
@@ -1885,7 +2016,8 @@ App.YUI = (function () {
       const ph = (s.elapsed % br) / br, inh = ph < 0.45, k = inh ? ph / 0.45 : 1 - (ph - 0.45) / 0.55;
       const bs = (0.55 + 0.45 * k).toFixed(2);
       $('breathDot').style.setProperty('--bs', bs); $('fig').style.setProperty('--bs', bs); $('breathTxt').textContent = inh ? 'ein' : 'aus';
-    } else { $('breathDot').style.setProperty('--bs', '.6'); $('fig').style.setProperty('--bs', '1'); $('breathTxt').textContent = ''; }
+      $('breathDot').dataset.b = inh ? 'in' : 'out';
+    } else { $('breathDot').style.setProperty('--bs', '.6'); $('fig').style.setProperty('--bs', '1'); $('breathTxt').textContent = ''; delete $('breathDot').dataset.b; }
     // Sprachhinweise nach Zeit abarbeiten
     while (fired < b.cues.length && b.cues[fired].t <= s.elapsed) {
       const c = b.cues[fired++];
@@ -1932,10 +2064,11 @@ App.YUI = (function () {
       try { if (navigator.audioSession) navigator.audioSession.type = App.Config.audioSession; } catch (x) { /* optional */ }
       musicInfo();
     };
-    $('voiceSel').onchange = e => { Sp.setVoice(e.target.value); Sp.unlock('So klinge ich. Atme ruhig ein … und wieder aus.'); };
+    $('recOn').onchange = e => { App.YVoice.setOn(e.target.checked); renderProfile(); };
+    $('voiceSel').onchange = e => { Sp.setVoice(e.target.value); Sp.unlock(App.YVoice.EXTRA.sample); };
     $('rate').oninput = e => { Sp.setRate(e.target.value); $('rateLbl').textContent = 'Sprechtempo ' + (+e.target.value).toFixed(2).replace('.', ','); };
     $('voiceTest').onclick = () => {
-      Sp.unlock('Guten Morgen. Atme ein und lass mit dem Ausatmen die Schultern sinken.');
+      Sp.unlock(App.YVoice.EXTRA.test);
       $('voiceInfo').textContent = 'Test läuft …';
       setTimeout(() => { $('voiceInfo').textContent = Sp.status() + '. Kein Ton? Lautstärke prüfen und den Stummmodus im Kontrollzentrum (Glocke) ausschalten; fehlt die Stimme: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch, Stimme laden.'; }, 2500);
     };
@@ -2046,6 +2179,10 @@ document.addEventListener('DOMContentLoaded', function () {
   App.YUI.init();
   if (location.hash === '#selftest') App.YSelfTest.run();
   else if (location.hash === '#geom') App.YSelfTest.gallery();
+  else if (location.hash === '#texts') {   // für tools/make-voice.py: alle Ansagen als JSON
+    const pre = document.createElement('pre'); pre.id = 'voicetexts';
+    pre.textContent = JSON.stringify(App.YVoice.texts()); document.body.appendChild(pre);
+  }
 });
 
 </script>

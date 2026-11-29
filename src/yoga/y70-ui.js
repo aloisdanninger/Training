@@ -143,7 +143,8 @@ App.YUI = (function () {
     if (!v.length) { const o = document.createElement('option'); o.textContent = Sp.supported ? 'Standardstimme (keine deutsche Stimme gefunden)' : 'Sprachausgabe nicht verfügbar'; sel.appendChild(o); }
     v.forEach(x => { const o = document.createElement('option'); o.value = x.voiceURI; o.textContent = x.name.replace(/\s*\(.*\)$/, '') + ' – ' + Sp.quality(x) + ' (' + x.lang + ')'; o.selected = !!cur && cur.voiceURI === x.voiceURI; sel.appendChild(o); });
     $('rate').value = Sp.rate(); $('rateLbl').textContent = 'Sprechtempo ' + Sp.rate().toFixed(2).replace('.', ',');
-    $('voiceInfo').textContent = !Sp.supported ? '' : Sp.isNatural(cur)
+    $('recRow').hidden = !App.YVoice.available(); $('recOn').checked = App.YVoice.on();
+    $('voiceInfo').textContent = Sp.recorded() ? '✓ Aufgenommene Stimme aktiv (' + App.YVoice.count() + ' Ansagen). Sie mischt sich mit laufender Musik; Auswahl und Tempo unten gelten nur für die Gerätestimme.' : !Sp.supported ? '' : Sp.isNatural(cur)
       ? '✓ Natürliche Stimme aktiv: ' + cur.name + '.'
       : 'Aktiv ist eine einfache Gerätestimme (klingt hart). Natürlichere Stimme laden: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch → „Anna“ antippen → „Anna (Premium)“ laden (ca. 300 MB, WLAN). Danach diese App ganz schließen und neu öffnen – die Stimme wird automatisch gewählt. Steht danach in der Liste keine Stimme mit „natürlich“, gibt Safari sie auf diesem Gerät nicht frei.';
   }
@@ -178,6 +179,7 @@ App.YUI = (function () {
     // iOS: erster Satz muss hörbar direkt aus dem Tippen kommen -> ersten Sprachhinweis hier sprechen, im Takt dann überspringen
     const c0 = flow.blocks[0] && flow.blocks[0].cues[0];
     primed = c0 && c0.t < 0.5 ? c0.text : null;
+    App.YVoice.preload([].concat.apply([], flow.blocks.map(b => b.cues.map(c => c.text))));
     if (Sp.isOn() && ro.guide !== 'still') Sp.unlock(primed || routine.name);
     App.Audio.setEnabled(S.sound()); App.Audio.unlock(); App.Audio.setVolume(1);
     player = App.YAnim.createPlayer($('fig'), routine.steps.map(s => s.p));
@@ -222,7 +224,8 @@ App.YUI = (function () {
       const ph = (s.elapsed % br) / br, inh = ph < 0.45, k = inh ? ph / 0.45 : 1 - (ph - 0.45) / 0.55;
       const bs = (0.55 + 0.45 * k).toFixed(2);
       $('breathDot').style.setProperty('--bs', bs); $('fig').style.setProperty('--bs', bs); $('breathTxt').textContent = inh ? 'ein' : 'aus';
-    } else { $('breathDot').style.setProperty('--bs', '.6'); $('fig').style.setProperty('--bs', '1'); $('breathTxt').textContent = ''; }
+      $('breathDot').dataset.b = inh ? 'in' : 'out';
+    } else { $('breathDot').style.setProperty('--bs', '.6'); $('fig').style.setProperty('--bs', '1'); $('breathTxt').textContent = ''; delete $('breathDot').dataset.b; }
     // Sprachhinweise nach Zeit abarbeiten
     while (fired < b.cues.length && b.cues[fired].t <= s.elapsed) {
       const c = b.cues[fired++];
@@ -269,10 +272,11 @@ App.YUI = (function () {
       try { if (navigator.audioSession) navigator.audioSession.type = App.Config.audioSession; } catch (x) { /* optional */ }
       musicInfo();
     };
-    $('voiceSel').onchange = e => { Sp.setVoice(e.target.value); Sp.unlock('So klinge ich. Atme ruhig ein … und wieder aus.'); };
+    $('recOn').onchange = e => { App.YVoice.setOn(e.target.checked); renderProfile(); };
+    $('voiceSel').onchange = e => { Sp.setVoice(e.target.value); Sp.unlock(App.YVoice.EXTRA.sample); };
     $('rate').oninput = e => { Sp.setRate(e.target.value); $('rateLbl').textContent = 'Sprechtempo ' + (+e.target.value).toFixed(2).replace('.', ','); };
     $('voiceTest').onclick = () => {
-      Sp.unlock('Guten Morgen. Atme ein und lass mit dem Ausatmen die Schultern sinken.');
+      Sp.unlock(App.YVoice.EXTRA.test);
       $('voiceInfo').textContent = 'Test läuft …';
       setTimeout(() => { $('voiceInfo').textContent = Sp.status() + '. Kein Ton? Lautstärke prüfen und den Stummmodus im Kontrollzentrum (Glocke) ausschalten; fehlt die Stimme: Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch, Stimme laden.'; }, 2500);
     };
