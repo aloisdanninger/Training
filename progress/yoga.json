@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1795962229206,
+ "updatedAt": 1795965873095,
  "settings": {
   "areas": [
    "upper"
@@ -16,8 +16,10 @@
   "hiitRest": 15,
   "programType": "random",
   "sound": false,
-  "yogaRoutine": "abend",
-  "yogaLength": "long"
+  "yogaRoutine": "morgen",
+  "yogaBreath": 8,
+  "yogaPracticeBreaths": 4,
+  "yogaWatch": true
  },
  "sessions": [
   {
@@ -37,6 +39,51 @@
    "name": "Morgen – Guter Start",
    "completed": false,
    "secs": 113
+  },
+  {
+   "id": "ymx1y8xzh5ohh",
+   "date": "2026-11-29T14:43:37.613Z",
+   "kind": "yoga",
+   "routine": "probe-berg",
+   "name": "Probeübung: Berghaltung",
+   "completed": true,
+   "secs": 78
+  },
+  {
+   "id": "ymx1yawo434iw",
+   "date": "2026-11-29T14:45:09.220Z",
+   "kind": "yoga",
+   "routine": "probe-halbe-vorbeuge",
+   "name": "Probeübung: Halbe Vorbeuge",
+   "completed": true,
+   "secs": 144
+  },
+  {
+   "id": "ymx1yjlun0sm3",
+   "date": "2026-11-29T14:51:55.104Z",
+   "kind": "yoga",
+   "routine": "morgen",
+   "name": "Morgen – Guter Start",
+   "completed": false,
+   "secs": 90
+  },
+  {
+   "id": "ymx1zl3coaa47",
+   "date": "2026-11-29T15:21:04.056Z",
+   "kind": "yoga",
+   "routine": "probe-arme-hoch",
+   "name": "Probeübung: Arme heben",
+   "completed": true,
+   "secs": 115
+  },
+  {
+   "id": "ymx1znxiy1vkc",
+   "date": "2026-11-29T15:23:16.474Z",
+   "kind": "yoga",
+   "routine": "morgen",
+   "name": "Morgen – Guter Start",
+   "completed": false,
+   "secs": 75
   }
  ],
  "favorites": [],
