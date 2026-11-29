@@ -164,8 +164,8 @@ summary{cursor:pointer;font-weight:600;padding:12px 0}
 .y-mat{fill:var(--y-mat1)}.y-matside{fill:var(--y-mat2)}.y-matlines line{stroke:#fff;stroke-width:.8;opacity:.35}
 .y-shadow{fill:#000}
 .y-inbox{fill:var(--card);stroke:var(--line);stroke-width:1.2;opacity:.94}
-.y-inlabel{font:600 8px system-ui,sans-serif;fill:var(--muted)}
-.y-legend text{font:600 8.5px system-ui,sans-serif;fill:var(--yb-h2)}
+.y-inlabel{font:600 11px system-ui,sans-serif;fill:var(--muted)}
+.y-legend text{font:600 12px system-ui,sans-serif;fill:var(--yb-h2)}
 .ystage{position:relative;margin:6px auto;max-width:620px}.ystage svg{width:100%;display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;--headfill:var(--card)}
 .ysa{margin:-.2em 0 .2em;font-style:italic}
 #tName{font-size:clamp(1.8rem,6vw,2.6rem)}
@@ -188,6 +188,15 @@ body.night{--bg:#000;--card:#000;--fg:#6b7a99;--muted:#46536f;--line:#1a2236;--f
   --yb-n1:#3d5280;--yb-n2:#26355a;--yb-c1:#435a8a;--yb-c2:#2a3a62;--yb-f1:#26314c;--yb-f2:#1b2439;--yb-h1:#8a4d33;--yb-h2:#6a3522;
   --yb-line:#0b1020;--yb-hair:#141826;--yb-vert:#56627e;--y-mat1:#1f3d36;--y-mat2:#152a25;--y-floor:#0c0f16;--y-wallc:#111522}
 body.night .controls .btn{background:#0a0f1c}
+/* Kleine Handys (z. B. iPhone 13 mini): Yoga-App bleibt in normaler Lesegröße (die Kraft-App verkleinert hier) */
+@media (max-width:500px){
+  html{font-size:17px}
+  #home,#done{font-size:17px}#home h1{font-size:1.75rem}
+  .small{font-size:.92rem}.rcard small{font-size:.95rem}
+  .say{font-size:1.2rem}.ysa{font-size:1rem}
+  .tabbar button{font-size:.8rem}.bdot span{font-size:.85rem}
+  .gcell b{font-size:1.05rem}
+}
 #geom .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </style>
@@ -1197,8 +1206,8 @@ App.YAnim = (function () {
     const views = { front: makeView(gInWorld, 'front', gid), top: makeView(gInWorld, 'top', gid) };
     const inLabel = el(gInset, 'text', { 'class': 'y-inlabel', x: 12, y: 79 });
     const gLegend = el(gUI, 'g', { 'class': 'y-legend' });
-    el(gLegend, 'circle', { cx: 12, cy: 0, r: 4, fill: 'url(#' + gid + '-h)' });
-    const legTxt = el(gLegend, 'text', { x: 20, y: 3.5 });
+    el(gLegend, 'circle', { cx: 12, cy: 0, r: 5, fill: 'url(#' + gid + '-h)' });
+    const legTxt = el(gLegend, 'text', { x: 20, y: 4.5 });
 
     /** Zeichnet den Übergang von Haltung fromId nach toId (k = 0..1). */
     function show(fromId, toId, k) {
@@ -1220,7 +1229,14 @@ App.YAnim = (function () {
       T.stretch.forEach(r => { (REG[r] || []).forEach(p => { hot[p] = 1; }); if (LABEL[r]) names.push(LABEL[r]); });
       mainView.draw(M, hot);
       gLegend.style.display = names.length ? '' : 'none';
-      legTxt.textContent = names.length ? 'Dehnung: ' + names.join(' · ') : '';
+      /* Legende: große Schrift (kleine Handys), bei Bedarf umbrechen */
+      const lines = [], full = names.length ? 'Dehnung: ' + names.join(' · ') : '';
+      if (full.length <= 30) lines.push(full);
+      else { let cur = 'Dehnung:'; names.forEach((n, i) => { const add = (i ? ' · ' : ' ') + n; if ((cur + add).length > 30 && i) { lines.push(cur); cur = n; } else cur += add; }); lines.push(cur); }
+      if (legTxt._t !== lines.join('|')) {
+        legTxt._t = lines.join('|'); legTxt.textContent = '';
+        lines.forEach((t, i) => { const s = el(legTxt, 'tspan', { x: 20, dy: i ? 14 : 0 }); s.textContent = t; });
+      }
       /* zweite Ansicht */
       const v2 = B.view2 && (e >= 0.5 || !A.view2) ? B.view2 : A.view2 || B.view2;
       gInset.style.display = v2 ? '' : 'none';
@@ -1273,24 +1289,50 @@ App.Speech = (function () {
   function load() { try { voices = (ss && ss.getVoices() || []).filter(v => /^de/i.test(v.lang)); } catch (e) { voices = []; } }
   if (ss) { load(); try { ss.addEventListener('voiceschanged', load); } catch (e) { ss.onvoiceschanged = load; } }
 
-  function pick() {
-    if (!voices.length) load();
-    const want = get(K, '');
-    return voices.filter(v => v.voiceURI === want)[0] || voices.filter(v => /de-DE|de_DE/i.test(v.lang) && v.localService)[0] || voices[0] || null;
+  /** Qualität einer Stimme: Premium/verbessert vor Standard, Spaßstimmen (Grandpa, Rocko …) ganz hinten. */
+  const FUN = /\b(grandpa|grandma|opa|oma|eddy|flo|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy)\b/i;
+  function score(v) {
+    const n = (v.name || '') + ' ' + (v.voiceURI || '');
+    let s = 0;
+    if (/premium/i.test(n)) s += 40; else if (/enhanced|erweitert|verbessert/i.test(n)) s += 30;
+    if (/anna|petra|helena|marlene|vicki|katja|sabine|ilse/i.test(n)) s += 6;   // ruhige Frauenstimmen bevorzugt
+    if (/de-DE|de_DE/i.test(v.lang)) s += 3;
+    if (v.localService) s += 2;
+    if (FUN.test(n)) s -= 100;
+    return s;
   }
-  function make(text) {
-    const u = new SpeechSynthesisUtterance(text), v = pick();
+  function ranked() { if (!voices.length) load(); return voices.slice().sort((a, b) => score(b) - score(a)); }
+  function pick() {
+    const want = get(K, ''), r = ranked();
+    return r.filter(v => v.voiceURI === want)[0] || r[0] || null;
+  }
+  /* Ersatzweg (iPad): Startet eine Ausgabe mit gewählter Stimme nicht, wird ohne Stimmobjekt (nur lang) wiederholt
+     und das für diese Sitzung gemerkt. */
+  let plain = false, wd = 0;
+  function make(text, noVoice) {
+    const u = new SpeechSynthesisUtterance(text), v = noVoice || plain ? null : pick();
     u.lang = v ? v.lang : 'de-DE'; if (v) u.voice = v;
-    u.rate = parseFloat(get(KR, '0.9')) || 0.9; u.pitch = 1; u.volume = 1;
-    u.onstart = () => { lastEvent = 'spricht'; unlocked = true; };
+    u.rate = parseFloat(get(KR, '0.85')) || 0.85; u.pitch = 1; u.volume = 1;
+    u.onstart = () => { u._started = true; clearTimeout(wd); lastEvent = 'spricht' + (v ? '' : ' (Standardstimme)'); unlocked = true; if (!v && noVoice) plain = true; };
     u.onend = () => { lastEvent = 'fertig'; const i = keep.indexOf(u); if (i >= 0) keep.splice(i, 1); };
     u.onerror = e => { lastEvent = 'Fehler: ' + (e && e.error || '?'); const i = keep.indexOf(u); if (i >= 0) keep.splice(i, 1); };
     keep.push(u); if (keep.length > 8) keep.shift();
     last = u; return u;
   }
+  function go(text) {
+    const u = make(text);
+    ss.speak(u);
+    clearTimeout(wd);
+    if (!plain && u.voice) wd = setTimeout(() => {
+      if (u._started || last !== u) return;
+      lastEvent = 'Stimme startet nicht – Ersatz';
+      try { ss.cancel(); } catch (e) { /* ignorieren */ }
+      setTimeout(() => { try { ss.speak(make(text, true)); } catch (e) { /* ignorieren */ } }, 120);
+    }, 1800);
+  }
   function now(text) {
     try { if (ss.paused) ss.resume(); } catch (e) { /* ignorieren */ }
-    ss.speak(make(text));
+    go(text);
   }
   function speak(text, o) {
     o = o || {};
@@ -1304,21 +1346,27 @@ App.Speech = (function () {
   /** Aus der Nutzergeste (Start-Tippen) aufrufen: spricht sofort und hörbar -> iOS gibt die Sprachausgabe frei. */
   function unlock(text) {
     if (!ss) return;
-    try { ss.cancel(); if (ss.paused) ss.resume(); ss.speak(make(on && text ? text : 'Los geht’s')); } catch (e) { lastEvent = 'Ausnahme: ' + e.message; }
+    /* nur abbrechen, wenn wirklich etwas läuft: cancel() direkt vor speak() verschluckt auf dem iPad die Ausgabe */
+    try {
+      clearTimeout(timer);
+      if (ss.speaking || ss.pending) ss.cancel();
+      if (ss.paused) ss.resume();
+      go(on && text ? text : 'Los geht’s');
+    } catch (e) { lastEvent = 'Ausnahme: ' + e.message; }
   }
   return {
-    supported: !!ss, voices: () => voices, current: pick,
+    supported: !!ss, voices: ranked, current: pick, quality: v => score(v) >= 30 ? 'natürlich' : FUN.test(v.name || '') ? 'Effektstimme' : 'Standard',
     speak: speak, unlock: unlock,
     cancel: () => { clearTimeout(timer); try { if (ss) ss.cancel(); } catch (e) { /* ignorieren */ } },
     pause: () => { clearTimeout(timer); try { if (ss) ss.cancel(); } catch (e) { /* ignorieren */ } },  // iOS: pause() hängt oft -> abbrechen
     resume: () => { try { if (ss && ss.paused) ss.resume(); } catch (e) { /* ignorieren */ } },
     isOn: () => on, setOn: v => { on = !!v; put(KE, on ? '1' : '0'); if (!on) try { ss.cancel(); } catch (e) { /* ignorieren */ } },
-    rate: () => parseFloat(get(KR, '0.9')) || 0.9, setRate: v => put(KR, v),
+    rate: () => parseFloat(get(KR, '0.85')) || 0.85, setRate: v => put(KR, v),
     voiceId: () => get(K, ''), setVoice: id => put(K, id),
     /** Diagnose-Text für das Profil. */
     status: () => !ss ? 'Dieser Browser hat keine Sprachausgabe.' :
       'Deutsche Stimmen: ' + voices.length + (pick() ? ' (' + pick().name + ')' : ' – Standardstimme') +
-      ' · Letzte Ausgabe: ' + lastEvent + (unlocked ? '' : ' · noch nicht freigeschaltet')
+      ' · Letzte Ausgabe: ' + lastEvent + (unlocked ? '' : ' · noch nicht freigeschaltet') + (plain ? ' · Ersatzweg aktiv' : '')
   };
 })();
 
@@ -1510,9 +1558,9 @@ App.YUI = (function () {
     const sel = $('voiceSel'); sel.textContent = '';
     const v = Sp.voices(), cur = Sp.current();
     if (!v.length) { const o = document.createElement('option'); o.textContent = Sp.supported ? 'Standardstimme (keine deutsche Stimme gefunden)' : 'Sprachausgabe nicht verfügbar'; sel.appendChild(o); }
-    v.forEach(x => { const o = document.createElement('option'); o.value = x.voiceURI; o.textContent = x.name + ' (' + x.lang + ')'; o.selected = !!cur && cur.voiceURI === x.voiceURI; sel.appendChild(o); });
+    v.forEach(x => { const o = document.createElement('option'); o.value = x.voiceURI; o.textContent = x.name.replace(/\s*\(.*\)$/, '') + ' – ' + Sp.quality(x) + ' (' + x.lang + ')'; o.selected = !!cur && cur.voiceURI === x.voiceURI; sel.appendChild(o); });
     $('rate').value = Sp.rate(); $('rateLbl').textContent = 'Sprechtempo ' + Sp.rate().toFixed(2).replace('.', ',');
-    $('voiceInfo').textContent = 'Tipp (iPhone/iPad): Unter Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen kannst du eine bessere deutsche Stimme laden (z. B. „Anna (verbessert)“).';
+    $('voiceInfo').textContent = 'Natürlichere Stimme (iPhone/iPad): Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch → z. B. „Anna (Premium)“ oder „Petra (Premium)“ laden. Danach die App neu öffnen – die beste Stimme wird automatisch gewählt.';
   }
 
   /* ---------------- Bildschirm wach halten ---------------- */
@@ -1629,7 +1677,7 @@ App.YUI = (function () {
     $('overlay').onclick = e => { if (e.target === $('overlay')) closePose(); };
     $('speechOn').onchange = e => Sp.setOn(e.target.checked);
     $('sound').onchange = e => S.setSound(e.target.checked);
-    $('voiceSel').onchange = e => Sp.setVoice(e.target.value);
+    $('voiceSel').onchange = e => { Sp.setVoice(e.target.value); Sp.unlock('So klinge ich. Atme ruhig ein … und wieder aus.'); };
     $('rate').oninput = e => { Sp.setRate(e.target.value); $('rateLbl').textContent = 'Sprechtempo ' + (+e.target.value).toFixed(2).replace('.', ','); };
     $('voiceTest').onclick = () => {
       Sp.unlock('Guten Morgen. Atme ein und lass mit dem Ausatmen die Schultern sinken.');

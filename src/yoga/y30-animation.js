@@ -240,8 +240,8 @@ App.YAnim = (function () {
     const views = { front: makeView(gInWorld, 'front', gid), top: makeView(gInWorld, 'top', gid) };
     const inLabel = el(gInset, 'text', { 'class': 'y-inlabel', x: 12, y: 79 });
     const gLegend = el(gUI, 'g', { 'class': 'y-legend' });
-    el(gLegend, 'circle', { cx: 12, cy: 0, r: 4, fill: 'url(#' + gid + '-h)' });
-    const legTxt = el(gLegend, 'text', { x: 20, y: 3.5 });
+    el(gLegend, 'circle', { cx: 12, cy: 0, r: 5, fill: 'url(#' + gid + '-h)' });
+    const legTxt = el(gLegend, 'text', { x: 20, y: 4.5 });
 
     /** Zeichnet den Übergang von Haltung fromId nach toId (k = 0..1). */
     function show(fromId, toId, k) {
@@ -263,7 +263,14 @@ App.YAnim = (function () {
       T.stretch.forEach(r => { (REG[r] || []).forEach(p => { hot[p] = 1; }); if (LABEL[r]) names.push(LABEL[r]); });
       mainView.draw(M, hot);
       gLegend.style.display = names.length ? '' : 'none';
-      legTxt.textContent = names.length ? 'Dehnung: ' + names.join(' · ') : '';
+      /* Legende: große Schrift (kleine Handys), bei Bedarf umbrechen */
+      const lines = [], full = names.length ? 'Dehnung: ' + names.join(' · ') : '';
+      if (full.length <= 30) lines.push(full);
+      else { let cur = 'Dehnung:'; names.forEach((n, i) => { const add = (i ? ' · ' : ' ') + n; if ((cur + add).length > 30 && i) { lines.push(cur); cur = n; } else cur += add; }); lines.push(cur); }
+      if (legTxt._t !== lines.join('|')) {
+        legTxt._t = lines.join('|'); legTxt.textContent = '';
+        lines.forEach((t, i) => { const s = el(legTxt, 'tspan', { x: 20, dy: i ? 14 : 0 }); s.textContent = t; });
+      }
       /* zweite Ansicht */
       const v2 = B.view2 && (e >= 0.5 || !A.view2) ? B.view2 : A.view2 || B.view2;
       gInset.style.display = v2 ? '' : 'none';

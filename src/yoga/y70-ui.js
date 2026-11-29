@@ -118,9 +118,9 @@ App.YUI = (function () {
     const sel = $('voiceSel'); sel.textContent = '';
     const v = Sp.voices(), cur = Sp.current();
     if (!v.length) { const o = document.createElement('option'); o.textContent = Sp.supported ? 'Standardstimme (keine deutsche Stimme gefunden)' : 'Sprachausgabe nicht verfügbar'; sel.appendChild(o); }
-    v.forEach(x => { const o = document.createElement('option'); o.value = x.voiceURI; o.textContent = x.name + ' (' + x.lang + ')'; o.selected = !!cur && cur.voiceURI === x.voiceURI; sel.appendChild(o); });
+    v.forEach(x => { const o = document.createElement('option'); o.value = x.voiceURI; o.textContent = x.name.replace(/\s*\(.*\)$/, '') + ' – ' + Sp.quality(x) + ' (' + x.lang + ')'; o.selected = !!cur && cur.voiceURI === x.voiceURI; sel.appendChild(o); });
     $('rate').value = Sp.rate(); $('rateLbl').textContent = 'Sprechtempo ' + Sp.rate().toFixed(2).replace('.', ',');
-    $('voiceInfo').textContent = 'Tipp (iPhone/iPad): Unter Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen kannst du eine bessere deutsche Stimme laden (z. B. „Anna (verbessert)“).';
+    $('voiceInfo').textContent = 'Natürlichere Stimme (iPhone/iPad): Einstellungen → Bedienungshilfen → Gesprochene Inhalte → Stimmen → Deutsch → z. B. „Anna (Premium)“ oder „Petra (Premium)“ laden. Danach die App neu öffnen – die beste Stimme wird automatisch gewählt.';
   }
 
   /* ---------------- Bildschirm wach halten ---------------- */
@@ -237,7 +237,7 @@ App.YUI = (function () {
     $('overlay').onclick = e => { if (e.target === $('overlay')) closePose(); };
     $('speechOn').onchange = e => Sp.setOn(e.target.checked);
     $('sound').onchange = e => S.setSound(e.target.checked);
-    $('voiceSel').onchange = e => Sp.setVoice(e.target.value);
+    $('voiceSel').onchange = e => { Sp.setVoice(e.target.value); Sp.unlock('So klinge ich. Atme ruhig ein … und wieder aus.'); };
     $('rate').oninput = e => { Sp.setRate(e.target.value); $('rateLbl').textContent = 'Sprechtempo ' + (+e.target.value).toFixed(2).replace('.', ','); };
     $('voiceTest').onclick = () => {
       Sp.unlock('Guten Morgen. Atme ein und lass mit dem Ausatmen die Schultern sinken.');

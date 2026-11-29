@@ -20,24 +20,50 @@ App.Speech = (function () {
   function load() { try { voices = (ss && ss.getVoices() || []).filter(v => /^de/i.test(v.lang)); } catch (e) { voices = []; } }
   if (ss) { load(); try { ss.addEventListener('voiceschanged', load); } catch (e) { ss.onvoiceschanged = load; } }
 
-  function pick() {
-    if (!voices.length) load();
-    const want = get(K, '');
-    return voices.filter(v => v.voiceURI === want)[0] || voices.filter(v => /de-DE|de_DE/i.test(v.lang) && v.localService)[0] || voices[0] || null;
+  /** Qualität einer Stimme: Premium/verbessert vor Standard, Spaßstimmen (Grandpa, Rocko …) ganz hinten. */
+  const FUN = /\b(grandpa|grandma|opa|oma|eddy|flo|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox|junior|ralph|fred|kathy)\b/i;
+  function score(v) {
+    const n = (v.name || '') + ' ' + (v.voiceURI || '');
+    let s = 0;
+    if (/premium/i.test(n)) s += 40; else if (/enhanced|erweitert|verbessert/i.test(n)) s += 30;
+    if (/anna|petra|helena|marlene|vicki|katja|sabine|ilse/i.test(n)) s += 6;   // ruhige Frauenstimmen bevorzugt
+    if (/de-DE|de_DE/i.test(v.lang)) s += 3;
+    if (v.localService) s += 2;
+    if (FUN.test(n)) s -= 100;
+    return s;
   }
-  function make(text) {
-    const u = new SpeechSynthesisUtterance(text), v = pick();
+  function ranked() { if (!voices.length) load(); return voices.slice().sort((a, b) => score(b) - score(a)); }
+  function pick() {
+    const want = get(K, ''), r = ranked();
+    return r.filter(v => v.voiceURI === want)[0] || r[0] || null;
+  }
+  /* Ersatzweg (iPad): Startet eine Ausgabe mit gewählter Stimme nicht, wird ohne Stimmobjekt (nur lang) wiederholt
+     und das für diese Sitzung gemerkt. */
+  let plain = false, wd = 0;
+  function make(text, noVoice) {
+    const u = new SpeechSynthesisUtterance(text), v = noVoice || plain ? null : pick();
     u.lang = v ? v.lang : 'de-DE'; if (v) u.voice = v;
-    u.rate = parseFloat(get(KR, '0.9')) || 0.9; u.pitch = 1; u.volume = 1;
-    u.onstart = () => { lastEvent = 'spricht'; unlocked = true; };
+    u.rate = parseFloat(get(KR, '0.85')) || 0.85; u.pitch = 1; u.volume = 1;
+    u.onstart = () => { u._started = true; clearTimeout(wd); lastEvent = 'spricht' + (v ? '' : ' (Standardstimme)'); unlocked = true; if (!v && noVoice) plain = true; };
     u.onend = () => { lastEvent = 'fertig'; const i = keep.indexOf(u); if (i >= 0) keep.splice(i, 1); };
     u.onerror = e => { lastEvent = 'Fehler: ' + (e && e.error || '?'); const i = keep.indexOf(u); if (i >= 0) keep.splice(i, 1); };
     keep.push(u); if (keep.length > 8) keep.shift();
     last = u; return u;
   }
+  function go(text) {
+    const u = make(text);
+    ss.speak(u);
+    clearTimeout(wd);
+    if (!plain && u.voice) wd = setTimeout(() => {
+      if (u._started || last !== u) return;
+      lastEvent = 'Stimme startet nicht – Ersatz';
+      try { ss.cancel(); } catch (e) { /* ignorieren */ }
+      setTimeout(() => { try { ss.speak(make(text, true)); } catch (e) { /* ignorieren */ } }, 120);
+    }, 1800);
+  }
   function now(text) {
     try { if (ss.paused) ss.resume(); } catch (e) { /* ignorieren */ }
-    ss.speak(make(text));
+    go(text);
   }
   function speak(text, o) {
     o = o || {};
@@ -51,20 +77,26 @@ App.Speech = (function () {
   /** Aus der Nutzergeste (Start-Tippen) aufrufen: spricht sofort und hörbar -> iOS gibt die Sprachausgabe frei. */
   function unlock(text) {
     if (!ss) return;
-    try { ss.cancel(); if (ss.paused) ss.resume(); ss.speak(make(on && text ? text : 'Los geht’s')); } catch (e) { lastEvent = 'Ausnahme: ' + e.message; }
+    /* nur abbrechen, wenn wirklich etwas läuft: cancel() direkt vor speak() verschluckt auf dem iPad die Ausgabe */
+    try {
+      clearTimeout(timer);
+      if (ss.speaking || ss.pending) ss.cancel();
+      if (ss.paused) ss.resume();
+      go(on && text ? text : 'Los geht’s');
+    } catch (e) { lastEvent = 'Ausnahme: ' + e.message; }
   }
   return {
-    supported: !!ss, voices: () => voices, current: pick,
+    supported: !!ss, voices: ranked, current: pick, quality: v => score(v) >= 30 ? 'natürlich' : FUN.test(v.name || '') ? 'Effektstimme' : 'Standard',
     speak: speak, unlock: unlock,
     cancel: () => { clearTimeout(timer); try { if (ss) ss.cancel(); } catch (e) { /* ignorieren */ } },
     pause: () => { clearTimeout(timer); try { if (ss) ss.cancel(); } catch (e) { /* ignorieren */ } },  // iOS: pause() hängt oft -> abbrechen
     resume: () => { try { if (ss && ss.paused) ss.resume(); } catch (e) { /* ignorieren */ } },
     isOn: () => on, setOn: v => { on = !!v; put(KE, on ? '1' : '0'); if (!on) try { ss.cancel(); } catch (e) { /* ignorieren */ } },
-    rate: () => parseFloat(get(KR, '0.9')) || 0.9, setRate: v => put(KR, v),
+    rate: () => parseFloat(get(KR, '0.85')) || 0.85, setRate: v => put(KR, v),
     voiceId: () => get(K, ''), setVoice: id => put(K, id),
     /** Diagnose-Text für das Profil. */
     status: () => !ss ? 'Dieser Browser hat keine Sprachausgabe.' :
       'Deutsche Stimmen: ' + voices.length + (pick() ? ' (' + pick().name + ')' : ' – Standardstimme') +
-      ' · Letzte Ausgabe: ' + lastEvent + (unlocked ? '' : ' · noch nicht freigeschaltet')
+      ' · Letzte Ausgabe: ' + lastEvent + (unlocked ? '' : ' · noch nicht freigeschaltet') + (plain ? ' · Ersatzweg aktiv' : '')
   };
 })();

@@ -14,8 +14,8 @@
 .y-mat{fill:var(--y-mat1)}.y-matside{fill:var(--y-mat2)}.y-matlines line{stroke:#fff;stroke-width:.8;opacity:.35}
 .y-shadow{fill:#000}
 .y-inbox{fill:var(--card);stroke:var(--line);stroke-width:1.2;opacity:.94}
-.y-inlabel{font:600 8px system-ui,sans-serif;fill:var(--muted)}
-.y-legend text{font:600 8.5px system-ui,sans-serif;fill:var(--yb-h2)}
+.y-inlabel{font:600 11px system-ui,sans-serif;fill:var(--muted)}
+.y-legend text{font:600 12px system-ui,sans-serif;fill:var(--yb-h2)}
 .ystage{position:relative;margin:6px auto;max-width:620px}.ystage svg{width:100%;display:block;background:var(--card);border:1px solid var(--line);border-radius:18px;--headfill:var(--card)}
 .ysa{margin:-.2em 0 .2em;font-style:italic}
 #tName{font-size:clamp(1.8rem,6vw,2.6rem)}
@@ -38,4 +38,13 @@ body.night{--bg:#000;--card:#000;--fg:#6b7a99;--muted:#46536f;--line:#1a2236;--f
   --yb-n1:#3d5280;--yb-n2:#26355a;--yb-c1:#435a8a;--yb-c2:#2a3a62;--yb-f1:#26314c;--yb-f2:#1b2439;--yb-h1:#8a4d33;--yb-h2:#6a3522;
   --yb-line:#0b1020;--yb-hair:#141826;--yb-vert:#56627e;--y-mat1:#1f3d36;--y-mat2:#152a25;--y-floor:#0c0f16;--y-wallc:#111522}
 body.night .controls .btn{background:#0a0f1c}
+/* Kleine Handys (z. B. iPhone 13 mini): Yoga-App bleibt in normaler Lesegröße (die Kraft-App verkleinert hier) */
+@media (max-width:500px){
+  html{font-size:17px}
+  #home,#done{font-size:17px}#home h1{font-size:1.75rem}
+  .small{font-size:.92rem}.rcard small{font-size:.95rem}
+  .say{font-size:1.2rem}.ysa{font-size:1rem}
+  .tabbar button{font-size:.8rem}.bdot span{font-size:.85rem}
+  .gcell b{font-size:1.05rem}
+}
 #geom .gallery{grid-template-columns:repeat(2,minmax(0,1fr))}
