@@ -88,6 +88,18 @@ App.YFlow = (function () {
       prev = s.p;
     });
     blocks.push({ kind: 'outro', step: st.length, duration: quiet ? 3 : Math.max(14, speechSecs(routine.outro) + 3), motion: still(prev), cues: quiet ? [] : [{ t: 0.3, text: routine.outro }] });
+    /* Durchgehender Atemtakt: jeder Block dauert ein Vielfaches eines halben Atemzugs und beginnt auf einem vollen
+       Atemzug (nur halbe Flow-Bewegungen wie Kuh/Katze dürfen mitten im Atemzug, beim Ausatmen, beginnen).
+       So passt die Atemanzeige (Gesamtzeit modulo Atemzug) überall zu „ein … aus“ und läuft nie neu an. */
+    const br = opt.breath, half = br / 2;
+    let t = 0;
+    blocks.forEach((b, i) => {
+      const s = st[b.step], halfMove = b.kind === 'move' && s && s.b === 0 && ((s.m || 0.5) * 2) % 2 === 1;
+      const r = t % br;
+      if (i > 0 && !halfMove && r > 0.01 && br - r > 0.01) { blocks[i - 1].duration += br - r; t += br - r; }
+      b.duration = Math.max(1, Math.ceil(b.duration / half - 0.02)) * half; t += b.duration;
+    });
+    blocks.forEach(b => { if (b.kind === 'move') { const m0 = b.motion(0), d = b.duration; b.motion = x => ({ from: m0.from, to: m0.to, k: Math.min(1, x / d) }); } });
     blocks.forEach(b => { b.cues.forEach(c => { c.t = Math.min(c.t, Math.max(0, b.duration - 0.2)); }); });
     return { blocks: blocks, steps: st, total: blocks.reduce((a, b) => a + b.duration, 0) };
   }

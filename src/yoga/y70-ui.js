@@ -117,6 +117,7 @@ App.YUI = (function () {
       [4, 6, 8, 12].forEach(n => { const b = document.createElement('button'); b.className = 'btn choice'; b.textContent = n + ' Atemzüge'; b.setAttribute('aria-pressed', String(n === nb())); b.onclick = () => { S.setSettings({ yogaPracticeBreaths: n }); drawB(); }; $('ovBreaths').appendChild(b); });
     };
     drawB();
+    $('ovTempo').textContent = 'Atemtempo wie unter „Üben“: ein Atemzug = ' + opts().breath + ' Sekunden.';
     $('ovWatch').checked = !!st().yogaWatch;
     $('ovWatch').onchange = e => S.setSettings({ yogaWatch: e.target.checked });
     /* kein Sp.cancel() hier: cancel direkt vor speak verschluckt auf dem iPad die erste Ansage (unlock bricht selbst ab, falls nötig) */
@@ -242,14 +243,12 @@ App.YUI = (function () {
     $('barFg').style.width = (100 * done / flow.total).toFixed(1) + '%';
     $('tTotal').textContent = 'noch ' + fmt(flow.total - done);
     rec.secs = Math.round(done);
-    // Atemanzeige: einatmen = Kreis wächst, ausatmen = schrumpft
-    const br = ro.breath;
-    if (b.kind === 'hold' || (b.kind === 'move' && b.step >= 0 && flow.steps[b.step].b === 0)) {
-      const ph = (s.elapsed % br) / br, inh = ph < 0.45, k = inh ? ph / 0.45 : 1 - (ph - 0.45) / 0.55;
-      const bs = (0.55 + 0.45 * k).toFixed(2);
-      $('breathDot').style.setProperty('--bs', bs); $('fig').style.setProperty('--bs', bs); $('breathTxt').textContent = inh ? 'ein' : 'aus';
-      $('breathDot').dataset.b = inh ? 'in' : 'out';
-    } else { $('breathDot').style.setProperty('--bs', '.6'); $('fig').style.setProperty('--bs', '1'); $('breathTxt').textContent = ''; delete $('breathDot').dataset.b; }
+    // Atemanzeige: einatmen = Kreis wächst, ausatmen = schrumpft. Läuft durchgehend nach der Gesamtzeit
+    // (y50 legt alle Blöcke auf den Atemtakt), also ohne Neustart oder Pause bei Übergängen.
+    const br = ro.breath, ph = (done % br) / br, inh = ph < 0.45, k = inh ? ph / 0.45 : 1 - (ph - 0.45) / 0.55;
+    const bs = (0.55 + 0.45 * k).toFixed(2);
+    $('breathDot').style.setProperty('--bs', bs); $('fig').style.setProperty('--bs', bs); $('breathTxt').textContent = inh ? 'ein' : 'aus';
+    $('breathDot').dataset.b = inh ? 'in' : 'out';
     // Sprachhinweise nach Zeit abarbeiten
     while (fired < b.cues.length && b.cues[fired].t <= s.elapsed) {
       const c = b.cues[fired++];

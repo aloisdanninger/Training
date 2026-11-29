@@ -35,10 +35,18 @@ App.YSelfTest = (function () {
         check('Ablauf ' + r.id + ' (' + g + '): Blöcke und Sprachhinweise gültig', !bad.length);
       });
     });
+    /* Atemtakt durchgehend: jeder Block beginnt auf einem vollen Atemzug (halbe Flow-Bewegungen auf einem halben) */
+    const offBeat = [];
+    [4, 5, 7].forEach(br => D.ROUTINES.concat(['hund', 'krieger1', 'kraehe'].map(id => App.YPractice.build(id, { breaths: 6 }))).forEach(r => {
+      const fl = App.YFlow.build(r, { breath: br, guide: 'voll', watch: true }); let t = 0;
+      fl.blocks.forEach(b => { const s = fl.steps[b.step], hm = b.kind === 'move' && s && s.b === 0 && ((s.m || 0.5) * 2) % 2 === 1, u = hm ? br / 2 : br;
+        if (Math.abs(t / u - Math.round(t / u)) > 0.01) offBeat.push(r.id + '@' + br + 's#' + b.step); t += b.duration; });
+    }));
+    check('Atemtakt: alle Abschnitte beginnen im Takt (Anzeige läuft durch)', !offBeat.length, offBeat.slice(0, 5).join());
     const f = App.YFlow.build(D.ROUTINES[0], { guide: 'voll', knee: true, wrist: true });
     check('Flow: Sprachhinweise vorhanden (voll)', f.blocks.reduce((a, b) => a + b.cues.length, 0) > 40);
     check('Flow: still = keine Sprache', App.YFlow.build(D.ROUTINES[0], { guide: 'still' }).blocks.every(b => !b.cues.length));
-    const tm = App.Timer(f.blocks.slice(0, 3), {}); tm.advance(0); tm.advance(13);
+    const tm = App.Timer(f.blocks.slice(0, 3), {}); tm.advance(0); tm.advance(f.blocks[0].duration + 0.5);
     check('Timer läuft über Yoga-Blöcke', tm.state().index >= 1);
     /* Probeübung je Haltung: Daten vollständig, Weg hinein endet in der Haltung, Ansagen überschneiden sich nicht */
     const prBad = D.POSES.filter(p => { const q = p.practice; return !q || !D.byId[q.start] || !q.in.length || q.in[q.in.length - 1][0] !== p.id || !q.out.length || [q.start, 'berg', 'kind', 'savasana'].indexOf(q.out[q.out.length - 1][0]) < 0 || !(q.watch && q.watch.length) || q.in.concat(q.out).some(e => !D.byId[e[0]] || !e[1]); }).map(p => p.id);

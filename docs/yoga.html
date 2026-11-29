@@ -291,6 +291,7 @@ body.night .controls .btn{background:#0a0f1c}
         <div class="ovpractice"><h2>Probeübung mit Sprachführung</h2>
           <p class="muted small">Geführt hinein, halten, und zurück in die Grundhaltung<span id="ovSided"></span>.</p>
           <div class="seg" id="ovBreaths" aria-label="Atemzüge halten"></div>
+          <p class="muted small" id="ovTempo"></p>
           <label class="switch"><input type="checkbox" id="ovWatch"><span>⚠️ Hinweise zu häufigen Fehlern ansagen</span></label>
           <button id="ovPractice" class="btn primary big">▶ Probeübung starten</button></div></div>
       <div><p id="ovEffect" class="lead"></p><h2>So geht es</h2><ol id="ovHow"></ol><h2>Häufige Fehler</h2><ul id="ovMist"></ul><h2>Leichter</h2><p id="ovEasy"></p></div>
@@ -2295,6 +2296,18 @@ App.YFlow = (function () {
       prev = s.p;
     });
     blocks.push({ kind: 'outro', step: st.length, duration: quiet ? 3 : Math.max(14, speechSecs(routine.outro) + 3), motion: still(prev), cues: quiet ? [] : [{ t: 0.3, text: routine.outro }] });
+    /* Durchgehender Atemtakt: jeder Block dauert ein Vielfaches eines halben Atemzugs und beginnt auf einem vollen
+       Atemzug (nur halbe Flow-Bewegungen wie Kuh/Katze dürfen mitten im Atemzug, beim Ausatmen, beginnen).
+       So passt die Atemanzeige (Gesamtzeit modulo Atemzug) überall zu „ein … aus“ und läuft nie neu an. */
+    const br = opt.breath, half = br / 2;
+    let t = 0;
+    blocks.forEach((b, i) => {
+      const s = st[b.step], halfMove = b.kind === 'move' && s && s.b === 0 && ((s.m || 0.5) * 2) % 2 === 1;
+      const r = t % br;
+      if (i > 0 && !halfMove && r > 0.01 && br - r > 0.01) { blocks[i - 1].duration += br - r; t += br - r; }
+      b.duration = Math.max(1, Math.ceil(b.duration / half - 0.02)) * half; t += b.duration;
+    });
+    blocks.forEach(b => { if (b.kind === 'move') { const m0 = b.motion(0), d = b.duration; b.motion = x => ({ from: m0.from, to: m0.to, k: Math.min(1, x / d) }); } });
     blocks.forEach(b => { b.cues.forEach(c => { c.t = Math.min(c.t, Math.max(0, b.duration - 0.2)); }); });
     return { blocks: blocks, steps: st, total: blocks.reduce((a, b) => a + b.duration, 0) };
   }
@@ -2426,6 +2439,7 @@ App.YUI = (function () {
       [4, 6, 8, 12].forEach(n => { const b = document.createElement('button'); b.className = 'btn choice'; b.textContent = n + ' Atemzüge'; b.setAttribute('aria-pressed', String(n === nb())); b.onclick = () => { S.setSettings({ yogaPracticeBreaths: n }); drawB(); }; $('ovBreaths').appendChild(b); });
     };
     drawB();
+    $('ovTempo').textContent = 'Atemtempo wie unter „Üben“: ein Atemzug = ' + opts().breath + ' Sekunden.';
     $('ovWatch').checked = !!st().yogaWatch;
     $('ovWatch').onchange = e => S.setSettings({ yogaWatch: e.target.checked });
     /* kein Sp.cancel() hier: cancel direkt vor speak verschluckt auf dem iPad die erste Ansage (unlock bricht selbst ab, falls nötig) */
@@ -2551,14 +2565,12 @@ App.YUI = (function () {
     $('barFg').style.width = (100 * done / flow.total).toFixed(1) + '%';
     $('tTotal').textContent = 'noch ' + fmt(flow.total - done);
     rec.secs = Math.round(done);
-    // Atemanzeige: einatmen = Kreis wächst, ausatmen = schrumpft
-    const br = ro.breath;
-    if (b.kind === 'hold' || (b.kind === 'move' && b.step >= 0 && flow.steps[b.step].b === 0)) {
-      const ph = (s.elapsed % br) / br, inh = ph < 0.45, k = inh ? ph / 0.45 : 1 - (ph - 0.45) / 0.55;
-      const bs = (0.55 + 0.45 * k).toFixed(2);
-      $('breathDot').style.setProperty('--bs', bs); $('fig').style.setProperty('--bs', bs); $('breathTxt').textContent = inh ? 'ein' : 'aus';
-      $('breathDot').dataset.b = inh ? 'in' : 'out';
-    } else { $('breathDot').style.setProperty('--bs', '.6'); $('fig').style.setProperty('--bs', '1'); $('breathTxt').textContent = ''; delete $('breathDot').dataset.b; }
+    // Atemanzeige: einatmen = Kreis wächst, ausatmen = schrumpft. Läuft durchgehend nach der Gesamtzeit
+    // (y50 legt alle Blöcke auf den Atemtakt), also ohne Neustart oder Pause bei Übergängen.
+    const br = ro.breath, ph = (done % br) / br, inh = ph < 0.45, k = inh ? ph / 0.45 : 1 - (ph - 0.45) / 0.55;
+    const bs = (0.55 + 0.45 * k).toFixed(2);
+    $('breathDot').style.setProperty('--bs', bs); $('fig').style.setProperty('--bs', bs); $('breathTxt').textContent = inh ? 'ein' : 'aus';
+    $('breathDot').dataset.b = inh ? 'in' : 'out';
     // Sprachhinweise nach Zeit abarbeiten
     while (fired < b.cues.length && b.cues[fired].t <= s.elapsed) {
       const c = b.cues[fired++];
@@ -2677,10 +2689,18 @@ App.YSelfTest = (function () {
         check('Ablauf ' + r.id + ' (' + g + '): Blöcke und Sprachhinweise gültig', !bad.length);
       });
     });
+    /* Atemtakt durchgehend: jeder Block beginnt auf einem vollen Atemzug (halbe Flow-Bewegungen auf einem halben) */
+    const offBeat = [];
+    [4, 5, 7].forEach(br => D.ROUTINES.concat(['hund', 'krieger1', 'kraehe'].map(id => App.YPractice.build(id, { breaths: 6 }))).forEach(r => {
+      const fl = App.YFlow.build(r, { breath: br, guide: 'voll', watch: true }); let t = 0;
+      fl.blocks.forEach(b => { const s = fl.steps[b.step], hm = b.kind === 'move' && s && s.b === 0 && ((s.m || 0.5) * 2) % 2 === 1, u = hm ? br / 2 : br;
+        if (Math.abs(t / u - Math.round(t / u)) > 0.01) offBeat.push(r.id + '@' + br + 's#' + b.step); t += b.duration; });
+    }));
+    check('Atemtakt: alle Abschnitte beginnen im Takt (Anzeige läuft durch)', !offBeat.length, offBeat.slice(0, 5).join());
     const f = App.YFlow.build(D.ROUTINES[0], { guide: 'voll', knee: true, wrist: true });
     check('Flow: Sprachhinweise vorhanden (voll)', f.blocks.reduce((a, b) => a + b.cues.length, 0) > 40);
     check('Flow: still = keine Sprache', App.YFlow.build(D.ROUTINES[0], { guide: 'still' }).blocks.every(b => !b.cues.length));
-    const tm = App.Timer(f.blocks.slice(0, 3), {}); tm.advance(0); tm.advance(13);
+    const tm = App.Timer(f.blocks.slice(0, 3), {}); tm.advance(0); tm.advance(f.blocks[0].duration + 0.5);
     check('Timer läuft über Yoga-Blöcke', tm.state().index >= 1);
     /* Probeübung je Haltung: Daten vollständig, Weg hinein endet in der Haltung, Ansagen überschneiden sich nicht */
     const prBad = D.POSES.filter(p => { const q = p.practice; return !q || !D.byId[q.start] || !q.in.length || q.in[q.in.length - 1][0] !== p.id || !q.out.length || [q.start, 'berg', 'kind', 'savasana'].indexOf(q.out[q.out.length - 1][0]) < 0 || !(q.watch && q.watch.length) || q.in.concat(q.out).some(e => !D.byId[e[0]] || !e[1]); }).map(p => p.id);
