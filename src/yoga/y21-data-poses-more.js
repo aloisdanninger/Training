@@ -84,7 +84,7 @@
       mistakes: ['Fuß drückt gegen das Knie', 'Hüfte schiebt zur Seite', 'Standbein durchgedrückt'], easy: 'Fuß am Knöchel, Zehen am Boden; an der Wand abstützen.',
       say: 'Baum. Verlagere das Gewicht auf ein Bein und setze den anderen Fuß innen an Wade oder Oberschenkel, nicht ans Knie. Das Knie zeigt zur Seite. Die Hände kommen vor der Brust zusammen.',
       tips: [[2, 'Der Blick ruht auf einem festen Punkt. Wackeln gehört dazu.'], [4, 'Drück den Fuß und das Bein sanft gegeneinander. Wachse nach oben.']],
-      pose: P(0, { r: [180, 180], l: [150, 300], f: 180, lz: [27, 2], a: [172, 28], hd: 2, az: [12, 1.7], touch: ['feet', 'heels'], pin: 'hip', px: 0 }), view2: 'front', stretch: ['hips'] },
+      pose: P(0, { r: [180, 180], rz: [6, 6], l: [150, 300], f: 180, lz: [27, 2], a: [172, 28], hd: 2, az: [12, 1.7], touch: ['feet', 'heels'], pin: 'hip', px: 0 }), view2: 'front', stretch: ['hips'] },
 
     /* ---------------------------- Sitzen ---------------------------- */
     { id: 'schneidersitz', prev: 'savasana', de: 'Bequemer Sitz', sa: 'Sukhasana', tags: ['boden', 'sitzen', 'atem'],

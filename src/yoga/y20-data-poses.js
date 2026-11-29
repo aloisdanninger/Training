@@ -120,7 +120,7 @@ App.YData = (function () {
       mistakes: ['Kopf zieht nach vorn'], easy: 'Nur ein Knie zur Brust ziehen.',
       say: 'Leg dich auf den Rücken. Zieh beide Knie zur Brust und umfasse sie mit den Händen. Der Nacken bleibt lang.',
       tips: [[2, 'Mit dem Ausatmen sanft die Knie näher heranziehen.'], [4, 'Spüre, wie sich der untere Rücken auf der Matte ausbreitet.']],
-      pose: P(270, { l: [330, 170], a: [60, 100], hd: 277, az: [11, 8], touch: ['head', 'hip'], pin: 'hip', px: 0 }), stretch: ['lowback', 'hips'] },
+      pose: P(270, { l: [330, 105], a: [60, 100], hd: 277, az: [11, 8], touch: ['head', 'hip'], pin: 'hip', px: 0 }), stretch: ['lowback', 'hips'] },
 
     { id: 'bruecke', prev: 'savasana', de: 'Schulterbrücke', sa: 'Setu Bandhasana', tags: ['boden', 'rueckbeuge'],
       effect: 'Kräftigt Gesäß und Rücken, öffnet Hüftbeuger und Brust',

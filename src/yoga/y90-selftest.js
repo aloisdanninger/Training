@@ -78,7 +78,7 @@ App.YSelfTest = (function () {
     /* Übergänge anatomisch: aufgestützte Hände/Füße rutschen nicht, Figur sinkt nicht in den Boden */
     const FY = 100, pc = {}, plc = id => pc[id] || (pc[id] = { q: D.byId[id].resolved, off: Y.place(D.byId[id].resolved, FY).off });
     const wp = (j, off, side, w) => { const p = w === 'arm' ? j[side].arm[2] : w === 'toe' ? j[side].leg[3] : j[side].leg[2]; return [p[0] + off[0], p[1] + off[1]]; };
-    const pairs = {}; D.ROUTINES.forEach(r => r.steps.forEach((s, i) => { const n = r.steps[i + 1]; if (n && n.p !== s.p) pairs[s.p + '>' + n.p] = [s.p, n.p]; }));
+    const pairs = {}; D.ROUTINES.concat(D.POSES.map(p => App.YPractice.build(p.id, { breaths: 6 }))).forEach(r => r.steps.forEach((s, i) => { const n = r.steps[i + 1]; if (n && n.p !== s.p) pairs[s.p + '>' + n.p] = [s.p, n.p]; }));
     const slip = [], sink = [];
     Object.keys(pairs).forEach(key => {
       const A = plc(pairs[key][0]), Bp = plc(pairs[key][1]), ja = Y.joints(A.q), jb = Y.joints(Bp.q);
@@ -93,6 +93,30 @@ App.YSelfTest = (function () {
         }));
       }
     });
+    /* Gelenkgrenzen: Haltungen und alle Zwischenbilder bleiben im anatomischen Bereich, kein Gelenk springt/dreht durch */
+    const JN = { knee: ['l', 1], hip: ['l', 0], foot: ['l', 2], head: null }, lim = [], jump = [];
+    const outside = (q, tag) => { const ja = Y.jointAngles(q); Object.keys(JN).forEach(n => {
+      const vals = JN[n] ? [ja.l[JN[n][1]], ja.r[JN[n][1]]] : [ja.head];
+      vals.forEach(x => { if (x < Y.JR[n][0] - 0.5 || x > Y.JR[n][1] + 0.5) lim.push(tag + ' ' + n + ' ' + x.toFixed(0)); }); }); };
+    D.POSES.forEach(p => outside(p.resolved, p.id));
+    check('Haltungen: Gelenkwinkel im anatomischen Bereich', !lim.length, lim.slice(0, 8).join(', '));
+    lim.length = 0;
+    /* Gelenkwinkel liegen in Fenstern ohne die unmögliche Richtung: Dreht ein Gelenk durch, springt der Wert um ~360° */
+    const JNAMES = ['Rumpf', 'Hüfte', 'Knie', 'Fuß', 'Hüfte fern', 'Knie fern', 'Fuß fern', 'Schulter', 'Ellbogen', 'Schulter fern', 'Ellbogen fern', 'Kopf'];
+    const absA = q => { const j = Y.jointAngles(q); return [((q.t % 360) + 360) % 360].concat(j.l, j.r, j.a, j.b, [j.head]); };
+    Object.keys(pairs).forEach(key => {
+      const A = plc(pairs[key][0]), Bp = plc(pairs[key][1]); let prev = absA(A.q);
+      for (let k = 0.1; k < 1.05; k += 0.1) {
+        const q = k > 0.99 ? Bp.q : Y.blend(A, Bp, k, FY).q, cur = absA(q);
+        if (k < 0.99) outside(q, key + '@' + k.toFixed(1));
+        /* Rumpf und Schultern (Kugelgelenk, kann über Kopf/hinten herum) kreisförmig, die übrigen Gelenke im Fenster */
+        const dd = cur.map((x, i) => [1, 2, 3, 4, 5, 6, 8, 10, 11].indexOf(i) >= 0 ? Math.abs(x - prev[i]) : Math.abs(((x - prev[i]) % 360 + 540) % 360 - 180)), mx = Math.max.apply(null, dd);
+        if (mx > 70) jump.push(key + '@' + k.toFixed(1) + ' ' + JNAMES[dd.indexOf(mx)] + ' ' + prev[dd.indexOf(mx)].toFixed(0) + '→' + cur[dd.indexOf(mx)].toFixed(0));
+        prev = cur;
+      }
+    });
+    check('Übergänge: Gelenke bleiben im anatomischen Bereich (Knie, Hüfte, Fuß, Kopf)', !lim.length, [...new Set(lim)].slice(0, 8).join(', '));
+    check('Übergänge: kein Glied springt oder dreht durch (≤ 60° je Zehntel)', !jump.length, jump.slice(0, 8).join(', '));
     const must = ['hund>brett', 'brett>chaturanga', 'chaturanga>kobra'].filter(k => pairs[k]);
     check('Übergänge: aufgestützte Hände/Füße bleiben stehen (u. a. Brett → Tiefes Brett → Kobra)', must.length && !slip.length, [...new Set(slip)].slice(0, 6).join(', ') || must.join(' '));
     check('Übergänge: Figur sinkt nicht in den Boden', !sink.length, [...new Set(sink)].slice(0, 6).join(', '));
@@ -114,7 +138,9 @@ App.YSelfTest = (function () {
   function transitions() {
     ['home', 'train', 'done'].forEach(k => { document.getElementById(k).hidden = true; });
     const root = document.createElement('main'); root.className = 'screen wide'; document.body.appendChild(root);
-    [['hund', 'brett'], ['brett', 'chaturanga'], ['chaturanga', 'kobra'], ['kobra', 'hund'], ['berg', 'baum'], ['vorbeuge', 'ausfall-haende']].forEach(pr => {
+    const list = [['hund', 'brett'], ['brett', 'chaturanga'], ['chaturanga', 'kobra'], ['kobra', 'hund'], ['berg', 'baum'], ['drehsitz', 'bruecke'],
+      ['tisch', 'bauchlage'], ['bauchlage', 'heuschrecke'], ['savasana', 'kind'], ['knie-brust', 'bruecke'], ['heuschrecke', 'kind'], ['tisch', 'delfin'], ['pflug', 'savasana'], ['vorbeuge', 'ausfall-haende']];
+    list.forEach(pr => {
       const row = document.createElement('div'); row.style.cssText = 'display:grid;grid-template-columns:repeat(5,1fr);gap:4px'; root.appendChild(row);
       [0, 0.25, 0.5, 0.75, 1].forEach(k => {
         const c = document.createElement('div'); c.className = 'gcell'; c.innerHTML = '<svg viewBox="0 0 300 190"></svg><b>' + pr.join('→') + ' ' + k + '</b>'; row.appendChild(c);

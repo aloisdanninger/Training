@@ -115,22 +115,81 @@ App.YPose = (function () {
     return j;
   }
 
-  /** Interpolation zweier aufgelöster Posen (k = 0..1). Winkel werden linear gemischt. */
+  /** Gelenkwinkel (relativ zum übergeordneten Glied), jeweils in ein Fenster gelegt, das den anatomischen Bereich
+      enthält und die unmögliche Richtung ausspart: Gemischt wird nur innerhalb des Fensters -> kein Gelenk dreht
+      „durch“ (Knie nicht nach vorn überstreckt, Hüfte nicht durch die Überstreckung, Rumpf den kurzen Weg).
+      Hüfte = Oberschenkel − Rumpf (0 = Bein am Bauch, 180 = gestreckt), Knie = Unterschenkel − Oberschenkel (0 = gestreckt,
+      + = gebeugt), Fuß = Fuß − Unterschenkel, Schulter = Oberarm − oberer Rücken (0 = Arm über Kopf, 180 = hängend),
+      Ellbogen = Oberarm − Unterarm, Kopf = Kopf − oberer Rücken. */
+  const wrap = (x, lo) => x - 360 * Math.floor((x - lo) / 360);   // -> [lo, lo + 360)
+  const JW = { hip: -70, knee: -60, foot: -210, sh: -100, el: -90, head: -180 };
+  const JR = { hip: [-60, 265], knee: [-12, 177], foot: [-195, 50], el: [-25, 175], head: [-95, 110] };
+  function jointAngles(q) {
+    const up = q.t + (q.c || 0), hd = q.hd == null ? up : q.hd;
+    const leg = (L, f) => [wrap(L[0] - q.t, JW.hip), wrap(L[1] - L[0], JW.knee), wrap(f - L[1], JW.foot)];
+    const arm = A => [wrap(A[0] - up, JW.sh), wrap(A[0] - A[1], JW.el)];
+    return { head: wrap(hd - up, JW.head), l: leg(q.l, footOf(q, 'near')), r: leg(q.r, footOf(q, 'far')), a: arm(q.a), b: arm(q.b) };
+  }
+  /** Drehweg des Rumpfs: der kurze Weg – außer er führt kopfüber (180°), ohne dass eine der Haltungen umgekehrt ist
+      (Rückenlage -> Kind: erst aufsetzen, dann vorbeugen; nicht durch den Kopfstand). */
+  function trunkTurn(A, B2) {
+    const d = wrap(B2.t - A.t, -180), inv = x => Math.abs(wrap(x, 0) - 180) < 45;
+    if (inv(A.t) || inv(B2.t)) return d;
+    const thru = dd => { const s = wrap(180 - A.t, 0); return dd > 0 ? s < dd : 360 - s < -dd; };   // erreicht der Weg 180°?
+    return thru(d) && !thru(d - 360 * Math.sign(d)) ? d - 360 * Math.sign(d) : d;
+  }
+  /** Interpolation zweier aufgelöster Posen (k = 0..1): Rumpf ohne Kopfüber-Umweg, alle Glieder in Gelenkwinkeln. */
   function mix(A, B2, k) {
-    const m = (x, y) => lerp2(x, y, k), hdOf = q => q.hd == null ? q.t + q.c : q.hd;
-    const o = { t: lerp(A.t, B2.t, k), c: lerp(A.c, B2.c, k), hd: lerp(hdOf(A), hdOf(B2), k),
-      a: m(A.a, B2.a), b: m(A.b, B2.b), l: m(A.l, B2.l), r: m(A.r, B2.r),
+    const m = (x, y) => lerp2(x, y, k), ja = jointAngles(A), jb = jointAngles(B2), J = (s, i) => lerp(ja[s][i], jb[s][i], k);
+    const t = A.t + trunkTurn(A, B2) * k, c = lerp(A.c || 0, B2.c || 0, k), up = t + c;
+    const leg = s => { const th = t + J(s, 0), sh = th + J(s, 1); return { L: [th, sh], f: sh + J(s, 2) }; };
+    const arm = s => { const u = up + J(s, 0); return [u, u - J(s, 1)]; };
+    const L = leg('l'), Rr = leg('r');
+    const o = { t: t, c: c, hd: up + lerp(ja.head, jb.head, k),
+      a: arm('a'), b: arm('b'), l: L.L, r: Rr.L, f: L.f, g: Rr.f,
       az: m(A.az, B2.az), bz: m(A.bz, B2.bz), lz: m(A.lz, B2.lz), rz: m(A.rz, B2.rz), fo: lerp(A.fo || 0, B2.fo || 0, k),
-      ty: lerp(A.ty || 0, B2.ty || 0, k), py: lerp(A.py || 0, B2.py || 0, k), hy: lerp(A.hy || 0, B2.hy || 0, k),
-      f: lerp(footOf(A, 'near'), footOf(B2, 'near'), k), g: lerp(footOf(A, 'far'), footOf(B2, 'far'), k) };
+      ty: lerp(A.ty || 0, B2.ty || 0, k), py: lerp(A.py || 0, B2.py || 0, k), hy: lerp(A.hy || 0, B2.hy || 0, k) };
     if (A.hn != null || B2.hn != null) o.hnMix = [A.hn, B2.hn, k];
     return o;
   }
   /** Übergang mit Bodenverankerung: Hände und Füße, die in BEIDEN Haltungen am Boden sind, bleiben stehen
       (oder werden mit kleinem Bogen umgesetzt, wenn sie sich verschieben); Arme und Beine folgen per IK.
       Das Becken wandert linear zwischen beiden Platzierungen. A/B: {q, off} (aus place), Rückgabe {q, off}. */
-  function blend(A, B2, k, floorY) {
-    const q = mix(A.q, B2.q, k), off = lerp2(A.off, B2.off, k);
+  /** Weg der Arme: Würde ein Arm beim Mischen durch den Boden schwingen (Bauchlage: Hände unter der Stirn -> neben dem
+      Körper), wird er seitlich abgespreizt (über den Boden geführt) – die Schulter kann nicht hinten herum überstrecken.
+      Gewählt einmal je Übergang (gleich für alle k -> kein Springen). Rückgabe: zusätzlicher Seitenabstand je Arm. */
+  const sideCache = new WeakMap();
+  const spread = (q, sd, k) => { ['a', 'b'].forEach(s => { const w = sd[s] * Math.sin(Math.PI * k), z = s === 'a' ? 'az' : 'bz'; if (w) q[z] = [q[z][0] + w * 0.6, q[z][1] + w]; }); return q; };
+  function armSide(A, B2, floorY) {
+    let m = sideCache.get(A.q); if (!m) sideCache.set(A.q, m = new Map());
+    const key = B2.q; if (m.has(key)) return m.get(key);
+    const pen = (sd, s) => [0.2, 0.4, 0.6, 0.8].reduce((sum, ks) => {
+      const j = joints(spread(mix(A.q, B2.q, ks), sd, ks)), oy = lerp(A.off[1], B2.off[1], ks), arm = j[s === 'a' ? 'near' : 'far'].arm;
+      return sum + Math.max(0, arm[2][1] + oy + RAD.wrist - floorY - 2) + Math.max(0, arm[1][1] + oy + RAD.elbow - floorY - 2);
+    }, 0);
+    const out = { a: 0, b: 0 };
+    ['a', 'b'].forEach(s => {
+      let bestP = pen(out, s);
+      if (bestP > 8) [20, 35, 50].some(w => { const p = pen(Object.assign({}, out, { [s]: w }), s); if (p < bestP) { out[s] = w; bestP = p; } return p < 4; });
+    });
+    m.set(key, out);
+    return out;
+  }
+  /** Rumpfkorrektur der geschlossenen Kette, einmal je Übergang von k = 0 bis 1 stetig verfolgt (21 Stützstellen). */
+  const chainCache = new WeakMap();
+  function chainDt(A, B2, floorY, k) {
+    let m = chainCache.get(A.q); if (!m) chainCache.set(A.q, m = new Map());
+    let tab = m.get(B2.q);
+    if (!tab) {
+      const tr = { prev: null }; tab = [];
+      for (let i = 0; i <= 20; i++) { tr.dt = 0; blend(A, B2, i / 20, floorY, tr); tab.push(tr.dt); }
+      m.set(B2.q, tab);
+    }
+    const x = Math.max(0, Math.min(20, k * 20)), i = Math.min(19, Math.floor(x));
+    return lerp(tab[i], tab[i + 1], x - i);
+  }
+  function blend(A, B2, k, floorY, track) {
+    const q = spread(mix(A.q, B2.q, k), armSide(A, B2, floorY), k), off = lerp2(A.off, B2.off, k);
     const ja = joints(A.q), jb = joints(B2.q), PI = Math.PI;
     const down = (p, r, o) => floorY - (p[1] + o[1] + r) < 2.5;
     const target = (pa, pb) => {   // Weltpunkt -> relativ zum gemischten Becken; Umsetzen mit kleinem Bogen
@@ -139,7 +198,17 @@ App.YPose = (function () {
       return [t[0] - off[0], t[1] - off[1]];
     };
     const near = (x, y) => Math.abs(((x - y) % 360 + 540) % 360 - 180);
-    const pick = (d, L1, L2, want) => { const s1 = ik(d, 1, L1, L2), s2 = ik(d, -1, L1, L2); return near(s1[0], want[0]) + near(s1[1], want[1]) <= near(s2[0], want[0]) + near(s2[1], want[1]) ? s1 : s2; };
+    /* IK-Lösung wählen: anatomisch möglich (Knie/Ellbogen beugen nur in eine Richtung), sonst die näher an der Mischung */
+    const bad = (s, w) => { const x = w === 'knee' ? wrap(s[1] - s[0], JW.knee) : wrap(s[0] - s[1], JW.el), r = JR[w]; return x < r[0] || x > r[1] ? 1000 : 0; };
+    /* Maß: Abstand des Ellbogens/Knies zur Lage in der Mischung (stetig, auch wenn der gemischte Winkel über die volle Beuge läuft) */
+    /* sg: bevorzugte Beugerichtung (Vorzeichen des Gelenkwinkels) – verhindert, dass der Ellbogen mitten im Übergang umklappt */
+    const pick = (d, L1, L2, want, w, sg) => {
+      const e0 = v(want[0], L1), s1 = ik(d, 1, L1, L2), s2 = ik(d, -1, L1, L2);
+      const sgn = s => { const x = wrap(s[0] - s[1], -180); return Math.abs(x) < 8 || Math.abs(x) > 172 ? 0 : Math.sign(x); };
+      const sc = s => { const e = v(s[0], L1); return Math.hypot(e[0] - e0[0], e[1] - e0[1]) + (w ? bad(s, w) : 0) + (sg && sgn(s) === -sg ? 500 : 0); };
+      const r = sc(s1) <= sc(s2) ? s1 : s2;
+      return [want[0] + wrap(r[0] - want[0], -180), want[1] + wrap(r[1] - want[1], -180)];   // nahe an der Mischung bleiben (kein Sprung um 360°)
+    };
     const jt = trunkAndLegs(q), legs = [];
     const st = [['near', 'l'], ['far', 'r']].map(o => {
       const La = ja[o[0]].leg, Lb = jb[o[0]].leg;
@@ -149,6 +218,9 @@ App.YPose = (function () {
       const dist = i => Math.hypot(La[i][0] + A.off[0] - Lb[i][0] - B2.off[0], La[i][1] + A.off[1] - Lb[i][1] - B2.off[1]);
       const ok = i => down(La[i], i === 2 ? RAD.ankle : RAD.toe, A.off) && down(Lb[i], i === 2 ? RAD.ankle : RAD.toe, B2.off);
       if (ok(3) && (!ok(2) || dist(3) < dist(2))) s.ix = 3;
+      /* Weiter Weg (Pflug -> Rückenlage: Zehen hinter dem Kopf -> vorn): Bein schwingt frei durch die Luft, nicht über den Boden */
+      const side = (L, o2) => L[s.ix][0] + o2[0] - (L[0][0] + o2[0]);   // Fuß vor (+) oder hinter (−) dem Hüftgelenk
+      if (s.onA && s.onB && dist(s.ix) > 0.6 * (B.thigh + B.shin) && side(La, A.off) * side(Lb, B2.off) < 0 && Math.abs(side(La, A.off)) > 15 && Math.abs(side(Lb, B2.off)) > 15) s.onA = s.onB = false;
       return s;
     });
     /* Becken schwenkt auf einem Bogen um die stehenden Füße (Abstand und Winkel gemischt, nicht die Gerade):
@@ -162,7 +234,10 @@ App.YPose = (function () {
       const ang = aa + da * k, rad = lerp(Math.hypot(A.off[0] - pa[0], A.off[1] - pa[1]), Math.hypot(B2.off[0] - pb[0], B2.off[1] - pb[1]), k), c = lerp2(pa, pb, k);
       off[0] = c[0] + Math.cos(ang) * rad; off[1] = c[1] + Math.sin(ang) * rad;
     }
-    const armDown = s => down(ja[s].arm[2], RAD.wrist, A.off) && down(jb[s].arm[2], RAD.wrist, B2.off);
+    /* Hand, die weit von hinter nach vor die Schulter wandert (Heuschrecke -> Kind), wird frei umgesetzt, nicht über den Boden geführt */
+    const swingArm = s => { const sx = jj => jj[s].arm[2][0] - jj[s].arm[0][0], a = sx(ja), b = sx(jb);   // Hand vor (+) / hinter (−) der Schulter
+      return a * b < 0 && Math.abs(a) > 10 && Math.abs(b) > 10 && Math.abs(a - b) > 0.6 * (B.upperArm + B.foreArm); };
+    const armDown = s => down(ja[s].arm[2], RAD.wrist, A.off) && down(jb[s].arm[2], RAD.wrist, B2.off) && !swingArm(s);
     let anchored = st.some(s => s.onA && s.onB) || armDown('near') || armDown('far');
     /* Geschlossene Kette (Hände UND Füße stehen): Rumpfwinkel so wählen, dass der Abstand Schulter–Hand dem gemischten
        Abstand beider Haltungen entspricht – sonst knicken die Ellbogen ein, wenn das Becken um die Füße schwenkt */
@@ -171,12 +246,18 @@ App.YPose = (function () {
       const want = lerp(sd(ja, A.q), sd(jb, B2.q), k);
       const hw = lerp2(add(ja.near.arm[2], A.off), add(jb.near.arm[2], B2.off), k);
       const t0 = q.t, hd0 = q.hd;
-      let best = t0, bestE = 1e9;
+      /* Das Fehlerminimum, das dem gemischten Winkel am nächsten liegt (nicht das globale) – sonst springt der Rumpf zwischen zwei Lösungen */
+      const errs = [];
       for (let dt = -70; dt <= 70; dt += 1) {
         q.t = t0 + dt;
-        const S = shoulder(trunkAndLegs(q), q, 1).p, e = Math.abs(Math.hypot(hw[0] - off[0] - S[0], hw[1] - off[1] - S[1]) - want) + Math.abs(dt) * 0.02;
-        if (e < bestE) { bestE = e; best = q.t; }
+        const S = shoulder(trunkAndLegs(q), q, 1).p;
+        errs.push(Math.abs(Math.hypot(hw[0] - off[0] - S[0], hw[1] - off[1] - S[1]) - want));
       }
+      /* Bezug: beim Verfolgen der vorige Rumpfwinkel, sonst der einmal je Übergang stetig verfolgte Verlauf (Tabelle) */
+      const ref = t0 + (track ? (track.prev == null ? 0 : track.prev) : chainDt(A, B2, floorY, k));
+      let best = t0, bd = 1e9;
+      errs.forEach((e, i) => { const tt = t0 + i - 70; if ((i === 0 || e <= errs[i - 1]) && (i === errs.length - 1 || e <= errs[i + 1]) && Math.abs(tt - ref) < bd) { bd = Math.abs(tt - ref); best = tt; } });
+      if (track) { track.prev = best - t0; track.dt = best - t0; }
       q.t = best; q.hd = hd0 + (best - t0);
     }
     /* Standbein (beidseitig am Boden) bleibt stehen; Spielbein (nur einseitig am Boden) hebt bzw. setzt mit Bogen auf,
@@ -185,7 +266,7 @@ App.YPose = (function () {
       if (!(s.onA && s.onB) && !(anchored && (s.onA || s.onB))) return;
       const o = s.o, L = jt[o[0]].leg, H = L[0], Z = jt[o[0]].legZ, T = target(s.La[s.ix], s.Lb[s.ix]);
       const t = [T[0] - (L[s.ix][0] - L[2][0]), T[1] - (L[s.ix][1] - L[2][1])];   // Knöchelziel aus Anker und gemischter Fußstellung
-      q[o[1]] = pick([t[0] - H[0], t[1] - H[1]], segLen(B.thigh, Z[1] - Z[0]), segLen(B.shin, Z[2] - Z[1]), q[o[1]]);
+      q[o[1]] = pick([t[0] - H[0], t[1] - H[1]], segLen(B.thigh, Z[1] - Z[0]), segLen(B.shin, Z[2] - Z[1]), q[o[1]], 'knee');
       if (s.onA && s.onB) legs.push([o[0], t]);
     });
     if (legs.length) {   // Bein reicht nicht ganz (z. B. gestrecktes Standbein): Becken folgt dem Fuß statt umgekehrt
@@ -198,9 +279,14 @@ App.YPose = (function () {
       const Ha = ja[o[0]].arm[2], Hb = jb[o[0]].arm[2];
       const dA = down(Ha, RAD.wrist, A.off), dB = down(Hb, RAD.wrist, B2.off);
       const nearFloor = (p, o2) => floorY - (p[1] + o2[1]) < 30;   // Hand wird aus geringer Höhe aufgesetzt / abgehoben
-      if (!(dA && dB) && !(anchored && (dA && nearFloor(Hb, B2.off) || dB && nearFloor(Ha, A.off)))) return;
+      if (!(dA && dB) && !(anchored && (dA && nearFloor(Hb, B2.off) || dB && nearFloor(Ha, A.off))) || swingArm(o[0])) return;
+      const ea = wrap(A.q[o[2]][0] - A.q[o[2]][1], JW.el), eb = wrap(B2.q[o[2]][0] - B2.q[o[2]][1], JW.el);
+      /* Ganz gefalteter Arm (Hände unter der Stirn) stützt nicht: Arm folgt der Mischung statt der IK (IK klappt sonst den Oberarm um) */
+      if (Math.abs(wrap(ea, -180)) > 130 || Math.abs(wrap(eb, -180)) > 130) return;
       const S = shoulder(jl, q, o[1]), t = target(Ha, Hb);
-      q[o[2]] = pick([t[0] - S.p[0], t[1] - S.p[1]], S.L1, S.L2, q[o[2]]);
+      /* Beugerichtung aus den Haltungen (deutlich gebeugt), sonst natürliche Beuge (+, Ellbogen nach hinten) */
+      const sg = Math.abs(ea) > 15 && Math.abs(eb) > 15 ? Math.sign(k < 0.5 ? ea : eb) : Math.abs(ea) > 15 ? Math.sign(ea) : Math.abs(eb) > 15 ? Math.sign(eb) : 1;
+      q[o[2]] = pick([t[0] - S.p[0], t[1] - S.p[1]], S.L1, S.L2, q[o[2]], null, sg);
       anchored = true;
     });
     const low = lowest(joints(q));
@@ -252,5 +338,5 @@ App.YPose = (function () {
     return probs;
   }
 
-  return { P: P, resolve: resolve, joints: joints, mix: mix, blend: blend, place: place, check: check, bodyPoints: bodyPoints, lowest: lowest, footOf: footOf, lateral: lateral, ik: ik, shoulder: shoulder, RAD: RAD, SH: SH, HP: HP, v: v };
+  return { P: P, resolve: resolve, joints: joints, mix: mix, jointAngles: jointAngles, JR: JR, blend: blend, place: place, check: check, bodyPoints: bodyPoints, lowest: lowest, footOf: footOf, lateral: lateral, ik: ik, shoulder: shoulder, RAD: RAD, SH: SH, HP: HP, v: v };
 })();
