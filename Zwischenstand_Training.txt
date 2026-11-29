@@ -171,4 +171,13 @@ Animationsstil (Strichfigur / Yoga-Stil)
 - 29.11.2026: alle Übungen, Dehnungen und Faszienrollen-Übungen im 3D-Stil durchgesehen und korrigiert
   (u. a. Schrägliegestütz an Bank, Trizeps-Dip an Bank, Plank am Boden, Arnold mit Rotation, Face Pull, Upright Row,
   Copenhagen Plank mit Bank, Wadenheben mit Fersenhub, Kettlebell-Übungen beidhändig, Wand/Stuhl bei Dehnungen).
+- 29.11.2026 (2): Bodenübungen mit echten Bodenkontakten. Block am Ende von 46-anim3d-data.js mit Grundhaltungen
+  TISCH (Vierfüßler: Knie, Hände, Fußrücken auf der Matte, Hand-IK h), PU_UP/PU_DN (Liegestütz oben/unten), PRONE (Bauchlage:
+  Becken, Oberschenkel, Fußrücken liegen auf). Neu/korrigiert: Liegestütz-Varianten, Bird Dog, Cat-Cow (nur Wirbelsäule),
+  Child, Thread the Needle, Adductor Rock, Frog, Bear Crawl (Knie knapp über dem Boden), Mountain Climber, Seitstütz
+  (Unterarm auf der Matte, Frontansicht) und Reach Through, Y-Heben/Trizepsheben/Superman, Rückenstrecker jetzt in
+  Bauchlage (Text + Strichfigur angepasst), Trizepsdehnung (ca. 140° Ellbogenbeugung, Hilfshand am Ellbogen), Rotation
+  im Liegen (Arme in T am Boden, Knie sinken zur Seite), Brustöffner (Arme auf Schulterhöhe), Open Book (Seitenlage,
+  Arm öffnet seitlich, Inset von oben).
+- Prüfhilfe: App.AnimationYoga-Player hat gaps(k) = Bodenabstand je Körperpunkt im Bild k (0 = Kontakt).
 - 40-animation.js: createPlayer wählt je setExercise den Stil. Zubehör (Wand, Stufe, Stange, Gewichte, Seil, Faszienrolle) wird als 3D-Objekt gezeichnet; Frontalansicht = Oberkörper zum Betrachter gedreht.

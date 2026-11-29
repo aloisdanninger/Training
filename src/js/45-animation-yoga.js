@@ -250,12 +250,14 @@ App.AnimationYoga = (function () {
 
       const hm = y3.legend === false ? { hot: [], names: [] } : hotOf(e);
       ext = { linear: true, frame: frame, adjust: () => ({ off: cur.off, cx: cx }), parts: parts, decorate: decorate,
-        hot: hm.hot, names: hm.names, legend: e.category === 'stretch' ? 'Dehnung:' : e.category === 'foam' ? 'Rolle:' : 'Muskeln:' };
+        cur: () => cur, hot: hm.hot, names: hm.names, legend: e.category === 'stretch' ? 'Dehnung:' : e.category === 'foam' ? 'Rolle:' : 'Muskeln:' };
       render(0);
     }
 
     function render(p) { if (pl) pl.show(ids[0], ids[1], Math.max(0, Math.min(1, p)), ext); }
-    return { setExercise: setExercise, render: render };
+    /** Prüfhilfe (Selbsttest): Bodenabstand je Körperpunkt im Bild k (0..1). */
+    function gaps(k) { if (!ext) return null; ext.frame(k); const c = ext.adjust(), o = {}; Y.bodyPoints(ext.cur().j).forEach(b => { const g = F - (b.p[1] + c.off[1] + b.r); (o[b.name] = o[b.name] || []).push(Math.round(g * 10) / 10); }); return o; }
+    return { setExercise: setExercise, render: render, gaps: gaps };
   }
 
   return { createPlayer: createPlayer, hotOf: hotOf };

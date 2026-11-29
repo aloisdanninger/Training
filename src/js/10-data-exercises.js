@@ -114,8 +114,8 @@ App.Data.REFERENCE = [
       'Gegengleiches Strecken im Vierfüßlerstand.', 'Rücken bleibt gerade. Gegenüberliegenden Arm und Bein waagrecht strecken.',
       { a: Q, b: P(68, [90, 90], [185, 270], { b: [180, 180], r: [272, 272] }) }],
     ['rueckenstrecker', 'Rückenstrecker', 'core', 'Rücken', ['Rückenstrecker', 'Gesäß'], 2, ['Bank (optional)'],
-      'Oberkörper aus der Vorbeuge aufrichten.', 'Hüfte fixiert, Oberkörper bis zur Verlängerung der Beine heben, nicht überstrecken.',
-      { a: P(125, [140, 40], [190, 190]), b: P(25, [140, 40], [190, 190]) }],
+      'Oberkörper in Bauchlage anheben.', 'Bauchlage, Hände an den Schläfen, Becken und Beine bleiben auf der Matte. Oberkörper langsam anheben, Blick zum Boden, nicht überstrecken. Mit Bank: Hüfte auf dem Polster, Füße fixiert, aus der Vorbeuge bis zur Verlängerung der Beine aufrichten.',
+      { a: P(90, [100, 280], [270, 270]), b: P(76, [85, 265], [270, 270]) }],
     ['hip_extension', 'Hip Extension', 'core', 'Rücken', ['Gesäß', 'Rückenstrecker'], 1, [],
       'Beinstrecken nach hinten im Vierfüßlerstand.', 'Bein aus der Hüfte nach hinten oben strecken, Becken ruhig halten.',
       { a: Q, b: P(68, [180, 180], [185, 270], { r: [290, 285] }) }],
@@ -428,7 +428,7 @@ App.Data.REFERENCE = [
   });
 
   /* Material-Ergänzungen (zentral gepflegt, damit die Zeilen oben übersichtlich bleiben) */
-  const MAT = ['liegestuetz', 'enge_liegestuetz', 'plank', 'dead_bug', 'hollow_hold', 'bicycle_crunch', 'reverse_crunch', 'superman', 'bird_dog',
+  const MAT = ['liegestuetz', 'enge_liegestuetz', 'plank', 'dead_bug', 'hollow_hold', 'bicycle_crunch', 'reverse_crunch', 'superman', 'rueckenstrecker', 'bird_dog',
     'hip_extension', 'side_plank', 'russian_twist', 'side_plank_reach', 'hip_thrust', 'glute_bridge',
     'knie_liegestuetz', 'negativ_liegestuetz', 'floor_press', 'pullover', 'y_raise', 'crunch', 'slider_leg_curl', 'mountain_climber', 'shoulder_taps', 'burpee', 'inchworm',
     'liegestuetz_rotation', 'trizepsheben', 'scapular_pushup', 'push_up_plus', 'long_lever_plank', 'plank_walkout', 'bird_dog_row', 'copenhagen_plank', 'single_leg_glute_bridge', 'bear_crawl', 'lateral_bear_crawl', 'crab_walk'];
