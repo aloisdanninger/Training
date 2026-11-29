@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1795959094057,
+ "updatedAt": 1795962229206,
  "settings": {
   "areas": [
    "upper"
@@ -15,7 +15,9 @@
   "hiitWork": 30,
   "hiitRest": 15,
   "programType": "random",
-  "sound": false
+  "sound": false,
+  "yogaRoutine": "abend",
+  "yogaLength": "long"
  },
  "sessions": [
   {
