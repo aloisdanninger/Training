@@ -40,7 +40,8 @@ def main():
         out = ROOT / "tests" / "out"
         out.mkdir(exist_ok=True)
         shots = [("yoga-home", "", "700,1300"), ("yoga-poses", "#geom", "1100,3150"),
-                 ("yoga-poses2", "#geom2", "1100,3150"), ("yoga-poses3", "#geom3", "1100,3150")]
+                 ("yoga-poses2", "#geom2", "1100,3150"), ("yoga-poses3", "#geom3", "1100,3150"),
+                 ("yoga-trans", "#trans", "1600,1500")]
         for name, hash_, size in shots:
             run(["--window-size=" + size, "--virtual-time-budget=3000", "--screenshot=" + str(out / (name + ".png")), PAGE + hash_])
         print("Screenshots in", out)

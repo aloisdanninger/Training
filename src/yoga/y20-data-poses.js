@@ -94,7 +94,7 @@ App.YData = (function () {
       say: 'Mit dem Ausatmen die Zehen aufstellen und die Hüfte nach oben und hinten schieben. Die Knie dürfen gebeugt bleiben. Der Rücken ist lang.',
       tips: [[2, 'Drücke die Hände in die Matte und schiebe die Hüfte weit nach hinten oben.'], [4, 'Die Fersen strecken sich zum Boden, der Nacken ist locker.']],
       kneeHint: 'Knie leicht gebeugt lassen.', wristHint: 'Hände weit spreizen und den Druck über die Fingerspitzen verteilen.',
-      pose: P(147, { l: [198, 198], hd: 160, h: [30, 0, 1], az: [10, 9.5], touch: ['hands', 'feet'], pin: 'hand', px: 0 }), stretch: ['hamstrings', 'calves', 'shoulders'] },
+      pose: P(134, { l: [214, 214], hd: 147, h: [30, 0, 1], az: [10, 9.5], touch: ['hands', 'feet'], pin: 'hand', px: 0 }), stretch: ['hamstrings', 'calves', 'shoulders'] },
 
     { id: 'kind', prev: 'tisch', de: 'Kindhaltung', sa: 'Balasana', tags: ['vierfuss', 'ruhe'],
       effect: 'Entspannt Rücken und Hüften, beruhigt',

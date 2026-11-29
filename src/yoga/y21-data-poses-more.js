@@ -25,7 +25,7 @@
       say: 'Mit dem Ausatmen die Ellbogen nah am Körper beugen und gerade nach unten sinken.',
       tips: [[1, 'Die Ellbogen bleiben nah am Körper, der Bauch ist fest.']],
       kneeHint: 'Setze die Knie ab, bevor du nach unten sinkst.', wristHint: 'Lass die Knie am Boden und geh nur wenig tief.',
-      pose: P(78, { l: [258, 258], f: 168, h: [-15, 0, 1], hd: 84, az: [9, 9], touch: ['hands', 'feet'], pin: 'hand', px: 0 }), stretch: [] },
+      pose: P(78, { l: [258, 258], f: 168, h: [-9, 0, 1], hd: 84, az: [9, 9], touch: ['hands', 'feet'], pin: 'hand', px: 0 }), stretch: [] },
 
     { id: 'acht-punkte', prev: 'brett', de: 'Knie-Brust-Kinn', sa: 'Ashtanga Namaskara', tags: ['vierfuss'],
       effect: 'Sanfte Vorbereitung auf die Kobra, kräftigt die Arme',

@@ -6,6 +6,7 @@
 .ys-n1{stop-color:var(--yb-n1)}.ys-n2{stop-color:var(--yb-n2)}.ys-c1{stop-color:var(--yb-c1)}.ys-c2{stop-color:var(--yb-c2)}
 .ys-f1{stop-color:var(--yb-f1)}.ys-f2{stop-color:var(--yb-f2)}.ys-h1{stop-color:var(--yb-h1)}.ys-h2{stop-color:var(--yb-h2)}
 .y-p{stroke:var(--yb-line);stroke-width:1.5;stroke-opacity:.7;paint-order:stroke;stroke-linejoin:round}
+.y-p.y-fine{stroke-width:.6;stroke-opacity:.55}
 .y-hot{stroke:none;opacity:calc((var(--bs,1) - .55) * 1.1 + .2)}
 .y-eye{fill:var(--yb-line)}.y-hair{fill:var(--yb-hair);stroke:var(--yb-line);stroke-width:.8;paint-order:stroke}
 .y-vert{fill:var(--yb-vert);stroke:var(--yb-line);stroke-width:.6;opacity:.7}.y-vert.hot{fill:var(--yb-h1);stroke:var(--yb-h2)}

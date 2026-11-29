@@ -29,7 +29,8 @@ App.YAnim = (function () {
     back: ['torsoLow', 'torsoUp', 'spine'], lowback: ['torsoLow', 'spine'], spine: ['spine'],
     chest: ['torsoUp', 'chest', 'girdle'], belly: ['torsoLow', 'chest'], flanks: ['torsoLow', 'chest'],
     shoulders: ['girdle', 'nUA', 'fUA'], arms: ['nUA', 'fUA', 'nFA', 'fFA'],
-    hipflexor: ['fThigh', 'pelvis'], hipflexors: ['nThigh', 'fThigh', 'pelvis'], quads: ['nThigh', 'fThigh'], hips: ['pelvis'], neck: ['neck']
+    hipflexor: ['fThigh', 'pelvis'], hipflexors: ['nThigh', 'fThigh', 'pelvis'], quads: ['nThigh', 'fThigh'], hips: ['pelvis'], neck: ['neck'],
+    upperarms: ['nUA', 'fUA'], forearms: ['nFA', 'fFA'], upperback: ['torsoUp', 'girdle']
   };
   const LABEL = { hamstrings: 'Beinrückseiten', calves: 'Waden', legs: 'Beine', back: 'Rücken', lowback: 'unterer Rücken', spine: 'Wirbelsäule',
     chest: 'Brust', belly: 'Bauch', flanks: 'Flanken', shoulders: 'Schultern', arms: 'Arme', hipflexor: 'Hüftbeuger (hinteres Bein)',
@@ -89,10 +90,26 @@ App.YAnim = (function () {
       let hn = q.hn != null ? q.hn : auto;
       if (q.hnMix) hn = angLerp(q.hnMix[0] != null ? q.hnMix[0] : auto, q.hnMix[1] != null ? q.hnMix[1] : auto, q.hnMix[2]);
       const AZ = o[2].armZ, LZ = o[2].legZ, zE = AZ[1], zH = AZ[2];
-      const sh = W(A[0], AZ[0]), el2 = W(A[1], zE), wr = W(A[2], zH), kn = W(at(A[2], hn, 5.2), zH), tip = W(at(A[2], hn, 9), zH);
+      const sh = W(A[0], AZ[0]), el2 = W(A[1], zE), wr = W(A[2], zH);
       cap(s + 'UA', sh, el2, 4.1, 3.3, s); cap(s + 'FA', el2, wr, 3.3, RAD.wrist, s);
-      cap(s + 'Palm', wr, kn, 2.7, 2.5, s); cap(s + 'Fing', kn, tip, 2.2, 1.6, s);
-      ct(el2, RAD.elbow); ct(wr, RAD.wrist); ct(tip, 1.6);
+      /* Hand: breite Handfläche, vier Finger (in der Tiefe aufgefächert), Daumen zur Körpermitte;
+         beim Greifen (grab) zur Faust gekrümmt. Handflächenseite = hn + 90, flach am Boden: Finger liegen auf. */
+      const md = -sg, flat = clamp(1 - hgt / 5, 0, 1), fist = !q.hnMix && q.grab && q.grab[sg > 0 ? 0 : 1];
+      const pk = at(A[2], hn, 4.7), n0 = parts.length;
+      cap(s + 'Palm', wr, W(pk, zH), 2.8, 2.6, s);
+      cap(s + 'PalmW', W(at(A[2], hn, 3.2), zH + md * 1.5), W(at(A[2], hn, 3.8), zH - md * 1.6), 2.4, 2.3, s);
+      let mid = null;
+      [[1.65, 3.8], [0.55, 4.4], [-0.55, 4.1], [-1.6, 3.3]].forEach((fz, i) => {
+        const base = at(A[2], hn, 4.9 - Math.abs(fz[0]) * 0.3), z = zH + md * fz[0];
+        const tip = fist ? at(base, hn + 125, 2.7) : at(base, hn + 8 + 10 * flat, fz[1]);
+        const t3 = W(tip, z + (fist ? 0 : md * fz[0] * 0.35));
+        cap(s + 'Fing' + i, W(base, z), t3, 1.0, 0.78, s);
+        if (i === 1) mid = t3;
+      });
+      const tb = at(A[2], hn, 1.4), tt = fist ? at(pk, hn + 95, 1.2) : at(A[2], hn + 24 + 8 * flat, 5.3);
+      cap(s + 'Thumb', W(tb, zH + md * 1.9), W(tt, zH + md * (fist ? 1.4 : 3)), 1.35, 0.95, s);
+      parts.slice(n0).forEach(p => { p.fine = true; });   // Handteile mit feiner Kontur
+      ct(el2, RAD.elbow); ct(wr, RAD.wrist); ct(mid, 1);
       // Bein + Fuß
       const f = Y.footOf(q, o[3]), zK = LZ[1], zA = LZ[2], zT = LZ[3];
       const sole = at(L[2], f + 90, 1.1), heel = at(sole, f, -2.2), ball = at(sole, f, 7.4);
@@ -140,7 +157,7 @@ App.YAnim = (function () {
         const a = proj(pt.a), b = proj(pt.b), d = capPath(a, b, pt.r1, pt.r2), z = (a[2] + b[2]) / 2;
         pt.d = d; pt.z = z;
         if (pt.torso) { tD += d; if (pt.key !== 'girdle' && pt.key !== 'pelvis' && pt.key !== 'chest') { tz += z; tn++; } }
-        else add(pt.key, d, z, fillOf(pt.side));
+        else add(pt.key, d, z, pt.cls ? null : fillOf(pt.side), pt.cls || (pt.fine ? 'y-p y-fine' : null));
       });
       const torsoZ = tz / tn;
       add('torso', tD, torsoZ, fillOf('c'));
@@ -221,7 +238,7 @@ App.YAnim = (function () {
       el(lg, 'stop', { offset: 0, 'class': 'ys-' + o[1] + '1' }); el(lg, 'stop', { offset: 1, 'class': 'ys-' + o[1] + '2' });
     });
     const clip = el(el(defs, 'clipPath', { id: gid + '-clip' }), 'rect', { x: 6, y: 6, width: 100, height: 78, rx: 10 });
-    const proj = projector('main'), F = S.floorY, MW = 22, ZOOM = 1.18, VW = S.w / ZOOM, VH = S.h / ZOOM;
+    const proj = projector('main'), F = S.floorY, MW = 22, ZOOM = (opts && opts.zoom) || 1.18, VW = S.w / ZOOM, VH = S.h / ZOOM;
     const poly = (e, pts) => e.setAttribute('points', pts.map(p => { const s = proj(p); return f1(s[0]) + ',' + f1(s[1]); }).join(' '));
     /* Boden, Wand, Matte */
     const fg = el(defs, 'linearGradient', { id: gid + '-fl', x1: 0, y1: 0, x2: 0, y2: 1 });
@@ -257,11 +274,16 @@ App.YAnim = (function () {
 
     /** Zeichnet den Übergang von Haltung fromId nach toId (k = 0..1). */
     function show(fromId, toId, k, ext) {
-      const A = get(fromId), B = get(toId || fromId), e = ease(k == null ? 1 : k);
-      const q = e <= 0 ? A.q : e >= 1 ? B.q : Y.mix(A.q, B.q, e), j = Y.joints(q);
-      let off = [lerp(A.off[0], B.off[0], e), S.floorY - Y.lowest(j)], cx = lerp(A.cx, B.cx, e);
+      const A = get(fromId), B = get(toId || fromId), e = ext && ext.linear ? clamp(k, 0, 1) : ease(k == null ? 1 : k);
+      /* Zwischenbilder mit Bodenverankerung: aufgestützte Hände/Füße bleiben stehen, Glieder folgen per IK */
+      const bl = e > 0 && e < 1 && !(ext && ext.frame) ? Y.blend(A, B, e, S.floorY) : null;
+      let q = bl ? bl.q : e <= 0 ? A.q : e >= 1 ? B.q : Y.mix(A.q, B.q, e);
+      if (ext && ext.frame) q = ext.frame(e);
+      const j = Y.joints(q);
+      let off = bl ? bl.off : [lerp(A.off[0], B.off[0], e), S.floorY - Y.lowest(j)], cx = lerp(A.cx, B.cx, e);
       if (ext && ext.adjust) { const r = ext.adjust(q, j, off, e); off = r.off; if (r.cx != null) cx = r.cx; }
       const M = model(q, j, off), T = e < 0.5 ? A : B;
+      if (ext && ext.parts) ext.parts(M, q, j, off, e);
       /* Kamera folgt der Figur */
       const c = proj([cx, F, 0]), vx = c[0] - VW / 2, vy = c[1] - VH * 0.9;
       svg.setAttribute('viewBox', f1(vx) + ' ' + f1(vy) + ' ' + f1(VW) + ' ' + f1(VH));
@@ -273,14 +295,15 @@ App.YAnim = (function () {
       else { const wx = off[0] + j.hip[0] + wd; poly(gWall, [[wx, F + 2.5, -70], [wx, F - 115, -70], [wx, F - 115, -2], [wx, F + 2.5, -2]]); }
       /* gedehnte Region */
       const hot = {}, names = [];
-      T.stretch.forEach(r => { (REG[r] || []).forEach(p => { hot[p] = 1; }); if (LABEL[r]) names.push(LABEL[r]); });
+      (ext && ext.hot ? ext.hot : T.stretch).forEach(r => { (REG[r] || []).forEach(p => { hot[p] = 1; }); if (ext && ext.names) return; if (LABEL[r]) names.push(LABEL[r]); });
+      if (ext && ext.names) ext.names.forEach(n => names.push(n));
       mainView.draw(M, hot);
       if (ext && ext.decorate) { gProps.textContent = ''; gFront.textContent = ''; ext.decorate({ proj: proj, F: F, off: off, j: j, q: q, gProps: gProps, gFront: gFront, el: el, f1: f1, capPath: capPath, circPath: circPath, MW: MW }); }
       gLegend.style.display = names.length ? '' : 'none';
       /* Legende: große Schrift (kleine Handys), bei Bedarf umbrechen */
-      const lines = [], full = names.length ? 'Dehnung: ' + names.join(' · ') : '';
+      const lines = [], full = names.length ? ((ext && ext.legend) || 'Dehnung:') + ' ' + names.join(' · ') : '';
       if (full.length <= 30) lines.push(full);
-      else { let cur = 'Dehnung:'; names.forEach((n, i) => { const add = (i ? ' · ' : ' ') + n; if ((cur + add).length > 30 && i) { lines.push(cur); cur = n; } else cur += add; }); lines.push(cur); }
+      else { let cur = (ext && ext.legend) || 'Dehnung:'; names.forEach((n, i) => { const add = (i ? ' · ' : ' ') + n; if ((cur + add).length > 30 && i) { lines.push(cur); cur = n; } else cur += add; }); lines.push(cur); }
       if (legTxt._t !== lines.join('|')) {
         legTxt._t = lines.join('|'); legTxt.textContent = '';
         lines.forEach((t, i) => { const s = el(legTxt, 'tspan', { x: 20, dy: i ? 14 : 0 }); s.textContent = t; });

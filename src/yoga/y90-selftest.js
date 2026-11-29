@@ -75,6 +75,27 @@ App.YSelfTest = (function () {
     const pl = App.YAnim.createPlayer(document.createElementNS('http://www.w3.org/2000/svg', 'svg'));
     let ok = true; try { D.POSES.forEach(p => pl.show(p.prev || p.id, p.id, 0.5)); } catch (e) { ok = false; out.push('  ' + e.message); }
     check('Animation: Übergänge zeichnen ohne Fehler', ok);
+    /* Übergänge anatomisch: aufgestützte Hände/Füße rutschen nicht, Figur sinkt nicht in den Boden */
+    const FY = 100, pc = {}, plc = id => pc[id] || (pc[id] = { q: D.byId[id].resolved, off: Y.place(D.byId[id].resolved, FY).off });
+    const wp = (j, off, side, w) => { const p = w === 'arm' ? j[side].arm[2] : w === 'toe' ? j[side].leg[3] : j[side].leg[2]; return [p[0] + off[0], p[1] + off[1]]; };
+    const pairs = {}; D.ROUTINES.forEach(r => r.steps.forEach((s, i) => { const n = r.steps[i + 1]; if (n && n.p !== s.p) pairs[s.p + '>' + n.p] = [s.p, n.p]; }));
+    const slip = [], sink = [];
+    Object.keys(pairs).forEach(key => {
+      const A = plc(pairs[key][0]), Bp = plc(pairs[key][1]), ja = Y.joints(A.q), jb = Y.joints(Bp.q);
+      for (let k = 0.1; k < 0.95; k += 0.1) {
+        const r = Y.blend(A, Bp, k, FY), j = Y.joints(r.q);
+        if (Y.lowest(j) + r.off[1] > FY + 0.5) sink.push(key);
+        ['near', 'far'].forEach(sd => ['arm', 'leg', 'toe'].forEach(w => {
+          const a = wp(ja, A.off, sd, w), b = wp(jb, Bp.off, sd, w), rad = w === 'arm' ? 2.6 : w === 'toe' ? 2.1 : 3.2;
+          if (FY - (a[1] + rad) > 0.5 || FY - (b[1] + rad) > 0.5 || Math.hypot(b[0] - a[0], b[1] - a[1]) > 1) return;   // nur Kontakte, die stehen bleiben
+          const c = wp(j, r.off, sd, w);
+          if (Math.hypot(c[0] - a[0], c[1] - a[1]) > 2.5) slip.push(key + ' ' + w + '/' + sd + ' ' + k.toFixed(1));   // ≤ 2,5 ≈ Abrollen des Fußes
+        }));
+      }
+    });
+    const must = ['hund>brett', 'brett>chaturanga', 'chaturanga>kobra'].filter(k => pairs[k]);
+    check('Übergänge: aufgestützte Hände/Füße bleiben stehen (u. a. Brett → Tiefes Brett → Kobra)', must.length && !slip.length, [...new Set(slip)].slice(0, 6).join(', ') || must.join(' '));
+    check('Übergänge: Figur sinkt nicht in den Boden', !sink.length, [...new Set(sink)].slice(0, 6).join(', '));
 
     document.getElementById('selftest').textContent = out.join('\n'); document.getElementById('selftest').hidden = false;
     document.title = 'SELFTEST ' + (fails.length ? 'FAIL (' + fails.join('; ') + ')' : 'PASS');
@@ -89,5 +110,17 @@ App.YSelfTest = (function () {
       App.YAnim.createPlayer(c.querySelector('svg'), [p.id]).still(p.id);
     });
   }
-  return { run: run, gallery: gallery };
+  /** #trans: Bildstreifen kritischer Übergänge (je 5 Zwischenbilder) zur optischen Kontrolle. */
+  function transitions() {
+    ['home', 'train', 'done'].forEach(k => { document.getElementById(k).hidden = true; });
+    const root = document.createElement('main'); root.className = 'screen wide'; document.body.appendChild(root);
+    [['hund', 'brett'], ['brett', 'chaturanga'], ['chaturanga', 'kobra'], ['kobra', 'hund'], ['berg', 'baum'], ['vorbeuge', 'ausfall-haende']].forEach(pr => {
+      const row = document.createElement('div'); row.style.cssText = 'display:grid;grid-template-columns:repeat(5,1fr);gap:4px'; root.appendChild(row);
+      [0, 0.25, 0.5, 0.75, 1].forEach(k => {
+        const c = document.createElement('div'); c.className = 'gcell'; c.innerHTML = '<svg viewBox="0 0 300 190"></svg><b>' + pr.join('→') + ' ' + k + '</b>'; row.appendChild(c);
+        App.YAnim.createPlayer(c.querySelector('svg'), pr).show(pr[0], pr[1], k, { linear: true });
+      });
+    });
+  }
+  return { run: run, gallery: gallery, transitions: transitions };
 })();

@@ -157,6 +157,7 @@ summary{cursor:pointer;font-weight:600;padding:12px 0}
 .ys-n1{stop-color:var(--yb-n1)}.ys-n2{stop-color:var(--yb-n2)}.ys-c1{stop-color:var(--yb-c1)}.ys-c2{stop-color:var(--yb-c2)}
 .ys-f1{stop-color:var(--yb-f1)}.ys-f2{stop-color:var(--yb-f2)}.ys-h1{stop-color:var(--yb-h1)}.ys-h2{stop-color:var(--yb-h2)}
 .y-p{stroke:var(--yb-line);stroke-width:1.5;stroke-opacity:.7;paint-order:stroke;stroke-linejoin:round}
+.y-p.y-fine{stroke-width:.6;stroke-opacity:.55}
 .y-hot{stroke:none;opacity:calc((var(--bs,1) - .55) * 1.1 + .2)}
 .y-eye{fill:var(--yb-line)}.y-hair{fill:var(--yb-hair);stroke:var(--yb-line);stroke-width:.8;paint-order:stroke}
 .y-vert{fill:var(--yb-vert);stroke:var(--yb-line);stroke-width:.6;opacity:.7}.y-vert.hot{fill:var(--yb-h1);stroke:var(--yb-h2)}
@@ -1700,6 +1701,87 @@ App.YPose = (function () {
     if (A.hn != null || B2.hn != null) o.hnMix = [A.hn, B2.hn, k];
     return o;
   }
+  /** Übergang mit Bodenverankerung: Hände und Füße, die in BEIDEN Haltungen am Boden sind, bleiben stehen
+      (oder werden mit kleinem Bogen umgesetzt, wenn sie sich verschieben); Arme und Beine folgen per IK.
+      Das Becken wandert linear zwischen beiden Platzierungen. A/B: {q, off} (aus place), Rückgabe {q, off}. */
+  function blend(A, B2, k, floorY) {
+    const q = mix(A.q, B2.q, k), off = lerp2(A.off, B2.off, k);
+    const ja = joints(A.q), jb = joints(B2.q), PI = Math.PI;
+    const down = (p, r, o) => floorY - (p[1] + o[1] + r) < 2.5;
+    const target = (pa, pb) => {   // Weltpunkt -> relativ zum gemischten Becken; Umsetzen mit kleinem Bogen
+      const wa = add(pa, A.off), wb = add(pb, B2.off), d = Math.hypot(wb[0] - wa[0], wb[1] - wa[1]), t = lerp2(wa, wb, k);
+      if (d > 4) t[1] -= Math.min(14, d * 0.35) * Math.sin(PI * k);
+      return [t[0] - off[0], t[1] - off[1]];
+    };
+    const near = (x, y) => Math.abs(((x - y) % 360 + 540) % 360 - 180);
+    const pick = (d, L1, L2, want) => { const s1 = ik(d, 1, L1, L2), s2 = ik(d, -1, L1, L2); return near(s1[0], want[0]) + near(s1[1], want[1]) <= near(s2[0], want[0]) + near(s2[1], want[1]) ? s1 : s2; };
+    const jt = trunkAndLegs(q), legs = [];
+    const st = [['near', 'l'], ['far', 'r']].map(o => {
+      const La = ja[o[0]].leg, Lb = jb[o[0]].leg;
+      const s = { o: o, La: La, Lb: Lb, onA: down(La[2], RAD.ankle, A.off) || down(La[3], RAD.toe, A.off), onB: down(Lb[2], RAD.ankle, B2.off) || down(Lb[3], RAD.toe, B2.off), ix: 2 };
+      /* Ankerpunkt des Fußes: Knöchel oder Zehen – der Punkt, der in beiden Haltungen am Boden ist und am wenigsten wandert
+         (Abrollen über die Zehen: Brett -> Tiefes Brett, Hund -> Brett) */
+      const dist = i => Math.hypot(La[i][0] + A.off[0] - Lb[i][0] - B2.off[0], La[i][1] + A.off[1] - Lb[i][1] - B2.off[1]);
+      const ok = i => down(La[i], i === 2 ? RAD.ankle : RAD.toe, A.off) && down(Lb[i], i === 2 ? RAD.ankle : RAD.toe, B2.off);
+      if (ok(3) && (!ok(2) || dist(3) < dist(2))) s.ix = 3;
+      return s;
+    });
+    /* Becken schwenkt auf einem Bogen um die stehenden Füße (Abstand und Winkel gemischt, nicht die Gerade):
+       so bleiben die Beine beim Kippen (Hund -> Brett, Kobra -> Hund) gestreckt */
+    const fix = st.filter(s => s.onA && s.onB);
+    if (fix.length) {
+      const avg = (k2, o2) => fix.reduce((m, s) => [m[0] + (s[k2][s.ix][0] + o2[0]) / fix.length, m[1] + (s[k2][s.ix][1] + o2[1]) / fix.length], [0, 0]);
+      const pa = avg('La', A.off), pb = avg('Lb', B2.off);
+      const aa = Math.atan2(A.off[1] - pa[1], A.off[0] - pa[0]), ab = Math.atan2(B2.off[1] - pb[1], B2.off[0] - pb[0]);
+      let da = ab - aa; da = Math.atan2(Math.sin(da), Math.cos(da));
+      const ang = aa + da * k, rad = lerp(Math.hypot(A.off[0] - pa[0], A.off[1] - pa[1]), Math.hypot(B2.off[0] - pb[0], B2.off[1] - pb[1]), k), c = lerp2(pa, pb, k);
+      off[0] = c[0] + Math.cos(ang) * rad; off[1] = c[1] + Math.sin(ang) * rad;
+    }
+    const armDown = s => down(ja[s].arm[2], RAD.wrist, A.off) && down(jb[s].arm[2], RAD.wrist, B2.off);
+    let anchored = st.some(s => s.onA && s.onB) || armDown('near') || armDown('far');
+    /* Geschlossene Kette (Hände UND Füße stehen): Rumpfwinkel so wählen, dass der Abstand Schulter–Hand dem gemischten
+       Abstand beider Haltungen entspricht – sonst knicken die Ellbogen ein, wenn das Becken um die Füße schwenkt */
+    if (fix.length && armDown('near')) {
+      const sd = (jj, qq) => { const S = shoulder(jj, qq, 1).p, H = jj.near.arm[2]; return Math.hypot(H[0] - S[0], H[1] - S[1]); };
+      const want = lerp(sd(ja, A.q), sd(jb, B2.q), k);
+      const hw = lerp2(add(ja.near.arm[2], A.off), add(jb.near.arm[2], B2.off), k);
+      const t0 = q.t, hd0 = q.hd;
+      let best = t0, bestE = 1e9;
+      for (let dt = -70; dt <= 70; dt += 1) {
+        q.t = t0 + dt;
+        const S = shoulder(trunkAndLegs(q), q, 1).p, e = Math.abs(Math.hypot(hw[0] - off[0] - S[0], hw[1] - off[1] - S[1]) - want) + Math.abs(dt) * 0.02;
+        if (e < bestE) { bestE = e; best = q.t; }
+      }
+      q.t = best; q.hd = hd0 + (best - t0);
+    }
+    /* Standbein (beidseitig am Boden) bleibt stehen; Spielbein (nur einseitig am Boden) hebt bzw. setzt mit Bogen auf,
+       statt beim Winkel-Mischen durch den Boden zu schwingen */
+    st.forEach(s => {
+      if (!(s.onA && s.onB) && !(anchored && (s.onA || s.onB))) return;
+      const o = s.o, L = jt[o[0]].leg, H = L[0], Z = jt[o[0]].legZ, T = target(s.La[s.ix], s.Lb[s.ix]);
+      const t = [T[0] - (L[s.ix][0] - L[2][0]), T[1] - (L[s.ix][1] - L[2][1])];   // Knöchelziel aus Anker und gemischter Fußstellung
+      q[o[1]] = pick([t[0] - H[0], t[1] - H[1]], segLen(B.thigh, Z[1] - Z[0]), segLen(B.shin, Z[2] - Z[1]), q[o[1]]);
+      if (s.onA && s.onB) legs.push([o[0], t]);
+    });
+    if (legs.length) {   // Bein reicht nicht ganz (z. B. gestrecktes Standbein): Becken folgt dem Fuß statt umgekehrt
+      const jn = trunkAndLegs(q), err = [0, 0];
+      legs.forEach(g => { const p = jn[g[0]].leg[2]; err[0] += (g[1][0] - p[0]) / legs.length; err[1] += (g[1][1] - p[1]) / legs.length; });
+      off[0] += err[0]; off[1] += err[1];
+    }
+    const jl = trunkAndLegs(q);
+    [['near', 1, 'a'], ['far', -1, 'b']].forEach(o => {
+      const Ha = ja[o[0]].arm[2], Hb = jb[o[0]].arm[2];
+      const dA = down(Ha, RAD.wrist, A.off), dB = down(Hb, RAD.wrist, B2.off);
+      const nearFloor = (p, o2) => floorY - (p[1] + o2[1]) < 30;   // Hand wird aus geringer Höhe aufgesetzt / abgehoben
+      if (!(dA && dB) && !(anchored && (dA && nearFloor(Hb, B2.off) || dB && nearFloor(Ha, A.off)))) return;
+      const S = shoulder(jl, q, o[1]), t = target(Ha, Hb);
+      q[o[2]] = pick([t[0] - S.p[0], t[1] - S.p[1]], S.L1, S.L2, q[o[2]]);
+      anchored = true;
+    });
+    const low = lowest(joints(q));
+    off[1] = anchored ? Math.min(off[1], floorY - low) : floorY - low;   // nie in den Boden; ohne Anker wie bisher aufliegen
+    return { q: q, off: off };
+  }
   function footOf(q, side) { const f = side === 'near' ? q.f : q.g, s = side === 'near' ? q.l[1] : q.r[1]; return f == null ? s - 90 : f; }
 
   /** Alle Punkte mit Auflageradius (für Bodenberührung). */
@@ -1745,7 +1827,7 @@ App.YPose = (function () {
     return probs;
   }
 
-  return { P: P, resolve: resolve, joints: joints, mix: mix, place: place, check: check, bodyPoints: bodyPoints, lowest: lowest, footOf: footOf, lateral: lateral, RAD: RAD, SH: SH, HP: HP, v: v };
+  return { P: P, resolve: resolve, joints: joints, mix: mix, blend: blend, place: place, check: check, bodyPoints: bodyPoints, lowest: lowest, footOf: footOf, lateral: lateral, ik: ik, shoulder: shoulder, RAD: RAD, SH: SH, HP: HP, v: v };
 })();
 
 
@@ -1781,7 +1863,8 @@ App.YAnim = (function () {
     back: ['torsoLow', 'torsoUp', 'spine'], lowback: ['torsoLow', 'spine'], spine: ['spine'],
     chest: ['torsoUp', 'chest', 'girdle'], belly: ['torsoLow', 'chest'], flanks: ['torsoLow', 'chest'],
     shoulders: ['girdle', 'nUA', 'fUA'], arms: ['nUA', 'fUA', 'nFA', 'fFA'],
-    hipflexor: ['fThigh', 'pelvis'], hipflexors: ['nThigh', 'fThigh', 'pelvis'], quads: ['nThigh', 'fThigh'], hips: ['pelvis'], neck: ['neck']
+    hipflexor: ['fThigh', 'pelvis'], hipflexors: ['nThigh', 'fThigh', 'pelvis'], quads: ['nThigh', 'fThigh'], hips: ['pelvis'], neck: ['neck'],
+    upperarms: ['nUA', 'fUA'], forearms: ['nFA', 'fFA'], upperback: ['torsoUp', 'girdle']
   };
   const LABEL = { hamstrings: 'Beinrückseiten', calves: 'Waden', legs: 'Beine', back: 'Rücken', lowback: 'unterer Rücken', spine: 'Wirbelsäule',
     chest: 'Brust', belly: 'Bauch', flanks: 'Flanken', shoulders: 'Schultern', arms: 'Arme', hipflexor: 'Hüftbeuger (hinteres Bein)',
@@ -1841,10 +1924,26 @@ App.YAnim = (function () {
       let hn = q.hn != null ? q.hn : auto;
       if (q.hnMix) hn = angLerp(q.hnMix[0] != null ? q.hnMix[0] : auto, q.hnMix[1] != null ? q.hnMix[1] : auto, q.hnMix[2]);
       const AZ = o[2].armZ, LZ = o[2].legZ, zE = AZ[1], zH = AZ[2];
-      const sh = W(A[0], AZ[0]), el2 = W(A[1], zE), wr = W(A[2], zH), kn = W(at(A[2], hn, 5.2), zH), tip = W(at(A[2], hn, 9), zH);
+      const sh = W(A[0], AZ[0]), el2 = W(A[1], zE), wr = W(A[2], zH);
       cap(s + 'UA', sh, el2, 4.1, 3.3, s); cap(s + 'FA', el2, wr, 3.3, RAD.wrist, s);
-      cap(s + 'Palm', wr, kn, 2.7, 2.5, s); cap(s + 'Fing', kn, tip, 2.2, 1.6, s);
-      ct(el2, RAD.elbow); ct(wr, RAD.wrist); ct(tip, 1.6);
+      /* Hand: breite Handfläche, vier Finger (in der Tiefe aufgefächert), Daumen zur Körpermitte;
+         beim Greifen (grab) zur Faust gekrümmt. Handflächenseite = hn + 90, flach am Boden: Finger liegen auf. */
+      const md = -sg, flat = clamp(1 - hgt / 5, 0, 1), fist = !q.hnMix && q.grab && q.grab[sg > 0 ? 0 : 1];
+      const pk = at(A[2], hn, 4.7), n0 = parts.length;
+      cap(s + 'Palm', wr, W(pk, zH), 2.8, 2.6, s);
+      cap(s + 'PalmW', W(at(A[2], hn, 3.2), zH + md * 1.5), W(at(A[2], hn, 3.8), zH - md * 1.6), 2.4, 2.3, s);
+      let mid = null;
+      [[1.65, 3.8], [0.55, 4.4], [-0.55, 4.1], [-1.6, 3.3]].forEach((fz, i) => {
+        const base = at(A[2], hn, 4.9 - Math.abs(fz[0]) * 0.3), z = zH + md * fz[0];
+        const tip = fist ? at(base, hn + 125, 2.7) : at(base, hn + 8 + 10 * flat, fz[1]);
+        const t3 = W(tip, z + (fist ? 0 : md * fz[0] * 0.35));
+        cap(s + 'Fing' + i, W(base, z), t3, 1.0, 0.78, s);
+        if (i === 1) mid = t3;
+      });
+      const tb = at(A[2], hn, 1.4), tt = fist ? at(pk, hn + 95, 1.2) : at(A[2], hn + 24 + 8 * flat, 5.3);
+      cap(s + 'Thumb', W(tb, zH + md * 1.9), W(tt, zH + md * (fist ? 1.4 : 3)), 1.35, 0.95, s);
+      parts.slice(n0).forEach(p => { p.fine = true; });   // Handteile mit feiner Kontur
+      ct(el2, RAD.elbow); ct(wr, RAD.wrist); ct(mid, 1);
       // Bein + Fuß
       const f = Y.footOf(q, o[3]), zK = LZ[1], zA = LZ[2], zT = LZ[3];
       const sole = at(L[2], f + 90, 1.1), heel = at(sole, f, -2.2), ball = at(sole, f, 7.4);
@@ -1892,7 +1991,7 @@ App.YAnim = (function () {
         const a = proj(pt.a), b = proj(pt.b), d = capPath(a, b, pt.r1, pt.r2), z = (a[2] + b[2]) / 2;
         pt.d = d; pt.z = z;
         if (pt.torso) { tD += d; if (pt.key !== 'girdle' && pt.key !== 'pelvis' && pt.key !== 'chest') { tz += z; tn++; } }
-        else add(pt.key, d, z, fillOf(pt.side));
+        else add(pt.key, d, z, pt.cls ? null : fillOf(pt.side), pt.cls || (pt.fine ? 'y-p y-fine' : null));
       });
       const torsoZ = tz / tn;
       add('torso', tD, torsoZ, fillOf('c'));
@@ -1973,7 +2072,7 @@ App.YAnim = (function () {
       el(lg, 'stop', { offset: 0, 'class': 'ys-' + o[1] + '1' }); el(lg, 'stop', { offset: 1, 'class': 'ys-' + o[1] + '2' });
     });
     const clip = el(el(defs, 'clipPath', { id: gid + '-clip' }), 'rect', { x: 6, y: 6, width: 100, height: 78, rx: 10 });
-    const proj = projector('main'), F = S.floorY, MW = 22, ZOOM = 1.18, VW = S.w / ZOOM, VH = S.h / ZOOM;
+    const proj = projector('main'), F = S.floorY, MW = 22, ZOOM = (opts && opts.zoom) || 1.18, VW = S.w / ZOOM, VH = S.h / ZOOM;
     const poly = (e, pts) => e.setAttribute('points', pts.map(p => { const s = proj(p); return f1(s[0]) + ',' + f1(s[1]); }).join(' '));
     /* Boden, Wand, Matte */
     const fg = el(defs, 'linearGradient', { id: gid + '-fl', x1: 0, y1: 0, x2: 0, y2: 1 });
@@ -2009,11 +2108,16 @@ App.YAnim = (function () {
 
     /** Zeichnet den Übergang von Haltung fromId nach toId (k = 0..1). */
     function show(fromId, toId, k, ext) {
-      const A = get(fromId), B = get(toId || fromId), e = ease(k == null ? 1 : k);
-      const q = e <= 0 ? A.q : e >= 1 ? B.q : Y.mix(A.q, B.q, e), j = Y.joints(q);
-      let off = [lerp(A.off[0], B.off[0], e), S.floorY - Y.lowest(j)], cx = lerp(A.cx, B.cx, e);
+      const A = get(fromId), B = get(toId || fromId), e = ext && ext.linear ? clamp(k, 0, 1) : ease(k == null ? 1 : k);
+      /* Zwischenbilder mit Bodenverankerung: aufgestützte Hände/Füße bleiben stehen, Glieder folgen per IK */
+      const bl = e > 0 && e < 1 && !(ext && ext.frame) ? Y.blend(A, B, e, S.floorY) : null;
+      let q = bl ? bl.q : e <= 0 ? A.q : e >= 1 ? B.q : Y.mix(A.q, B.q, e);
+      if (ext && ext.frame) q = ext.frame(e);
+      const j = Y.joints(q);
+      let off = bl ? bl.off : [lerp(A.off[0], B.off[0], e), S.floorY - Y.lowest(j)], cx = lerp(A.cx, B.cx, e);
       if (ext && ext.adjust) { const r = ext.adjust(q, j, off, e); off = r.off; if (r.cx != null) cx = r.cx; }
       const M = model(q, j, off), T = e < 0.5 ? A : B;
+      if (ext && ext.parts) ext.parts(M, q, j, off, e);
       /* Kamera folgt der Figur */
       const c = proj([cx, F, 0]), vx = c[0] - VW / 2, vy = c[1] - VH * 0.9;
       svg.setAttribute('viewBox', f1(vx) + ' ' + f1(vy) + ' ' + f1(VW) + ' ' + f1(VH));
@@ -2025,14 +2129,15 @@ App.YAnim = (function () {
       else { const wx = off[0] + j.hip[0] + wd; poly(gWall, [[wx, F + 2.5, -70], [wx, F - 115, -70], [wx, F - 115, -2], [wx, F + 2.5, -2]]); }
       /* gedehnte Region */
       const hot = {}, names = [];
-      T.stretch.forEach(r => { (REG[r] || []).forEach(p => { hot[p] = 1; }); if (LABEL[r]) names.push(LABEL[r]); });
+      (ext && ext.hot ? ext.hot : T.stretch).forEach(r => { (REG[r] || []).forEach(p => { hot[p] = 1; }); if (ext && ext.names) return; if (LABEL[r]) names.push(LABEL[r]); });
+      if (ext && ext.names) ext.names.forEach(n => names.push(n));
       mainView.draw(M, hot);
       if (ext && ext.decorate) { gProps.textContent = ''; gFront.textContent = ''; ext.decorate({ proj: proj, F: F, off: off, j: j, q: q, gProps: gProps, gFront: gFront, el: el, f1: f1, capPath: capPath, circPath: circPath, MW: MW }); }
       gLegend.style.display = names.length ? '' : 'none';
       /* Legende: große Schrift (kleine Handys), bei Bedarf umbrechen */
-      const lines = [], full = names.length ? 'Dehnung: ' + names.join(' · ') : '';
+      const lines = [], full = names.length ? ((ext && ext.legend) || 'Dehnung:') + ' ' + names.join(' · ') : '';
       if (full.length <= 30) lines.push(full);
-      else { let cur = 'Dehnung:'; names.forEach((n, i) => { const add = (i ? ' · ' : ' ') + n; if ((cur + add).length > 30 && i) { lines.push(cur); cur = n; } else cur += add; }); lines.push(cur); }
+      else { let cur = (ext && ext.legend) || 'Dehnung:'; names.forEach((n, i) => { const add = (i ? ' · ' : ' ') + n; if ((cur + add).length > 30 && i) { lines.push(cur); cur = n; } else cur += add; }); lines.push(cur); }
       if (legTxt._t !== lines.join('|')) {
         legTxt._t = lines.join('|'); legTxt.textContent = '';
         lines.forEach((t, i) => { const s = el(legTxt, 'tspan', { x: 20, dy: i ? 14 : 0 }); s.textContent = t; });
