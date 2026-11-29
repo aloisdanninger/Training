@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1795974300424,
+ "updatedAt": 1795977067052,
  "settings": {
   "areas": [
    "upper",
@@ -12,11 +12,11 @@
   "sound": true,
   "noJump": false,
   "kneeFriendly": false,
-  "wristFriendly": false,
+  "wristFriendly": true,
   "gear": {
    "KH": true,
    "KB": false,
-   "Band": false,
+   "Band": true,
    "Stange": false,
    "Stuhl": false
   },
@@ -494,6 +494,49 @@
    "completed": true,
    "durationSec": 762,
    "t": 1795896358230
+  },
+  {
+   "id": "s1795975406825sa4t",
+   "date": "2026-11-29T18:03:26.825Z",
+   "kind": "strength",
+   "areaIds": [
+    "upper",
+    "lower"
+   ],
+   "modeId": "classic",
+   "programType": "random",
+   "exerciseIds": [
+    "arnold_press",
+    "floor_press",
+    "bent_over_row",
+    "aussenrotation_band",
+    "trizeps_kickback",
+    "goblet_squat",
+    "kniebeuge",
+    "romanian_deadlift",
+    "heel_to_toe",
+    "wadenheben_gebeugt"
+   ],
+   "done": [
+    "arnold_press",
+    "floor_press",
+    "bent_over_row",
+    "aussenrotation_band",
+    "trizeps_kickback",
+    "goblet_squat",
+    "kniebeuge",
+    "romanian_deadlift",
+    "heel_to_toe",
+    "wadenheben_gebeugt"
+   ],
+   "completed": true,
+   "durationSec": 1660,
+   "t": 1795977067051,
+   "kg": {
+    "floor_press": 4,
+    "bent_over_row": 4,
+    "romanian_deadlift": 4
+   }
   }
  ],
  "favorites": [],
@@ -594,9 +637,9 @@
   "russian_twist": 4,
   "side_plank_reach": 4,
   "goblet_squat": 5,
-  "step_up": 4,
+  "step_up": 3,
   "bulgarian_split_squat": 5,
-  "wall_sit": 4,
+  "wall_sit": 1,
   "hip_thrust": 3,
   "kettlebell_swing": 5,
   "single_leg_deadlift": 5,
