@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1795633062735,
+ "updatedAt": 1795978607402,
  "settings": {
   "areas": [
    "upper"
@@ -634,7 +634,8 @@
   "seitheben": 5,
   "scapular_pushup": 5,
   "trizeps_kickback": 5,
-  "enge_liegestuetz": 5
+  "enge_liegestuetz": 5,
+  "hammer_curl": 5
  },
  "levels": {
   "liegestuetz": {
@@ -721,6 +722,64 @@
    "offset": 0,
    "last": "richtig",
    "t": 1795632857666
+  }
+ },
+ "sides": {
+  "step_up": {
+   "on": false,
+   "t": 1795978370836
+  },
+  "ausfallschritt": {
+   "on": false,
+   "t": 1795978387971
+  },
+  "seitlicher_ausfallschritt": {
+   "on": false,
+   "t": 1795978391587
+  },
+  "curtsy_lunge": {
+   "on": false,
+   "t": 1795978399590
+  },
+  "seitliches_beinheben": {
+   "on": true,
+   "t": 1795978444334
+  },
+  "liegestuetz_rotation": {
+   "on": false,
+   "t": 1795978479014
+  },
+  "st_latissimus": {
+   "on": true,
+   "t": 1795978538503
+  },
+  "st_trizeps": {
+   "on": true,
+   "t": 1795978542181
+  },
+  "st_waden": {
+   "on": true,
+   "t": 1795978548973
+  },
+  "st_rotation": {
+   "on": false,
+   "t": 1795978559944
+  },
+  "fr_quad": {
+   "on": true,
+   "t": 1795978598826
+  },
+  "fr_hamstring": {
+   "on": true,
+   "t": 1795978600656
+  },
+  "fr_schienbein": {
+   "on": true,
+   "t": 1795978606065
+  },
+  "fr_waden": {
+   "on": true,
+   "t": 1795978607402
   }
  }
 }
