@@ -134,6 +134,7 @@ summary{cursor:pointer;font-weight:600;padding:12px 0}
 .stable{width:100%;border-collapse:collapse;font-size:.9rem}.stable td,.stable th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}.stable td:first-child,.stable th:first-child{text-align:left}.stable th{color:var(--muted);font-size:.78rem;font-weight:600}
 .toplist{list-style:none;padding:0;margin:0;font-size:.9rem}.toplist li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:5px 0}
 .toplist .bar{grid-column:1/3;height:6px;border-radius:3px;background:var(--accent);opacity:.75}
+.sidebtn{appearance:none;font:inherit;font-size:.8rem;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:8px;padding:4px 10px;min-height:34px;margin-top:6px;cursor:pointer;touch-action:manipulation}.sidebtn[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 .gcount{display:block;font-size:.8rem;color:var(--muted);margin-top:2px}
 @media (max-width:500px){
   #home{font-size:15px}#home h1{font-size:1.6rem}#home .btn.big{min-height:56px;font-size:1.05rem}
@@ -386,10 +387,15 @@ App.Timer = function (blocks, cb) {
   const noop = function () {};
   cb = Object.assign({ onTick: noop, onBlockStart: noop, onBlockEnd: noop, onFinish: noop }, cb);
 
+  /** Block mit Unterbrechung (b.pause = { at, len }): zwischen at und at+len steht die Übungszeit still (z. B. Seitenwechsel).
+      work* = reine Übungszeit ohne Unterbrechung (Anzeige, Animation); remaining/elapsed = echte Zeit. */
   function state() {
-    const b = blocks[Math.min(index, blocks.length - 1)];
+    const b = blocks[Math.min(index, blocks.length - 1)], p = b.pause, e = Math.min(elapsed, b.duration);
+    const w = !p ? e : e < p.at ? e : e < p.at + p.len ? p.at : e - p.len, wd = b.duration - (p ? p.len : 0);
+    const paused = !!p && e >= p.at && e < p.at + p.len;
     return { index: index, block: b, elapsed: elapsed, remaining: Math.max(0, b.duration - elapsed),
-      running: running, finished: finished, motion: b.motion(Math.min(elapsed, b.duration)) };
+      workElapsed: w, workDuration: wd, workRemaining: Math.max(0, wd - w), paused: paused, pauseRemaining: paused ? p.at + p.len - e : 0,
+      running: running, finished: finished, motion: b.motion(w) };
   }
 
   /** Zeit um dt Sekunden vorrücken; wechselt Blöcke, auch über mehrere Blockgrenzen. */
@@ -512,7 +518,8 @@ App.Store = (function () {
   const defaults = () => ({ version: 1, updatedAt: 0, settings: { areas: ['upper'], style: 'kieser', kieserSeconds: App.Config.kieser.def, classicSets: App.Config.classic.sets.def, classicSeconds: App.Config.classic.seconds.def,
       circuitRounds: App.Config.circuit.rounds.def, circuitSeconds: App.Config.circuit.seconds.def,
       hiitRounds: App.Config.hiit.rounds.def, hiitWork: App.Config.hiit.work.def, hiitRest: App.Config.hiit.rest.def, programType: 'random', sound: false },
-    sessions: [], favorites: [], weights: {}, ratings: {}, levels: {} });   // levels: { id: { offset: s, last: 'leicht'|'richtig'|'schwer', t: ms } } · weights: { id: { kg, t } }
+    sessions: [], favorites: [], weights: {}, ratings: {}, levels: {}, sides: {} });   // sides: { id: { on: true|false, t } } = Seitenwechsel-Markierung (überschreibt die Voreinstellung)
+    //   // levels: { id: { offset: s, last: 'leicht'|'richtig'|'schwer', t: ms } } · weights: { id: { kg, t } }
   let state = load();
 
   function load() {
@@ -540,7 +547,7 @@ App.Store = (function () {
     (a.sessions || []).concat(b.sessions || []).forEach(s => { const o = byId[s.id]; if (!o || (s.t || 0) >= (o.t || 0)) byId[s.id] = s; });
     const sessions = Object.keys(byId).map(k => byId[k]).sort((x, y) => x.date < y.date ? -1 : 1);
     const older = newer === a ? b : a;
-    return Object.assign(defaults(), newer, { ratings: Object.assign({}, older.ratings, newer.ratings), levels: mergeLevels(a.levels, b.levels), weights: mergeLevels(a.weights, b.weights), sessions: sessions, updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0) });
+    return Object.assign(defaults(), newer, { ratings: Object.assign({}, older.ratings, newer.ratings), levels: mergeLevels(a.levels, b.levels), weights: mergeLevels(a.weights, b.weights), sides: mergeLevels(a.sides, b.sides), sessions: sessions, updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0) });
   }
 
   return {
@@ -562,6 +569,9 @@ App.Store = (function () {
     /** Zuletzt verwendetes Gewicht (kg) je Übung – Standardauswahl am Trainingsende. */
     weight: id => { const w = (state.weights || {})[id]; return w && w.kg ? w.kg : null; },
     setWeight: function (id, kg) { state.weights = state.weights || {}; state.weights[id] = { kg: kg, t: Date.now() }; save(); },
+    /** Seitenwechsel-Markierungen als { id: true|false } (nur gesetzte Überschreibungen). */
+    sideOverrides: () => { const o = {}; Object.keys(state.sides || {}).forEach(k => { o[k] = !!state.sides[k].on; }); return o; },
+    setSide: function (id, on) { state.sides = state.sides || {}; state.sides[id] = { on: !!on, t: Date.now() }; save(); },
     history: () => state.sessions,
     ratings: () => state.ratings,
     rating: id => state.ratings[id] || 0,

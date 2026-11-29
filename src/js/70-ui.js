@@ -112,7 +112,8 @@ App.UI = (function () {
   const isRef = () => S.settings().programType === 'reference';
   function currentMode() { return isRef() ? D.modeById('reference') : D.modeById(S.settings().style, S.settings()); }
   const hiitMode = () => D.modeById('hiit', S.settings());
-  const blocksOf = (program, mode) => App.Programs.buildBlocks(program, mode, S.offsets(), hiitMode());
+  const blocksOf = (program, mode) => App.Programs.buildBlocks(program, mode, S.offsets(), hiitMode(), S.sideOverrides());
+  const workLen = b => b.duration - (b.pause ? b.pause.len : 0);   // reine Übungszeit ohne Seitenwechsel-Pause
   const fmtDate = d => new Date(d).toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
   /* ---------------- Referenztraining ---------------- */
@@ -226,6 +227,7 @@ App.UI = (function () {
     pending = { program: program, mode: mode, kind: kind };
     const blocks = blocksOf(program, mode), perEx = {};
     blocks.forEach(b => { if (b.type === 'work') perEx[b.exerciseIndex] = (perEx[b.exerciseIndex] || 0) + b.duration; });
+    const sides = S.sideOverrides();
     $('pvTitle').textContent = kind === 'stretch' || kind === 'foam' ? program.label : program.type === 'reference' ? '📋 Referenztraining' : 'Dein Training';
     const hasH = program.exerciseIds.some(id => D.byId[id].category === 'hiit'), hasK = program.exerciseIds.some(id => D.byId[id].category !== 'hiit');
     const label = kind !== 'strength' ? mode.label : [hasH ? hiitMode().label : '', hasK ? mode.label : ''].filter(Boolean).join(' + ');
@@ -253,7 +255,7 @@ App.UI = (function () {
       const li = document.createElement('li'), kt = kgTxt(ex);
       const w = (kt ? ' · ' + kt : '') + (kind === 'strength' && S.offsets()[id] ? ' · ' + (S.offsets()[id] > 0 ? '+' : '−') + Math.abs(S.offsets()[id]) + ' s angepasst' : '');
       const what = cat === 'full' && ex.pattern ? D.PATTERN_LABEL[ex.pattern] : ex.category === 'stretch' ? (ex.dynamic ? 'Mobilität' : 'Dehnung') : ex.category === 'foam' ? 'Faszienrolle · ' + ex.subCategory : ex.subCategory;
-      li.innerHTML = '<b>' + esc(ex.name) + '</b> <span class="muted">· ' + fmt(perEx[i]) + ' min</span><small>' + esc(what) + ' · ' + esc(ex.targetMuscles.join(', ')) + esc(w) + ' · ' + (cnt[id] ? cnt[id] + '× gemacht' : 'neu') + '</small>';
+      li.innerHTML = '<b>' + esc(ex.name) + '</b> <span class="muted">· ' + fmt(perEx[i]) + ' min</span><small>' + esc(what) + ' · ' + esc(ex.targetMuscles.join(', ')) + esc(w) + (App.Programs.isSided(ex, sides) ? ' · ↔ Seitenwechsel' : '') + ' · ' + (cnt[id] ? cnt[id] + '× gemacht' : 'neu') + '</small>';
       ol.appendChild(li);
     });
     $('pvReroll').hidden = !((kind === 'strength' && program.type === 'random') || (kind === 'stretch' && program.programIds) || (kind === 'foam' && program.foamAreas));
@@ -264,7 +266,7 @@ App.UI = (function () {
   function run(program, mode, meta) {
     const blocks = blocksOf(program, mode);
     const totalAll = App.Programs.totalSeconds(blocks), workSecs = {};
-    blocks.forEach(b => { if (b.type === 'work') { const id = program.exerciseIds[b.exerciseIndex]; workSecs[id] = (workSecs[id] || 0) + b.duration; } });
+    blocks.forEach(b => { if (b.type === 'work') { const id = program.exerciseIds[b.exerciseIndex]; workSecs[id] = (workSecs[id] || 0) + workLen(b); } });
     session = { program: program, mode: mode, kind: meta.kind, startedAt: new Date(), doneCount: 0, completed: [], base: {}, chosen: {}, kg: {}, workSecs: workSecs, savedId: null,
       ui: { lastCount: null, lastCue: null, lastRem: null, lastEl: 0 } };
     shownEx = null; show('train'); requestWake();
@@ -280,16 +282,20 @@ App.UI = (function () {
         if (b.endSound && i < blocks.length - 1) App.Audio.play(b.endSound);   // Doppelping bei Ende; am Trainingsende spielt 'finish'
       },
       onTick: function (s) {
-        const b = s.block, rem = Math.ceil(s.remaining - 1e-6), u = session.ui;
+        const b = s.block, rem = Math.ceil(s.workRemaining - 1e-6), u = session.ui;
         $('ringFg').style.strokeDasharray = CIRC;
-        $('ringFg').style.strokeDashoffset = CIRC * Math.min(1, s.elapsed / b.duration);
+        $('ringFg').style.strokeDashoffset = CIRC * Math.min(1, s.workElapsed / s.workDuration);
         if (u.lastCount !== rem) { $('count').textContent = rem; u.lastCount = rem; }
         // Einfacher Ping bei 60/30/10/3/2/1 s Restzeit (nur wenn der Block länger ist als der Schwellwert)
-        // Seitenwechsel bei einseitigen Übungen: eigener Pausenblock mit langem Ton (siehe App.Programs.buildBlocks)
+        // Seitenwechsel (b.pause): zur Halbzeit langer Ton, 5 s Stillstand, danach kurzer Ping zum Weitermachen
+        if (b.pause && s.running) {
+          if (u.lastEl < b.pause.at && s.elapsed >= b.pause.at) App.Audio.play('long');
+          else if (u.lastEl < b.pause.at + b.pause.len && s.elapsed >= b.pause.at + b.pause.len) App.Audio.play('ping');
+        }
         u.lastEl = s.elapsed;
-        if (s.running && u.lastRem !== null && u.lastRem !== rem && PINGS.indexOf(rem) >= 0 && rem < b.duration) App.Audio.play('ping');
+        if (s.running && !s.paused && u.lastRem !== null && u.lastRem !== rem && PINGS.indexOf(rem) >= 0 && rem < s.workDuration) App.Audio.play('ping');
         u.lastRem = rem;
-        const cue = (/^(Satz|Runde)/.test(b.label) ? b.label + ' · ' : '') + s.motion.cue;
+        const cue = s.paused ? 'Seite wechseln · weiter in ' + Math.ceil(s.pauseRemaining - 1e-6) + ' s' : (/^(Satz|Runde)/.test(b.label) ? b.label + ' · ' : '') + s.motion.cue;
         if (u.lastCue !== cue) { $('cue').textContent = cue; u.lastCue = cue; }
         player.render(s.motion.p);
         let left = s.remaining; for (let k = s.index + 1; k < blocks.length; k++) left += blocks[k].duration;
@@ -378,7 +384,11 @@ App.UI = (function () {
     const cnt = App.Stats.counts(S.history()), paint = () => Array.prototype.forEach.call(grid.querySelectorAll('.gcount'), el => {
       const n = cnt[el.dataset.id] || 0; el.textContent = n ? n + '× durchgeführt' : 'noch nicht durchgeführt';
     });
-    if (grid.firstChild) { paint(); return; }
+    const paintSides = () => { const sd = S.sideOverrides(); Array.prototype.forEach.call(grid.querySelectorAll('.sidebtn'), b => {
+      const on = App.Programs.isSided(D.byId[b.dataset.id], sd); b.setAttribute('aria-pressed', String(on)); b.textContent = (on ? '☑' : '☐') + ' ↔ Seitenwechsel';
+      b.title = on ? 'Übung wird zur Halbzeit für 5 s unterbrochen (langer Ton)' : 'Übung läuft ohne Unterbrechung durch';
+    }); };
+    if (grid.firstChild) { paint(); paintSides(); return; }
     D.EXERCISES.concat(D.STRETCHES, D.FOAM).forEach(ex => {
       const c = document.createElement('div'); c.className = 'gcell';
       const sc = ex.category === 'stretch' ? (ex.dynamic ? 'Mobilität' : 'Dehnung') : ex.category === 'foam' ? 'Faszienrolle · ' + ex.subCategory : ex.subCategory;
@@ -391,9 +401,12 @@ App.UI = (function () {
       });
       const sw = starsEl(ex.id); sw.className += ' small'; c.appendChild(sw);
       const gc = document.createElement('small'); gc.className = 'gcount'; gc.dataset.id = ex.id; c.appendChild(gc);
+      const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'sidebtn'; sb.dataset.id = ex.id;
+      sb.onclick = e => { e.stopPropagation(); S.setSide(ex.id, !App.Programs.isSided(ex, S.sideOverrides())); paintSides(); };
+      sb.onkeydown = e => e.stopPropagation(); c.appendChild(sb);
       grid.appendChild(c);
     });
-    paint();
+    paint(); paintSides();
   }
   /* ---------------- Bewertung (Sterne) ---------------- */
   /** Sterne-Element; ein Tipp auf den aktuellen Wert setzt zurück auf 0 (unbewertet). */

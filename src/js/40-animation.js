@@ -99,6 +99,7 @@ App.Animation = (function () {
         const jA = jt(A), ank = sh(jA.near.leg[2]), hip = sh(jA.hip);
         if (pr === 'step') { el(g.props, 'rect', { 'class': 'fig-box', x: ank[0] - 22, y: ank[1], width: 44, height: Math.max(4, C.stage.floorY + 3 - ank[1]), rx: 3 }); }
         else if (pr === 'wall') { el(g.props, 'line', { 'class': 'fig-wall', x1: hip[0] - 16, x2: hip[0] - 16, y1: 14, y2: C.stage.floorY + 3 }); }
+        else if (pr === 'wallB') { const hd = sh(jt(B).near.arm[2]); el(g.props, 'line', { 'class': 'fig-wall', x1: hd[0] - 2, x2: hd[0] - 2, y1: 14, y2: C.stage.floorY + 3 }); }
         else if (pr === 'bar') { const hd = sh(jA.near.arm[2]); el(g.props, 'line', { 'class': 'fig-wall', x1: hd[0] - 30, x2: hd[0] + 30, y1: hd[1] - 2, y2: hd[1] - 2 }); }
         else if (pr === 'kb') { propEls.push({ kind: 'kb', n: [el(g.front, 'circle', { 'class': 'fig-weight', r: 6.5 })] }); }
         else if (pr === 'dumbbell') { propEls.push({ kind: 'db', n: [el(g.front, 'circle', { 'class': 'fig-weight', r: 5 }), el(g.front, 'circle', { 'class': 'fig-weight', r: 5 })] }); }

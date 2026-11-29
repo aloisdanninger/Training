@@ -10,16 +10,16 @@
   /* [id, name, program, muscles, description, instructions, animation] */
   const ROWS = [
     /* Oberkörper */
-    ['st_brust', 'Brustdehnung', 'upper', ['Brust', 'vordere Schulter'], 'Arme hinter dem Körper verschränken.', 'Hände hinter dem Rücken falten, Arme nach hinten oben ziehen, Brust öffnen. Ruhig atmen.',
-      { a: P(0, [180, 180]), b: P(-5, [250, 250]) }],
+    ['st_brust', 'Brustdehnung im Türrahmen', 'upper', ['Brust', 'vordere Schulter'], 'Unterarm am Türrahmen, Körper wegdrehen.', 'In den Türrahmen stellen, Unterarm senkrecht an den Rahmen legen, Ellbogen auf Schulterhöhe (90°). Einen kleinen Schritt nach vorn gehen und den Oberkörper leicht vom Arm wegdrehen, bis die Brust vorn dehnt. Schulter bleibt tief. Seite wechseln.',
+      { view: 'front', props: ['wallB'], a: P(0, [180, 180], [180, 180], { b: [180, 180] }), b: P(6, [270, 0], [180, 180], { b: [180, 180] }) }],
     ['st_schulter', 'Schulterdehnung', 'upper', ['hintere Schulter'], 'Arm quer vor der Brust.', 'Einen Arm quer vor der Brust halten, mit dem anderen Arm sanft zum Körper ziehen. Seite wechseln.',
       { view: 'front', a: P(0, [180, 180]), b: P(0, [130, 40], [180, 180], { b: [250, 260] }) }],
     ['st_latissimus', 'Latissimus-Dehnung', 'upper', ['Latissimus', 'seitlicher Rumpf'], 'Arm über Kopf, zur Seite neigen.', 'Arm gestreckt über den Kopf, Oberkörper zur Gegenseite neigen. Hüfte bleibt stabil.',
       { view: 'front', a: P(0, [0, 0], [180, 180], { b: [190, 190] }), b: P(22, [35, 35], [180, 180], { b: [190, 190] }) }],
     ['st_trizeps', 'Trizepsdehnung', 'upper', ['Trizeps'], 'Hand hinter den Kopf.', 'Ellbogen zeigt zur Decke, Hand zwischen die Schulterblätter. Mit der anderen Hand sanft am Ellbogen drücken.',
       { a: P(0, [180, 180]), b: P(0, [10, 200], [180, 180], { b: [30, 350] }) }],
-    ['st_bizeps', 'Bizepsdehnung', 'upper', ['Bizeps', 'Brust'], 'Arm gestreckt nach hinten.', 'Arm gestreckt nach hinten führen, Daumen zeigt nach unten. Oberkörper leicht wegdrehen.',
-      { a: P(0, [180, 180]), b: P(0, [250, 250], [180, 180], { b: [180, 180] }) }],
+    ['st_bizeps', 'Bizepsdehnung an der Wand', 'upper', ['Bizeps', 'Unterarmbeuger'], 'Handfläche an der Wand, Arm gestreckt, Körper wegdrehen.', 'Seitlich zur Wand stehen, Handfläche auf Schulterhöhe flach an die Wand legen, Finger zeigen nach hinten, Arm gestreckt. Den Oberkörper langsam von der Wand wegdrehen, bis der Bizeps vorn am Oberarm dehnt. Seite wechseln.',
+      { props: ['wallB'], a: P(0, [180, 180], [180, 180], { b: [180, 180] }), b: P(8, [272, 272], [180, 180], { b: [180, 180], hd: 22 }) }],
 
     /* Unterkörper */
     ['st_waden', 'Wadendehnung', 'lower', ['Waden'], 'Ausfallposition an der Wand.', 'Hinteres Bein gestreckt, Ferse am Boden, Hände an der Wand. Hüfte nach vorn schieben.',

@@ -9,10 +9,15 @@ App.Timer = function (blocks, cb) {
   const noop = function () {};
   cb = Object.assign({ onTick: noop, onBlockStart: noop, onBlockEnd: noop, onFinish: noop }, cb);
 
+  /** Block mit Unterbrechung (b.pause = { at, len }): zwischen at und at+len steht die Übungszeit still (z. B. Seitenwechsel).
+      work* = reine Übungszeit ohne Unterbrechung (Anzeige, Animation); remaining/elapsed = echte Zeit. */
   function state() {
-    const b = blocks[Math.min(index, blocks.length - 1)];
+    const b = blocks[Math.min(index, blocks.length - 1)], p = b.pause, e = Math.min(elapsed, b.duration);
+    const w = !p ? e : e < p.at ? e : e < p.at + p.len ? p.at : e - p.len, wd = b.duration - (p ? p.len : 0);
+    const paused = !!p && e >= p.at && e < p.at + p.len;
     return { index: index, block: b, elapsed: elapsed, remaining: Math.max(0, b.duration - elapsed),
-      running: running, finished: finished, motion: b.motion(Math.min(elapsed, b.duration)) };
+      workElapsed: w, workDuration: wd, workRemaining: Math.max(0, wd - w), paused: paused, pauseRemaining: paused ? p.at + p.len - e : 0,
+      running: running, finished: finished, motion: b.motion(w) };
   }
 
   /** Zeit um dt Sekunden vorrücken; wechselt Blöcke, auch über mehrere Blockgrenzen. */

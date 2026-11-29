@@ -143,11 +143,18 @@ App.SelfTest = (function () {
     check('HIIT + Kraft: Dauer 345 s', App.Programs.totalSeconds(hb) === 345, App.Programs.totalSeconds(hb));
     // 3c. Seitenwechsel (einseitige Übung: Hälfte, 5 s Pause mit langem Ton, Hälfte) und längere Vorbereitung bei Lagewechsel/neuem Material
     const sw = App.Programs.buildBlocks({ exerciseIds: ['bulgarian_split_squat'] }, D.modeById('kieser', { kieserSeconds: 60 }));
-    check('Einseitig: 2 × 30 s mit 5 s Seitenwechsel (langer Ton), Übung gilt erst nach Seite 2 als erledigt',
-      sw.length === 4 && sw[1].duration === 30 && sw[2].type === 'rest' && sw[2].duration === 5 && sw[2].sound === 'long' && sw[3].duration === 30 &&
-      sw.filter(b => b.exerciseEnd).length === 1 && sw[3].exerciseEnd && App.Programs.totalSeconds(sw) === 10 + 65, sw.map(b => b.duration).join());
-    check('Langer Ton vorhanden, einseitige Dehnung wird ebenfalls geteilt', typeof App.Audio.play === 'function' &&
-      App.Programs.buildBlocks({ exerciseIds: ['st_schulter'], items: [{ id: 'st_schulter', secondsEach: 40 }] }, D.modeById('stretch')).some(b => b.label === 'Seitenwechsel'));
+    check('Seitenwechsel: Übung bleibt ein Block (60 s) mit 5 s Unterbrechung zur Halbzeit, Dauer 65 s',
+      sw.length === 2 && sw[1].duration === 65 && sw[1].pause && sw[1].pause.at === 30 && sw[1].pause.len === 5 && sw[1].exerciseEnd && App.Programs.totalSeconds(sw) === 10 + 65, sw.map(b => b.duration).join());
+    (function () {   // Timer: Übungszeit steht in der Unterbrechung still, danach geht es weiter
+      const t = App.Timer(sw, {}); t.advance(10 + 20); let s = t.state(); const a = s.workRemaining;
+      t.advance(12); s = t.state(); const pz = s.paused && s.workRemaining === 30 && s.workElapsed === 30 && Math.round(s.pauseRemaining) === 3 && /Seite 2/.test(s.motion.cue);
+      t.advance(4); s = t.state(); const after = !s.paused && s.workElapsed === 31 && s.workRemaining === 29;
+      check('Timer: 5 s Stillstand zur Halbzeit (Anzeige friert ein), danach weiter', a === 40 && pz && after, JSON.stringify([a, pz, after]));
+    })();
+    const ov = App.Programs.buildBlocks({ exerciseIds: ['bulgarian_split_squat', 'plank'] }, D.modeById('kieser', { kieserSeconds: 60 }), {}, undefined, { bulgarian_split_squat: false, plank: true }).filter(b => b.type === 'work');
+    check('Markierung überschreibt die Voreinstellung (aus/an), Dehnung mit Seitenwechsel ist markiert',
+      !ov[0].pause && ov[0].duration === 60 && ov[1].pause && ov[1].duration === 65 && D.byId.st_brust.oneSided && D.byId.st_bizeps.oneSided &&
+      App.Programs.buildBlocks({ exerciseIds: ['st_schulter'], items: [{ id: 'st_schulter', secondsEach: 40 }] }, D.modeById('stretch')).some(b => b.pause));
     const pre = ids => App.Programs.buildBlocks({ exerciseIds: ids }, D.modeById('kieser', { kieserSeconds: 60 })).filter(b => b.type === 'prepare').map(b => b.duration);
     check('Vorbereitung +5 s bei Boden/Stand-Wechsel oder neuem Material, sonst normal',
       pre(['plank', 'dead_bug']).join() === '10,10' && pre(['plank', 'hampelmann']).join() === '10,15' && pre(['hampelmann', 'plank']).join() === '10,15' &&

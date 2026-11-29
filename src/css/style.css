@@ -125,6 +125,7 @@ summary{cursor:pointer;font-weight:600;padding:12px 0}
 .stable{width:100%;border-collapse:collapse;font-size:.9rem}.stable td,.stable th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}.stable td:first-child,.stable th:first-child{text-align:left}.stable th{color:var(--muted);font-size:.78rem;font-weight:600}
 .toplist{list-style:none;padding:0;margin:0;font-size:.9rem}.toplist li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:5px 0}
 .toplist .bar{grid-column:1/3;height:6px;border-radius:3px;background:var(--accent);opacity:.75}
+.sidebtn{appearance:none;font:inherit;font-size:.8rem;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:8px;padding:4px 10px;min-height:34px;margin-top:6px;cursor:pointer;touch-action:manipulation}.sidebtn[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 .gcount{display:block;font-size:.8rem;color:var(--muted);margin-top:2px}
 @media (max-width:500px){
   #home{font-size:15px}#home h1{font-size:1.6rem}#home .btn.big{min-height:56px;font-size:1.05rem}

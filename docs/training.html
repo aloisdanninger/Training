@@ -134,6 +134,7 @@ summary{cursor:pointer;font-weight:600;padding:12px 0}
 .stable{width:100%;border-collapse:collapse;font-size:.9rem}.stable td,.stable th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:right}.stable td:first-child,.stable th:first-child{text-align:left}.stable th{color:var(--muted);font-size:.78rem;font-weight:600}
 .toplist{list-style:none;padding:0;margin:0;font-size:.9rem}.toplist li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:5px 0}
 .toplist .bar{grid-column:1/3;height:6px;border-radius:3px;background:var(--accent);opacity:.75}
+.sidebtn{appearance:none;font:inherit;font-size:.8rem;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:8px;padding:4px 10px;min-height:34px;margin-top:6px;cursor:pointer;touch-action:manipulation}.sidebtn[aria-pressed=true]{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
 .gcount{display:block;font-size:.8rem;color:var(--muted);margin-top:2px}
 @media (max-width:500px){
   #home{font-size:15px}#home h1{font-size:1.6rem}#home .btn.big{min-height:56px;font-size:1.05rem}
@@ -932,16 +933,16 @@ App.Data.REFERENCE = [
   /* [id, name, program, muscles, description, instructions, animation] */
   const ROWS = [
     /* Oberkörper */
-    ['st_brust', 'Brustdehnung', 'upper', ['Brust', 'vordere Schulter'], 'Arme hinter dem Körper verschränken.', 'Hände hinter dem Rücken falten, Arme nach hinten oben ziehen, Brust öffnen. Ruhig atmen.',
-      { a: P(0, [180, 180]), b: P(-5, [250, 250]) }],
+    ['st_brust', 'Brustdehnung im Türrahmen', 'upper', ['Brust', 'vordere Schulter'], 'Unterarm am Türrahmen, Körper wegdrehen.', 'In den Türrahmen stellen, Unterarm senkrecht an den Rahmen legen, Ellbogen auf Schulterhöhe (90°). Einen kleinen Schritt nach vorn gehen und den Oberkörper leicht vom Arm wegdrehen, bis die Brust vorn dehnt. Schulter bleibt tief. Seite wechseln.',
+      { view: 'front', props: ['wallB'], a: P(0, [180, 180], [180, 180], { b: [180, 180] }), b: P(6, [270, 0], [180, 180], { b: [180, 180] }) }],
     ['st_schulter', 'Schulterdehnung', 'upper', ['hintere Schulter'], 'Arm quer vor der Brust.', 'Einen Arm quer vor der Brust halten, mit dem anderen Arm sanft zum Körper ziehen. Seite wechseln.',
       { view: 'front', a: P(0, [180, 180]), b: P(0, [130, 40], [180, 180], { b: [250, 260] }) }],
     ['st_latissimus', 'Latissimus-Dehnung', 'upper', ['Latissimus', 'seitlicher Rumpf'], 'Arm über Kopf, zur Seite neigen.', 'Arm gestreckt über den Kopf, Oberkörper zur Gegenseite neigen. Hüfte bleibt stabil.',
       { view: 'front', a: P(0, [0, 0], [180, 180], { b: [190, 190] }), b: P(22, [35, 35], [180, 180], { b: [190, 190] }) }],
     ['st_trizeps', 'Trizepsdehnung', 'upper', ['Trizeps'], 'Hand hinter den Kopf.', 'Ellbogen zeigt zur Decke, Hand zwischen die Schulterblätter. Mit der anderen Hand sanft am Ellbogen drücken.',
       { a: P(0, [180, 180]), b: P(0, [10, 200], [180, 180], { b: [30, 350] }) }],
-    ['st_bizeps', 'Bizepsdehnung', 'upper', ['Bizeps', 'Brust'], 'Arm gestreckt nach hinten.', 'Arm gestreckt nach hinten führen, Daumen zeigt nach unten. Oberkörper leicht wegdrehen.',
-      { a: P(0, [180, 180]), b: P(0, [250, 250], [180, 180], { b: [180, 180] }) }],
+    ['st_bizeps', 'Bizepsdehnung an der Wand', 'upper', ['Bizeps', 'Unterarmbeuger'], 'Handfläche an der Wand, Arm gestreckt, Körper wegdrehen.', 'Seitlich zur Wand stehen, Handfläche auf Schulterhöhe flach an die Wand legen, Finger zeigen nach hinten, Arm gestreckt. Den Oberkörper langsam von der Wand wegdrehen, bis der Bizeps vorn am Oberarm dehnt. Seite wechseln.',
+      { props: ['wallB'], a: P(0, [180, 180], [180, 180], { b: [180, 180] }), b: P(8, [272, 272], [180, 180], { b: [180, 180], hd: 22 }) }],
 
     /* Unterkörper */
     ['st_waden', 'Wadendehnung', 'lower', ['Waden'], 'Ausfallposition an der Wand.', 'Hinteres Bein gestreckt, Ferse am Boden, Hände an der Wand. Hüfte nach vorn schieben.',
@@ -1412,7 +1413,7 @@ App.Programs = (function () {
    * Programm + Modus -> flache Blockliste (TrainingSession-Ablauf).
    * Jeder Block erhält exerciseIndex/exerciseCount für die Anzeige.
    */
-  function buildBlocks(program, mode, offsets, hiitMode) { return adjustBlocks(buildRaw(program, mode, offsets, hiitMode)); }
+  function buildBlocks(program, mode, offsets, hiitMode, sides) { return adjustBlocks(buildRaw(program, mode, offsets, hiitMode), sides); }
   function buildRaw(program, mode, offsets, hiitMode) {
     const items = program.items || program.exerciseIds.map(id => ({ id: id }));
     const isH = it => D.byId[it.id].category === 'hiit';
@@ -1426,7 +1427,7 @@ App.Programs = (function () {
     return hb.concat(sb);
   }
 
-  /* Einseitige Übungen: Arbeitszeit wird zur Hälfte geteilt, dazwischen 5 s Pause (langer Ton) für den Seitenwechsel. */
+  /* Seitenwechsel: Die Übung bleibt EIN Block; zur Halbzeit hält die Übungszeit 5 s an (block.pause), siehe App.Timer. */
   const SIDE_PAUSE = 5, EXTRA_PREPARE = 5;
   const FLOOR_POS = ['Rückenlage', 'Bauchlage', 'Vierfüßler', 'Stütz', 'kniend', 'sitzend'];
   const FLOOR_IDS = ['st_gesaess', 'st_catcow', 'st_child', 'st_cobra', 'st_rotation', 'st_thread', 'm_9090_switch', 'm_9090_stretch', 'm_adductor_rock', 'm_frog', 'm_open_book', 'm_tspine_rot'];
@@ -1435,18 +1436,17 @@ App.Programs = (function () {
   /** Lagewechsel (Boden ↔ Stand) oder neues Material -> mehr Zeit zum Umbauen. */
   const changeover = (a, b) => onFloor(a) !== onFloor(b) || needsOf(b).some(n => needsOf(a).indexOf(n) < 0);
 
-  function adjustBlocks(blocks) {
+  /** Übung mit Seitenwechsel? Markierung des Benutzers (sides[id] = true/false) hat Vorrang vor der Voreinstellung (oneSided). */
+  const isSided = (ex, sides) => sides && sides[ex.id] !== undefined ? !!sides[ex.id] : !!ex.oneSided;
+  function adjustBlocks(blocks, sides) {
     const out = []; let prev = null;
     blocks.forEach(function (b) {
       if (prev && b.exercise !== prev && b.type !== 'work' && changeover(prev, b.exercise)) b.duration += EXTRA_PREPARE;
       prev = b.exercise;
-      if (b.type === 'work' && b.exercise.oneSided && b.duration >= 20) {
+      if (b.type === 'work' && isSided(b.exercise, sides) && b.duration >= 20) {
         const h = b.duration / 2, m = b.motion;
-        const side = n => t => { const x = m(t); return { p: x.p, cue: 'Seite ' + n + ' · ' + x.cue }; };
-        out.push(Object.assign({}, b, { duration: h, endSound: null, exerciseEnd: false, motion: side(1) }));
-        out.push({ type: 'rest', label: 'Seitenwechsel', duration: SIDE_PAUSE, exercise: b.exercise, sound: 'long', motion: () => ({ p: 0, cue: 'Seite wechseln' }),
-          exerciseIndex: b.exerciseIndex, exerciseCount: b.exerciseCount, exerciseEnd: false, nextEx: b.nextEx });
-        out.push(Object.assign({}, b, { duration: h, sound: null, motion: side(2) }));
+        out.push(Object.assign({}, b, { duration: b.duration + SIDE_PAUSE, pause: { at: h, len: SIDE_PAUSE },
+          motion: t => { const x = m(t); return { p: x.p, cue: 'Seite ' + (t < h ? 1 : 2) + ' · ' + x.cue }; } }));
       } else out.push(b);
     });
     return out;
@@ -1492,7 +1492,7 @@ App.Programs = (function () {
   }
 
   return { allowed: allowed, kgOptions: kgOptions, slotCount: slotCount, buildProgram: buildProgram, buildStretch: buildStretch, buildFoam: buildFoam, stretchForAreas: stretchForAreas,
-    buildBlocks: buildBlocks, totalSeconds: totalSeconds, equipmentSummary: equipmentSummary, ratingWeight: ratingWeight, areaById: areaById };
+    buildBlocks: buildBlocks, isSided: isSided, totalSeconds: totalSeconds, equipmentSummary: equipmentSummary, ratingWeight: ratingWeight, areaById: areaById };
 })();
 
 
@@ -1508,10 +1508,15 @@ App.Timer = function (blocks, cb) {
   const noop = function () {};
   cb = Object.assign({ onTick: noop, onBlockStart: noop, onBlockEnd: noop, onFinish: noop }, cb);
 
+  /** Block mit Unterbrechung (b.pause = { at, len }): zwischen at und at+len steht die Übungszeit still (z. B. Seitenwechsel).
+      work* = reine Übungszeit ohne Unterbrechung (Anzeige, Animation); remaining/elapsed = echte Zeit. */
   function state() {
-    const b = blocks[Math.min(index, blocks.length - 1)];
+    const b = blocks[Math.min(index, blocks.length - 1)], p = b.pause, e = Math.min(elapsed, b.duration);
+    const w = !p ? e : e < p.at ? e : e < p.at + p.len ? p.at : e - p.len, wd = b.duration - (p ? p.len : 0);
+    const paused = !!p && e >= p.at && e < p.at + p.len;
     return { index: index, block: b, elapsed: elapsed, remaining: Math.max(0, b.duration - elapsed),
-      running: running, finished: finished, motion: b.motion(Math.min(elapsed, b.duration)) };
+      workElapsed: w, workDuration: wd, workRemaining: Math.max(0, wd - w), paused: paused, pauseRemaining: paused ? p.at + p.len - e : 0,
+      running: running, finished: finished, motion: b.motion(w) };
   }
 
   /** Zeit um dt Sekunden vorrücken; wechselt Blöcke, auch über mehrere Blockgrenzen. */
@@ -1650,6 +1655,7 @@ App.Animation = (function () {
         const jA = jt(A), ank = sh(jA.near.leg[2]), hip = sh(jA.hip);
         if (pr === 'step') { el(g.props, 'rect', { 'class': 'fig-box', x: ank[0] - 22, y: ank[1], width: 44, height: Math.max(4, C.stage.floorY + 3 - ank[1]), rx: 3 }); }
         else if (pr === 'wall') { el(g.props, 'line', { 'class': 'fig-wall', x1: hip[0] - 16, x2: hip[0] - 16, y1: 14, y2: C.stage.floorY + 3 }); }
+        else if (pr === 'wallB') { const hd = sh(jt(B).near.arm[2]); el(g.props, 'line', { 'class': 'fig-wall', x1: hd[0] - 2, x2: hd[0] - 2, y1: 14, y2: C.stage.floorY + 3 }); }
         else if (pr === 'bar') { const hd = sh(jA.near.arm[2]); el(g.props, 'line', { 'class': 'fig-wall', x1: hd[0] - 30, x2: hd[0] + 30, y1: hd[1] - 2, y2: hd[1] - 2 }); }
         else if (pr === 'kb') { propEls.push({ kind: 'kb', n: [el(g.front, 'circle', { 'class': 'fig-weight', r: 6.5 })] }); }
         else if (pr === 'dumbbell') { propEls.push({ kind: 'db', n: [el(g.front, 'circle', { 'class': 'fig-weight', r: 5 }), el(g.front, 'circle', { 'class': 'fig-weight', r: 5 })] }); }
@@ -1789,7 +1795,8 @@ App.Store = (function () {
   const defaults = () => ({ version: 1, updatedAt: 0, settings: { areas: ['upper'], style: 'kieser', kieserSeconds: App.Config.kieser.def, classicSets: App.Config.classic.sets.def, classicSeconds: App.Config.classic.seconds.def,
       circuitRounds: App.Config.circuit.rounds.def, circuitSeconds: App.Config.circuit.seconds.def,
       hiitRounds: App.Config.hiit.rounds.def, hiitWork: App.Config.hiit.work.def, hiitRest: App.Config.hiit.rest.def, programType: 'random', sound: false },
-    sessions: [], favorites: [], weights: {}, ratings: {}, levels: {} });   // levels: { id: { offset: s, last: 'leicht'|'richtig'|'schwer', t: ms } } · weights: { id: { kg, t } }
+    sessions: [], favorites: [], weights: {}, ratings: {}, levels: {}, sides: {} });   // sides: { id: { on: true|false, t } } = Seitenwechsel-Markierung (überschreibt die Voreinstellung)
+    //   // levels: { id: { offset: s, last: 'leicht'|'richtig'|'schwer', t: ms } } · weights: { id: { kg, t } }
   let state = load();
 
   function load() {
@@ -1817,7 +1824,7 @@ App.Store = (function () {
     (a.sessions || []).concat(b.sessions || []).forEach(s => { const o = byId[s.id]; if (!o || (s.t || 0) >= (o.t || 0)) byId[s.id] = s; });
     const sessions = Object.keys(byId).map(k => byId[k]).sort((x, y) => x.date < y.date ? -1 : 1);
     const older = newer === a ? b : a;
-    return Object.assign(defaults(), newer, { ratings: Object.assign({}, older.ratings, newer.ratings), levels: mergeLevels(a.levels, b.levels), weights: mergeLevels(a.weights, b.weights), sessions: sessions, updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0) });
+    return Object.assign(defaults(), newer, { ratings: Object.assign({}, older.ratings, newer.ratings), levels: mergeLevels(a.levels, b.levels), weights: mergeLevels(a.weights, b.weights), sides: mergeLevels(a.sides, b.sides), sessions: sessions, updatedAt: Math.max(a.updatedAt || 0, b.updatedAt || 0) });
   }
 
   return {
@@ -1839,6 +1846,9 @@ App.Store = (function () {
     /** Zuletzt verwendetes Gewicht (kg) je Übung – Standardauswahl am Trainingsende. */
     weight: id => { const w = (state.weights || {})[id]; return w && w.kg ? w.kg : null; },
     setWeight: function (id, kg) { state.weights = state.weights || {}; state.weights[id] = { kg: kg, t: Date.now() }; save(); },
+    /** Seitenwechsel-Markierungen als { id: true|false } (nur gesetzte Überschreibungen). */
+    sideOverrides: () => { const o = {}; Object.keys(state.sides || {}).forEach(k => { o[k] = !!state.sides[k].on; }); return o; },
+    setSide: function (id, on) { state.sides = state.sides || {}; state.sides[id] = { on: !!on, t: Date.now() }; save(); },
     history: () => state.sessions,
     ratings: () => state.ratings,
     rating: id => state.ratings[id] || 0,
@@ -2105,7 +2115,8 @@ App.UI = (function () {
   const isRef = () => S.settings().programType === 'reference';
   function currentMode() { return isRef() ? D.modeById('reference') : D.modeById(S.settings().style, S.settings()); }
   const hiitMode = () => D.modeById('hiit', S.settings());
-  const blocksOf = (program, mode) => App.Programs.buildBlocks(program, mode, S.offsets(), hiitMode());
+  const blocksOf = (program, mode) => App.Programs.buildBlocks(program, mode, S.offsets(), hiitMode(), S.sideOverrides());
+  const workLen = b => b.duration - (b.pause ? b.pause.len : 0);   // reine Übungszeit ohne Seitenwechsel-Pause
   const fmtDate = d => new Date(d).toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
   /* ---------------- Referenztraining ---------------- */
@@ -2219,6 +2230,7 @@ App.UI = (function () {
     pending = { program: program, mode: mode, kind: kind };
     const blocks = blocksOf(program, mode), perEx = {};
     blocks.forEach(b => { if (b.type === 'work') perEx[b.exerciseIndex] = (perEx[b.exerciseIndex] || 0) + b.duration; });
+    const sides = S.sideOverrides();
     $('pvTitle').textContent = kind === 'stretch' || kind === 'foam' ? program.label : program.type === 'reference' ? '📋 Referenztraining' : 'Dein Training';
     const hasH = program.exerciseIds.some(id => D.byId[id].category === 'hiit'), hasK = program.exerciseIds.some(id => D.byId[id].category !== 'hiit');
     const label = kind !== 'strength' ? mode.label : [hasH ? hiitMode().label : '', hasK ? mode.label : ''].filter(Boolean).join(' + ');
@@ -2246,7 +2258,7 @@ App.UI = (function () {
       const li = document.createElement('li'), kt = kgTxt(ex);
       const w = (kt ? ' · ' + kt : '') + (kind === 'strength' && S.offsets()[id] ? ' · ' + (S.offsets()[id] > 0 ? '+' : '−') + Math.abs(S.offsets()[id]) + ' s angepasst' : '');
       const what = cat === 'full' && ex.pattern ? D.PATTERN_LABEL[ex.pattern] : ex.category === 'stretch' ? (ex.dynamic ? 'Mobilität' : 'Dehnung') : ex.category === 'foam' ? 'Faszienrolle · ' + ex.subCategory : ex.subCategory;
-      li.innerHTML = '<b>' + esc(ex.name) + '</b> <span class="muted">· ' + fmt(perEx[i]) + ' min</span><small>' + esc(what) + ' · ' + esc(ex.targetMuscles.join(', ')) + esc(w) + ' · ' + (cnt[id] ? cnt[id] + '× gemacht' : 'neu') + '</small>';
+      li.innerHTML = '<b>' + esc(ex.name) + '</b> <span class="muted">· ' + fmt(perEx[i]) + ' min</span><small>' + esc(what) + ' · ' + esc(ex.targetMuscles.join(', ')) + esc(w) + (App.Programs.isSided(ex, sides) ? ' · ↔ Seitenwechsel' : '') + ' · ' + (cnt[id] ? cnt[id] + '× gemacht' : 'neu') + '</small>';
       ol.appendChild(li);
     });
     $('pvReroll').hidden = !((kind === 'strength' && program.type === 'random') || (kind === 'stretch' && program.programIds) || (kind === 'foam' && program.foamAreas));
@@ -2257,7 +2269,7 @@ App.UI = (function () {
   function run(program, mode, meta) {
     const blocks = blocksOf(program, mode);
     const totalAll = App.Programs.totalSeconds(blocks), workSecs = {};
-    blocks.forEach(b => { if (b.type === 'work') { const id = program.exerciseIds[b.exerciseIndex]; workSecs[id] = (workSecs[id] || 0) + b.duration; } });
+    blocks.forEach(b => { if (b.type === 'work') { const id = program.exerciseIds[b.exerciseIndex]; workSecs[id] = (workSecs[id] || 0) + workLen(b); } });
     session = { program: program, mode: mode, kind: meta.kind, startedAt: new Date(), doneCount: 0, completed: [], base: {}, chosen: {}, kg: {}, workSecs: workSecs, savedId: null,
       ui: { lastCount: null, lastCue: null, lastRem: null, lastEl: 0 } };
     shownEx = null; show('train'); requestWake();
@@ -2273,16 +2285,20 @@ App.UI = (function () {
         if (b.endSound && i < blocks.length - 1) App.Audio.play(b.endSound);   // Doppelping bei Ende; am Trainingsende spielt 'finish'
       },
       onTick: function (s) {
-        const b = s.block, rem = Math.ceil(s.remaining - 1e-6), u = session.ui;
+        const b = s.block, rem = Math.ceil(s.workRemaining - 1e-6), u = session.ui;
         $('ringFg').style.strokeDasharray = CIRC;
-        $('ringFg').style.strokeDashoffset = CIRC * Math.min(1, s.elapsed / b.duration);
+        $('ringFg').style.strokeDashoffset = CIRC * Math.min(1, s.workElapsed / s.workDuration);
         if (u.lastCount !== rem) { $('count').textContent = rem; u.lastCount = rem; }
         // Einfacher Ping bei 60/30/10/3/2/1 s Restzeit (nur wenn der Block länger ist als der Schwellwert)
-        // Seitenwechsel bei einseitigen Übungen: eigener Pausenblock mit langem Ton (siehe App.Programs.buildBlocks)
+        // Seitenwechsel (b.pause): zur Halbzeit langer Ton, 5 s Stillstand, danach kurzer Ping zum Weitermachen
+        if (b.pause && s.running) {
+          if (u.lastEl < b.pause.at && s.elapsed >= b.pause.at) App.Audio.play('long');
+          else if (u.lastEl < b.pause.at + b.pause.len && s.elapsed >= b.pause.at + b.pause.len) App.Audio.play('ping');
+        }
         u.lastEl = s.elapsed;
-        if (s.running && u.lastRem !== null && u.lastRem !== rem && PINGS.indexOf(rem) >= 0 && rem < b.duration) App.Audio.play('ping');
+        if (s.running && !s.paused && u.lastRem !== null && u.lastRem !== rem && PINGS.indexOf(rem) >= 0 && rem < s.workDuration) App.Audio.play('ping');
         u.lastRem = rem;
-        const cue = (/^(Satz|Runde)/.test(b.label) ? b.label + ' · ' : '') + s.motion.cue;
+        const cue = s.paused ? 'Seite wechseln · weiter in ' + Math.ceil(s.pauseRemaining - 1e-6) + ' s' : (/^(Satz|Runde)/.test(b.label) ? b.label + ' · ' : '') + s.motion.cue;
         if (u.lastCue !== cue) { $('cue').textContent = cue; u.lastCue = cue; }
         player.render(s.motion.p);
         let left = s.remaining; for (let k = s.index + 1; k < blocks.length; k++) left += blocks[k].duration;
@@ -2371,7 +2387,11 @@ App.UI = (function () {
     const cnt = App.Stats.counts(S.history()), paint = () => Array.prototype.forEach.call(grid.querySelectorAll('.gcount'), el => {
       const n = cnt[el.dataset.id] || 0; el.textContent = n ? n + '× durchgeführt' : 'noch nicht durchgeführt';
     });
-    if (grid.firstChild) { paint(); return; }
+    const paintSides = () => { const sd = S.sideOverrides(); Array.prototype.forEach.call(grid.querySelectorAll('.sidebtn'), b => {
+      const on = App.Programs.isSided(D.byId[b.dataset.id], sd); b.setAttribute('aria-pressed', String(on)); b.textContent = (on ? '☑' : '☐') + ' ↔ Seitenwechsel';
+      b.title = on ? 'Übung wird zur Halbzeit für 5 s unterbrochen (langer Ton)' : 'Übung läuft ohne Unterbrechung durch';
+    }); };
+    if (grid.firstChild) { paint(); paintSides(); return; }
     D.EXERCISES.concat(D.STRETCHES, D.FOAM).forEach(ex => {
       const c = document.createElement('div'); c.className = 'gcell';
       const sc = ex.category === 'stretch' ? (ex.dynamic ? 'Mobilität' : 'Dehnung') : ex.category === 'foam' ? 'Faszienrolle · ' + ex.subCategory : ex.subCategory;
@@ -2384,9 +2404,12 @@ App.UI = (function () {
       });
       const sw = starsEl(ex.id); sw.className += ' small'; c.appendChild(sw);
       const gc = document.createElement('small'); gc.className = 'gcount'; gc.dataset.id = ex.id; c.appendChild(gc);
+      const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'sidebtn'; sb.dataset.id = ex.id;
+      sb.onclick = e => { e.stopPropagation(); S.setSide(ex.id, !App.Programs.isSided(ex, S.sideOverrides())); paintSides(); };
+      sb.onkeydown = e => e.stopPropagation(); c.appendChild(sb);
       grid.appendChild(c);
     });
-    paint();
+    paint(); paintSides();
   }
   /* ---------------- Bewertung (Sterne) ---------------- */
   /** Sterne-Element; ein Tipp auf den aktuellen Wert setzt zurück auf 0 (unbewertet). */
@@ -2726,11 +2749,18 @@ App.SelfTest = (function () {
     check('HIIT + Kraft: Dauer 345 s', App.Programs.totalSeconds(hb) === 345, App.Programs.totalSeconds(hb));
     // 3c. Seitenwechsel (einseitige Übung: Hälfte, 5 s Pause mit langem Ton, Hälfte) und längere Vorbereitung bei Lagewechsel/neuem Material
     const sw = App.Programs.buildBlocks({ exerciseIds: ['bulgarian_split_squat'] }, D.modeById('kieser', { kieserSeconds: 60 }));
-    check('Einseitig: 2 × 30 s mit 5 s Seitenwechsel (langer Ton), Übung gilt erst nach Seite 2 als erledigt',
-      sw.length === 4 && sw[1].duration === 30 && sw[2].type === 'rest' && sw[2].duration === 5 && sw[2].sound === 'long' && sw[3].duration === 30 &&
-      sw.filter(b => b.exerciseEnd).length === 1 && sw[3].exerciseEnd && App.Programs.totalSeconds(sw) === 10 + 65, sw.map(b => b.duration).join());
-    check('Langer Ton vorhanden, einseitige Dehnung wird ebenfalls geteilt', typeof App.Audio.play === 'function' &&
-      App.Programs.buildBlocks({ exerciseIds: ['st_schulter'], items: [{ id: 'st_schulter', secondsEach: 40 }] }, D.modeById('stretch')).some(b => b.label === 'Seitenwechsel'));
+    check('Seitenwechsel: Übung bleibt ein Block (60 s) mit 5 s Unterbrechung zur Halbzeit, Dauer 65 s',
+      sw.length === 2 && sw[1].duration === 65 && sw[1].pause && sw[1].pause.at === 30 && sw[1].pause.len === 5 && sw[1].exerciseEnd && App.Programs.totalSeconds(sw) === 10 + 65, sw.map(b => b.duration).join());
+    (function () {   // Timer: Übungszeit steht in der Unterbrechung still, danach geht es weiter
+      const t = App.Timer(sw, {}); t.advance(10 + 20); let s = t.state(); const a = s.workRemaining;
+      t.advance(12); s = t.state(); const pz = s.paused && s.workRemaining === 30 && s.workElapsed === 30 && Math.round(s.pauseRemaining) === 3 && /Seite 2/.test(s.motion.cue);
+      t.advance(4); s = t.state(); const after = !s.paused && s.workElapsed === 31 && s.workRemaining === 29;
+      check('Timer: 5 s Stillstand zur Halbzeit (Anzeige friert ein), danach weiter', a === 40 && pz && after, JSON.stringify([a, pz, after]));
+    })();
+    const ov = App.Programs.buildBlocks({ exerciseIds: ['bulgarian_split_squat', 'plank'] }, D.modeById('kieser', { kieserSeconds: 60 }), {}, undefined, { bulgarian_split_squat: false, plank: true }).filter(b => b.type === 'work');
+    check('Markierung überschreibt die Voreinstellung (aus/an), Dehnung mit Seitenwechsel ist markiert',
+      !ov[0].pause && ov[0].duration === 60 && ov[1].pause && ov[1].duration === 65 && D.byId.st_brust.oneSided && D.byId.st_bizeps.oneSided &&
+      App.Programs.buildBlocks({ exerciseIds: ['st_schulter'], items: [{ id: 'st_schulter', secondsEach: 40 }] }, D.modeById('stretch')).some(b => b.pause));
     const pre = ids => App.Programs.buildBlocks({ exerciseIds: ids }, D.modeById('kieser', { kieserSeconds: 60 })).filter(b => b.type === 'prepare').map(b => b.duration);
     check('Vorbereitung +5 s bei Boden/Stand-Wechsel oder neuem Material, sonst normal',
       pre(['plank', 'dead_bug']).join() === '10,10' && pre(['plank', 'hampelmann']).join() === '10,15' && pre(['hampelmann', 'plank']).join() === '10,15' &&

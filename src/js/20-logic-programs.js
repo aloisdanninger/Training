@@ -135,7 +135,7 @@ App.Programs = (function () {
    * Programm + Modus -> flache Blockliste (TrainingSession-Ablauf).
    * Jeder Block erhält exerciseIndex/exerciseCount für die Anzeige.
    */
-  function buildBlocks(program, mode, offsets, hiitMode) { return adjustBlocks(buildRaw(program, mode, offsets, hiitMode)); }
+  function buildBlocks(program, mode, offsets, hiitMode, sides) { return adjustBlocks(buildRaw(program, mode, offsets, hiitMode), sides); }
   function buildRaw(program, mode, offsets, hiitMode) {
     const items = program.items || program.exerciseIds.map(id => ({ id: id }));
     const isH = it => D.byId[it.id].category === 'hiit';
@@ -149,7 +149,7 @@ App.Programs = (function () {
     return hb.concat(sb);
   }
 
-  /* Einseitige Übungen: Arbeitszeit wird zur Hälfte geteilt, dazwischen 5 s Pause (langer Ton) für den Seitenwechsel. */
+  /* Seitenwechsel: Die Übung bleibt EIN Block; zur Halbzeit hält die Übungszeit 5 s an (block.pause), siehe App.Timer. */
   const SIDE_PAUSE = 5, EXTRA_PREPARE = 5;
   const FLOOR_POS = ['Rückenlage', 'Bauchlage', 'Vierfüßler', 'Stütz', 'kniend', 'sitzend'];
   const FLOOR_IDS = ['st_gesaess', 'st_catcow', 'st_child', 'st_cobra', 'st_rotation', 'st_thread', 'm_9090_switch', 'm_9090_stretch', 'm_adductor_rock', 'm_frog', 'm_open_book', 'm_tspine_rot'];
@@ -158,18 +158,17 @@ App.Programs = (function () {
   /** Lagewechsel (Boden ↔ Stand) oder neues Material -> mehr Zeit zum Umbauen. */
   const changeover = (a, b) => onFloor(a) !== onFloor(b) || needsOf(b).some(n => needsOf(a).indexOf(n) < 0);
 
-  function adjustBlocks(blocks) {
+  /** Übung mit Seitenwechsel? Markierung des Benutzers (sides[id] = true/false) hat Vorrang vor der Voreinstellung (oneSided). */
+  const isSided = (ex, sides) => sides && sides[ex.id] !== undefined ? !!sides[ex.id] : !!ex.oneSided;
+  function adjustBlocks(blocks, sides) {
     const out = []; let prev = null;
     blocks.forEach(function (b) {
       if (prev && b.exercise !== prev && b.type !== 'work' && changeover(prev, b.exercise)) b.duration += EXTRA_PREPARE;
       prev = b.exercise;
-      if (b.type === 'work' && b.exercise.oneSided && b.duration >= 20) {
+      if (b.type === 'work' && isSided(b.exercise, sides) && b.duration >= 20) {
         const h = b.duration / 2, m = b.motion;
-        const side = n => t => { const x = m(t); return { p: x.p, cue: 'Seite ' + n + ' · ' + x.cue }; };
-        out.push(Object.assign({}, b, { duration: h, endSound: null, exerciseEnd: false, motion: side(1) }));
-        out.push({ type: 'rest', label: 'Seitenwechsel', duration: SIDE_PAUSE, exercise: b.exercise, sound: 'long', motion: () => ({ p: 0, cue: 'Seite wechseln' }),
-          exerciseIndex: b.exerciseIndex, exerciseCount: b.exerciseCount, exerciseEnd: false, nextEx: b.nextEx });
-        out.push(Object.assign({}, b, { duration: h, sound: null, motion: side(2) }));
+        out.push(Object.assign({}, b, { duration: b.duration + SIDE_PAUSE, pause: { at: h, len: SIDE_PAUSE },
+          motion: t => { const x = m(t); return { p: x.p, cue: 'Seite ' + (t < h ? 1 : 2) + ' · ' + x.cue }; } }));
       } else out.push(b);
     });
     return out;
@@ -215,5 +214,5 @@ App.Programs = (function () {
   }
 
   return { allowed: allowed, kgOptions: kgOptions, slotCount: slotCount, buildProgram: buildProgram, buildStretch: buildStretch, buildFoam: buildFoam, stretchForAreas: stretchForAreas,
-    buildBlocks: buildBlocks, totalSeconds: totalSeconds, equipmentSummary: equipmentSummary, ratingWeight: ratingWeight, areaById: areaById };
+    buildBlocks: buildBlocks, isSided: isSided, totalSeconds: totalSeconds, equipmentSummary: equipmentSummary, ratingWeight: ratingWeight, areaById: areaById };
 })();
