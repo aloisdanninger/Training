@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1796063800506,
+ "updatedAt": 1796064881775,
  "settings": {
   "areas": [
    "full",
@@ -616,13 +616,53 @@
    ],
    "completed": true,
    "durationSec": 1116,
-   "t": 1796063800506,
+   "t": 1796063879042,
    "kg": {
     "schulterdruecken": 3,
     "upright_row": 4,
-    "arnold_press": 2,
-    "reverse_fly": 3
+    "arnold_press": 3,
+    "reverse_fly": 3,
+    "suitcase_carry": 12,
+    "suitcase_hold": 12,
+    "kb_press": 8,
+    "kb_high_pull": 10,
+    "hammer_curl": 4
    }
+  },
+  {
+   "id": "s1796064093127owch",
+   "date": "2026-11-30T18:41:33.127Z",
+   "kind": "stretch",
+   "areaIds": [],
+   "modeId": "stretch",
+   "programType": "stretch",
+   "exerciseIds": [
+    "st_brust",
+    "st_schulter",
+    "st_latissimus",
+    "st_bizeps",
+    "st_trizeps",
+    "st_quad",
+    "st_hamstring",
+    "st_hueftbeuger",
+    "st_waden",
+    "st_gesaess"
+   ],
+   "done": [
+    "st_brust",
+    "st_schulter",
+    "st_latissimus",
+    "st_bizeps",
+    "st_trizeps",
+    "st_quad",
+    "st_hamstring",
+    "st_hueftbeuger",
+    "st_waden",
+    "st_gesaess"
+   ],
+   "completed": true,
+   "durationSec": 789,
+   "t": 1796064881775
   }
  ],
  "favorites": [],
@@ -660,8 +700,8 @@
    "t": 1795895589412
   },
   "arnold_press": {
-   "kg": 2,
-   "t": 1795977072121
+   "kg": 3,
+   "t": 1796063860891
   },
   "trizeps_kickback": {
    "kg": 3,
@@ -670,6 +710,26 @@
   "goblet_squat": {
    "kg": 4,
    "t": 1795977101979
+  },
+  "suitcase_carry": {
+   "kg": 12,
+   "t": 1796063842024
+  },
+  "suitcase_hold": {
+   "kg": 12,
+   "t": 1796063846944
+  },
+  "kb_press": {
+   "kg": 8,
+   "t": 1796063853825
+  },
+  "kb_high_pull": {
+   "kg": 10,
+   "t": 1796063872226
+  },
+  "hammer_curl": {
+   "kg": 4,
+   "t": 1796063879042
   }
  },
  "ratings": {
@@ -814,7 +874,8 @@
   "m_cossack": 4,
   "m_knee_to_wall": 5,
   "m_ankle_circles": 5,
-  "m_calf_dynamic": 5
+  "m_calf_dynamic": 5,
+  "kb_high_pull": 5
  },
  "levels": {
   "liegestuetz": {
@@ -825,7 +886,7 @@
   "schulterdruecken": {
    "offset": 0,
    "last": "richtig",
-   "t": 1795546745847
+   "t": 1796063828525
   },
   "bent_over_row": {
    "offset": 5,
@@ -888,14 +949,14 @@
    "t": 1795977113747
   },
   "glute_bridge": {
-   "offset": 0,
-   "last": "richtig",
-   "t": 1795546797970
-  },
-  "ausfallschritt": {
    "offset": 5,
    "last": "leicht",
-   "t": 1795546804503
+   "t": 1796063830859
+  },
+  "ausfallschritt": {
+   "offset": 10,
+   "last": "leicht",
+   "t": 1796063825079
   },
   "seitlicher_ausfallschritt": {
    "offset": 5,
@@ -910,7 +971,7 @@
   "upright_row": {
    "offset": 0,
    "last": "richtig",
-   "t": 1795895550743
+   "t": 1796063836243
   },
   "long_lever_plank": {
    "offset": 0,
@@ -940,7 +1001,7 @@
   "reverse_fly": {
    "offset": 0,
    "last": "richtig",
-   "t": 1795895590331
+   "t": 1796063875844
   },
   "trizepsheben": {
    "offset": 0,
@@ -950,7 +1011,7 @@
   "arnold_press": {
    "offset": 0,
    "last": "richtig",
-   "t": 1795977073104
+   "t": 1796063864060
   },
   "aussenrotation_band": {
    "offset": 0,
@@ -976,6 +1037,31 @@
    "offset": 5,
    "last": "leicht",
    "t": 1795977121673
+  },
+  "suitcase_carry": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1796063844427
+  },
+  "suitcase_hold": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1796063848895
+  },
+  "kb_press": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1796063857542
+  },
+  "kb_high_pull": {
+   "offset": 5,
+   "last": "leicht",
+   "t": 1796063867794
+  },
+  "hammer_curl": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1796063883629
   }
  },
  "sides": {}
