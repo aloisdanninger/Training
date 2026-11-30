@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1795982437542,
+ "updatedAt": 1796036460784,
  "settings": {
   "areas": [
    "upper",
@@ -15,8 +15,8 @@
   "wristFriendly": true,
   "gear": {
    "KH": true,
-   "KB": false,
-   "Band": true,
+   "KB": true,
+   "Band": false,
    "Stange": false,
    "Stuhl": false
   },
