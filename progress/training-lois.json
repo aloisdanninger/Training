@@ -1,12 +1,12 @@
 {
  "version": 1,
- "updatedAt": 1796036460784,
+ "updatedAt": 1796037418490,
  "settings": {
   "areas": [
-   "upper",
-   "lower"
+   "full",
+   "hiit"
   ],
-  "style": "classic",
+  "style": "circuit",
   "kieserSeconds": 120,
   "programType": "random",
   "sound": true,
