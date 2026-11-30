@@ -1,10 +1,10 @@
 {
  "version": 1,
- "updatedAt": 1796037418490,
+ "updatedAt": 1796063800506,
  "settings": {
   "areas": [
    "full",
-   "hiit"
+   "upper"
   ],
   "style": "circuit",
   "kieserSeconds": 120,
@@ -22,7 +22,8 @@
   },
   "classicSets": 3,
   "hiitRounds": 2,
-  "animStyle": "yoga"
+  "animStyle": "yoga",
+  "circuitRounds": 2
  },
  "sessions": [
   {
@@ -576,6 +577,52 @@
    "completed": true,
    "durationSec": 687,
    "t": 1795977814608
+  },
+  {
+   "id": "s1796062684501czj2",
+   "date": "2026-11-30T18:18:04.501Z",
+   "kind": "strength",
+   "areaIds": [
+    "full",
+    "upper"
+   ],
+   "modeId": "circuit",
+   "programType": "random",
+   "exerciseIds": [
+    "ausfallschritt",
+    "schulterdruecken",
+    "glute_bridge",
+    "upright_row",
+    "suitcase_carry",
+    "suitcase_hold",
+    "kb_press",
+    "arnold_press",
+    "kb_high_pull",
+    "reverse_fly",
+    "hammer_curl"
+   ],
+   "done": [
+    "ausfallschritt",
+    "schulterdruecken",
+    "glute_bridge",
+    "upright_row",
+    "suitcase_carry",
+    "suitcase_hold",
+    "kb_press",
+    "arnold_press",
+    "kb_high_pull",
+    "reverse_fly",
+    "hammer_curl"
+   ],
+   "completed": true,
+   "durationSec": 1116,
+   "t": 1796063800506,
+   "kg": {
+    "schulterdruecken": 3,
+    "upright_row": 4,
+    "arnold_press": 2,
+    "reverse_fly": 3
+   }
   }
  ],
  "favorites": [],
