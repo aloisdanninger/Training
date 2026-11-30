@@ -226,7 +226,7 @@ classDiagram
 
 - `ratings[id]` = 1–5 Sterne. Beeinflusst, wie oft der Zufallsgenerator die Übung wählt.
 - `levels[id]` = `{offset, last, t}`. Die Bewertung „zu leicht/zu schwer“ verlängert oder verkürzt die Übungszeit um ±5 s, höchstens ±60 s.
-- `weights[id]` = `{kg, t}`. Das zuletzt verwendete Gewicht ist am Trainingsende vorgewählt. Die Auswahl kommt aus `Config.kg`: Kurzhanteln 1–4 kg, Kettlebell 8/10/12/16 kg.
+- `weights[id]` = `{kg, t}`. Das zuletzt verwendete Gewicht ist am Trainingsende vorgewählt. Die Auswahl kommt aus `Config.kg`: Kurzhanteln 1–5 kg, Kettlebell 6/8/10/12/16 kg.
 
 ---
 
