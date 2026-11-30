@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1796064881775,
+ "updatedAt": 1796065083467,
  "settings": {
   "areas": [
    "full",
@@ -743,11 +743,11 @@
   "dead_bug": 5,
   "superman": 5,
   "bird_dog": 5,
-  "st_brust": 1,
+  "st_brust": 5,
   "st_schulter": 5,
   "st_latissimus": 4,
   "st_trizeps": 5,
-  "st_bizeps": 1,
+  "st_bizeps": 3,
   "st_catcow": 5,
   "st_child": 5,
   "st_cobra": 5,
@@ -837,7 +837,7 @@
   "lateral_bear_crawl": 3,
   "crab_walk": 2,
   "duck_walk": 2,
-  "gorilla_walk": 2,
+  "gorilla_walk": 4,
   "carioca": 4,
   "lateral_shuffle": 4,
   "liegestuetz_rotation": 4,
@@ -1064,5 +1064,30 @@
    "t": 1796063883629
   }
  },
- "sides": {}
+ "sides": {
+  "bird_dog_row": {
+   "on": true,
+   "t": 1796065016047
+  },
+  "st_latissimus": {
+   "on": true,
+   "t": 1796065053247
+  },
+  "st_trizeps": {
+   "on": true,
+   "t": 1796065055967
+  },
+  "st_waden": {
+   "on": true,
+   "t": 1796065059397
+  },
+  "st_rotation": {
+   "on": false,
+   "t": 1796065072801
+  },
+  "st_brustoeffner": {
+   "on": true,
+   "t": 1796065083467
+  }
+ }
 }
