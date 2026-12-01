@@ -6,8 +6,9 @@
    Länge der Einheit: Atemzüge werden mit dem Faktor (Kurz/Standard/Lang) skaliert (min. 2, fließende Schritte bleiben).
    ========================================================================== */
 App.YData.ROUTINES = (function () {
-  const flow = (p, say) => ({ p: p, b: 0, m: 0.5, say: say });
-  const catcow = n => { const a = []; for (let i = 0; i < n; i++) { a.push(flow('kuh', i === 0 ? 'Einatmen: Kuh. Der Bauch sinkt, die Brust öffnet sich, der Blick geht nach vorn.' : 'Einatmen: Kuh.')); a.push(flow('katze', i === 0 ? 'Ausatmen: Katze. Der Rücken rundet sich, der Kopf hängt locker.' : 'Ausatmen: Katze.')); } return a; };
+  /* Fließende Bewegung: ein voller Atemzug je Haltung, damit die Ansage ausgesprochen wird (sie wird beim Wechsel abgeschnitten) und der Wechsel nicht hetzt */
+  const flow = (p, say) => ({ p: p, b: 0, m: 1, say: say });
+  const catcow = n => { const a = []; for (let i = 0; i < n; i++) { a.push(flow('kuh', i === 0 ? 'Einatmen: Kuh. Der Bauch sinkt, die Brust öffnet sich.' : 'Einatmen: Kuh.')); a.push(flow('katze', i === 0 ? 'Ausatmen: Katze. Der Rücken rundet sich.' : 'Ausatmen: Katze.')); } return a; };
 
   return [
     { id: 'morgen', name: 'Morgen – Guter Start', icon: '🌅', kind: 'morgen', minutes: '≈ 10 Min.', level: 'sanft, ohne Schwitzen',
