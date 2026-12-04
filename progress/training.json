@@ -1,13 +1,9 @@
 {
  "version": 1,
- "updatedAt": 1795981366141,
+ "updatedAt": 1796400838338,
  "settings": {
   "areas": [
-   "upper",
-   "hiit",
-   "full",
-   "core",
-   "lower"
+   "upper"
   ],
   "style": "circuit",
   "kieserSeconds": 120,
@@ -639,6 +635,36 @@
    "kg": {
     "kurzhantelrudern": 4
    }
+  },
+  {
+   "id": "s1796400833855on9c",
+   "date": "2026-12-04T16:13:53.855Z",
+   "kind": "strength",
+   "areaIds": [
+    "upper"
+   ],
+   "modeId": "circuit",
+   "programType": "random",
+   "exerciseIds": [
+    "kb_press",
+    "knie_liegestuetz",
+    "pullover",
+    "kb_bottom_up",
+    "trizeps_ueberkopf"
+   ],
+   "done": [
+    "kb_press",
+    "knie_liegestuetz",
+    "pullover",
+    "kb_bottom_up",
+    "trizeps_ueberkopf"
+   ],
+   "completed": true,
+   "durationSec": 4,
+   "t": 1796400838031,
+   "kg": {
+    "trizeps_ueberkopf": 2
+   }
   }
  ],
  "favorites": [],
@@ -788,6 +814,11 @@
    "offset": 0,
    "last": "richtig",
    "t": 1795632857666
+  },
+  "pullover": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1796400838338
   }
  },
  "sides": {
