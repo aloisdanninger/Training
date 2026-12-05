@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1796400838338,
+ "updatedAt": 1796400850750,
  "settings": {
   "areas": [
    "upper"
@@ -661,9 +661,10 @@
    ],
    "completed": true,
    "durationSec": 4,
-   "t": 1796400838031,
+   "t": 1796400850750,
    "kg": {
-    "trizeps_ueberkopf": 2
+    "trizeps_ueberkopf": 2,
+    "pullover": 5
    }
   }
  ],
@@ -692,6 +693,10 @@
   "trizeps_kickback": {
    "kg": 2,
    "t": 1795549199673
+  },
+  "pullover": {
+   "kg": 5,
+   "t": 1796400850750
   }
  },
  "ratings": {
