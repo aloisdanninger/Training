@@ -117,7 +117,7 @@ flowchart TB
 |---|---|---|---|
 | `00-config.js` | Basis | Namespace `App`, alle Parameter: Sync-Ziel, Material, Gewichte, Regler-Bereiche, Körpermaße, Bühne | `App.Config` |
 | `05-pose.js` | Basis | Pose-Modell der Strichfigur mit absoluten Winkeln und Vorwärtskinematik | `App.Pose.P()`, `resolve()` |
-| `10-data-exercises.js` | Daten | 111 Kraft- und HIIT-Übungen (je eine Zeile), Bereiche mit Slot-Regeln, Referenzliste, abgeleitete Attribute (Muster, Last, Flags, Gewichtsklasse, einseitig) | `App.Data.EXERCISES`, `AREAS`, `REFERENCE`, `byId`, `register()` |
+| `10-data-exercises.js` | Daten | 122 Kraft- und HIIT-Übungen (je eine Zeile), Bereiche mit Slot-Regeln, Referenzliste, abgeleitete Attribute (Muster, Last, Flags, Gewichtsklasse, einseitig) | `App.Data.EXERCISES`, `AREAS`, `REFERENCE`, `byId`, `register()` |
 | `11-data-stretches.js` | Daten | 35 Dehn- und Mobilitätsübungen, 6 Dehnprogramme | `STRETCHES`, `STRETCH_PROGRAMS` |
 | `12-data-modes.js` | Daten | Trainingsstile: Zerlegung einer Übung in zeitliche Blöcke, Bewegungsfunktionen | `MODES`, `modeById(id, settings)` |
 | `13-data-foam.js` | Daten | 14 Faszienrollen-Übungen, Bereichsdefinitionen | `FOAM`, `FOAM_AREAS` |
@@ -226,7 +226,9 @@ classDiagram
 
 - `ratings[id]` = 1–5 Sterne. Beeinflusst, wie oft der Zufallsgenerator die Übung wählt.
 - `levels[id]` = `{offset, last, t}`. Die Bewertung „zu leicht/zu schwer“ verlängert oder verkürzt die Übungszeit um ±5 s, höchstens ±60 s.
-- `weights[id]` = `{kg, t}`. Das zuletzt verwendete Gewicht ist am Trainingsende vorgewählt. Die Auswahl kommt aus `Config.kg`: Kurzhanteln 1–5 kg, Kettlebell 6/8/10/12/16 kg.
+- `weights[id]` = `{kg, t}`. Das zuletzt verwendete Gewicht ist am Trainingsende vorgewählt. Auswahl (`Programs.kgOptions`): jede Kräftigungsübung bietet alle Gewichte (`Config.kg`: KH 1–5 kg + KB 6/8/10/12/16 kg), Gummiband-Übungen stattdessen Punkte 1–5 (`Config.bandPts`, Einheit über `Programs.unitOf`). Dehnen/Faszien: keine Auswahl.
+- Neu mischen mit Festhalten: Vorschau (`openPreview`, 📌/🔒 je Übung, `pending.locked`) -> `reroll()` übergibt `keep`+`prev` an `buildProgram` / `buildStretch` / `buildFoam`; `mergeKeep` in 20-logic-programs.js lässt festgehaltene Übungen an ihrer Position und füllt den Rest je Gruppe (Bereich/Faszienzone) neu auf. Die Dehnfrage nach dem Training öffnet ebenfalls die Vorschau.
+- Gummiband-Varianten (`BAND_VARIANTS` in 10-data-exercises.js): 11 Klone bestehender Übungen (Animation/Muster/Flags geerbt, 3D-Daten per Alias in 46-anim3d-data.js); `Config.gear.Band` ist standardmäßig an.
 
 ---
 

@@ -13,7 +13,7 @@ App.SelfTest = (function () {
     const req = ['id', 'name', 'category', 'subCategory', 'targetMuscles', 'difficulty', 'equipment', 'description', 'instructions', 'svgAnimation'];
     const all = D.EXERCISES.concat(D.STRETCHES);
     const nH = D.EXERCISES.filter(e => e.category === 'hiit').length;
-    check('Anzahl Übungen = 111 (davon 24 HIIT), keine TRX-Übungen', D.EXERCISES.length === 111 && nH === 24 && !D.EXERCISES.some(e => e.equipment.some(q => /trx/i.test(q))), D.EXERCISES.length + '/' + nH);
+    check('Anzahl Übungen = 122 (davon 24 HIIT), keine TRX-Übungen', D.EXERCISES.length === 122 && nH === 24 && !D.EXERCISES.some(e => e.equipment.some(q => /trx/i.test(q))), D.EXERCISES.length + '/' + nH);
     check('Neue Übungen (7-Minuten-Workout, Tragen, Unterschenkel, Schulter) vorhanden',
       ['dampflok', 'trizepsheben', 'liegestuetz_rotation', 'farmers_carry', 'suitcase_carry', 'dead_hang', 'scapular_pushup', 'wadenheben', 'tibialis_raise', 'copenhagen_plank',
         'bear_crawl', 'single_leg_glute_bridge', 'push_up_plus'].every(id => D.byId[id]) && ['m_9090_switch', 'm_open_book', 'm_knee_to_wall', 'm_wgs'].every(id => D.byId[id] && D.byId[id].dynamic));
@@ -109,8 +109,38 @@ App.SelfTest = (function () {
     let anchorOk = true;
     for (let i = 0; i < 200; i++) D.AREAS.forEach(a => { if (App.Programs.buildProgram({ areaIds: [a.id], programType: 'random', history: [] }).exerciseIds.some(id => D.byId[id].needsAnchor)) anchorOk = false; });
     check('Zufallsmodus schlägt keine befestigten Band-Übungen vor', anchorOk && D.EXERCISES.filter(e => e.needsAnchor).length === 2 && !D.byId.band_pull_apart.needsAnchor);
-    check('Gewichtsauswahl: Hanteln 1–5 kg, Kettlebell 6/8/10/12/16 kg, sonst keine', App.Programs.kgOptions(D.byId.bizeps_curl).join() === '1,2,3,4,5' &&
-      App.Programs.kgOptions(D.byId.kb_press).join() === '6,8,10,12,16' && App.Programs.kgOptions(D.byId.goblet_squat).join() === '1,2,3,4,5,6,8,10,12,16' && App.Programs.kgOptions(D.byId.plank).length === 0);
+    check('Gewichtsauswahl: alle Kräftigungsübungen alle Gewichte, Dehnen/Faszien keine, Gummiband in Punkten', ['bizeps_curl', 'kb_press', 'goblet_squat', 'plank'].every(id => App.Programs.kgOptions(D.byId[id]).join() === '1,2,3,4,5,6,8,10,12,16') &&
+      App.Programs.kgOptions(D.byId[Object.keys(D.byId).find(k => D.byId[k].category === 'stretch')]).length === 0 && App.Programs.unitOf(D.byId.bizeps_curl) === 'kg');
+    {   // Festhalten beim Neu mischen: festgehaltene Übungen bleiben an ihrer Stelle, Anzahl und Bereiche bleiben gleich
+      const flt = { gear: { KH: true, KB: true, Band: true, Stange: true, Stuhl: true } };
+      let ok = true, why = '';
+      for (let n = 0; n < 15 && ok; n++) {
+        const p0 = App.Programs.buildProgram({ areaIds: ['hiit', 'upper', 'core', 'lower'], filter: flt }), keep = {};
+        [0, 2, p0.exerciseIds.length - 1].forEach(i => { keep[p0.exerciseIds[i]] = true; });
+        const p1 = App.Programs.buildProgram({ areaIds: ['hiit', 'upper', 'core', 'lower'], filter: flt, keep: keep, prev: p0 });
+        if (p1.exerciseIds.length !== p0.exerciseIds.length) { ok = false; why = 'Anzahl'; }
+        else if (new Set(p1.exerciseIds).size !== p1.exerciseIds.length) { ok = false; why = 'doppelt'; }
+        else p0.exerciseIds.forEach((id, i) => { if (keep[id] && p1.exerciseIds[i] !== id) { ok = false; why = 'Position ' + id; } if (p1.areaOf[i] !== p0.areaOf[i]) { ok = false; why = 'Bereich'; } });
+      }
+      check('Neu mischen mit Festhalten (Kraft): feste Übungen bleiben, Rest wird ersetzt' + (why ? ' – ' + why : ''), ok);
+      let sok = true;
+      for (let n = 0; n < 15 && sok; n++) {
+        const s0 = App.Programs.stretchForAreas(['upper', 'lower']), k = {}; k[s0.exerciseIds[1]] = true; k[s0.exerciseIds[3]] = true;
+        const s1 = App.Programs.buildStretch(s0.programIds, null, k, s0);
+        sok = s1.exerciseIds.length === s0.exerciseIds.length && s1.exerciseIds[1] === s0.exerciseIds[1] && s1.exerciseIds[3] === s0.exerciseIds[3] && new Set(s1.exerciseIds).size === s1.exerciseIds.length;
+      }
+      check('Neu mischen mit Festhalten (Dehnen)', sok);
+      let fok = true;
+      for (let n = 0; n < 15 && fok; n++) {
+        const f0 = App.Programs.buildFoam(['full']), k = {}; k[f0.exerciseIds[0]] = true; k[f0.exerciseIds[f0.exerciseIds.length - 1]] = true;
+        const f1 = App.Programs.buildFoam(['full'], null, k, f0);
+        fok = f1.exerciseIds.length === f0.exerciseIds.length && f1.exerciseIds[0] === f0.exerciseIds[0] && f1.exerciseIds[f0.exerciseIds.length - 1] === f0.exerciseIds[f0.exerciseIds.length - 1];
+      }
+      check('Neu mischen mit Festhalten (Faszienrolle)', fok);
+      const bands = D.EXERCISES.filter(e => /^band_(glute|hip|squat|wall|leg|donkey|lateral|curtsy|pushup|reverse)/.test(e.id));
+      check('Gummiband-Varianten vorhanden (>= 11), Einheit Punkte 1–5, brauchen Band, keine Befestigung', bands.length >= 11 && bands.every(e => App.Programs.unitOf(e) === 'Punkte' && App.Programs.kgOptions(e).join() === '1,2,3,4,5' &&
+        !App.Programs.allowed(e, { gear: { KH: true, KB: true, Band: false, Stange: true, Stuhl: true } }) && App.Programs.allowed(e, { gear: { KH: false, KB: false, Band: true, Stange: false, Stuhl: true } }) && !e.needsAnchor));
+    }
     const rt = { liegestuetz: 5, schulterdruecken: 1 }; let hi = 0, lo = 0;
     for (let i = 0; i < 400; i++) { const ids = App.Programs.buildProgram({ areaIds: ['upper'], programType: 'random', history: [], ratings: rt }).exerciseIds; if (ids.indexOf('liegestuetz') >= 0) hi++; if (ids.indexOf('schulterdruecken') >= 0) lo++; }
     check('Hohe Bewertung kommt öfter als niedrige', hi > lo * 1.5, hi + ' vs ' + lo);

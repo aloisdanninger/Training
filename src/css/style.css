@@ -40,6 +40,8 @@ h1{font-size:2rem;margin:.3em 0 .2em}h2{font-size:1rem;text-transform:uppercase;
 .exlist{margin:0;padding-left:1.6em}.exlist li{padding:8px 0;border-bottom:1px solid var(--line)}.exlist li:last-child{border:0}
 .exlist .area{list-style:none;margin-left:-1.6em;padding:10px 0 2px;font-weight:700;color:var(--accent);border:0}
 .exlist small{display:block;color:var(--muted)}
+.exlist .pin{float:right;margin:0 0 0 8px;padding:2px 8px;font-size:1.1rem;line-height:1.4;background:none;border:1px solid var(--line);border-radius:8px;cursor:pointer;opacity:.6}
+.exlist .pin.on{opacity:1;border-color:var(--accent)}.exlist li.locked{background:rgba(127,127,127,.08)}
 #ring{width:100%;display:block}
 .ring-bg{fill:none;stroke:var(--line);stroke-width:10}
 .ring-fg{fill:none;stroke:var(--ring);stroke-width:10;stroke-linecap:round}

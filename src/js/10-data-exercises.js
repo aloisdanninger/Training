@@ -422,6 +422,38 @@ App.Data.REFERENCE = [
       { anchor: 'free', a: P(0, [180, 180], [90, 180], { b: [190, 160], r: [180, 180] }), b: P(0, [180, 180], [180, 180], { b: [190, 160], r: [90, 180] }), props: ['kb'] }]
   ];
 
+  /* ---------- Gummiband-Varianten (kurze Loop-Bänder, ca. 30 cm, Stärke in Punkten) ----------
+     Jede Variante übernimmt Animation, Muster, Position und Flags ihrer Basisübung; das Band sitzt je nach Übung um Knie/Oberschenkel oder in den Händen. */
+  const BAND_VARIANTS = [
+    ['band_glute_bridge', 'glute_bridge', 'Glute Bridge mit Band', 'Brücke mit Loop-Band über den Knien.',
+      'Band knapp über den Knien. Rückenlage, Füße hüftbreit. Hüfte heben und die Knie aktiv gegen das Band nach außen drücken, oben das Gesäß anspannen, langsam senken.', ['Gummiband']],
+    ['band_hip_thrust', 'hip_thrust', 'Hip Thrust mit Band', 'Hüftstrecken mit Loop-Band über den Knien.',
+      'Oberer Rücken auf Bank oder Sofa, Band über den Knien. Hüfte bis zur Streckung heben, Knie bleiben gegen das Band offen, oben kurz halten, kontrolliert senken.', ['Gummiband', 'Bank (optional)']],
+    ['band_squat', 'kniebeuge', 'Kniebeuge mit Band', 'Kniebeuge mit Loop-Band über den Knien.',
+      'Band knapp über den Knien. Füße schulterbreit, Knie während der ganzen Bewegung aktiv nach außen gegen das Band drücken. Hüfte nach hinten unten, Brust offen, aufrichten.', ['Gummiband']],
+    ['band_wall_sit', 'wall_sit', 'Wall Sit mit Band', 'Wandsitzen mit Loop-Band über den Knien.',
+      'Rücken an der Wand, Oberschenkel waagrecht, Band über den Knien. Knie ständig gegen das Band nach außen drücken und die Position halten.', ['Gummiband', 'Wand']],
+    ['band_leg_abduction', 'seitliches_beinheben', 'Beinheben seitlich mit Band', 'Seitliches Beinheben gegen den Bandwiderstand.',
+      'Band um die Oberschenkel knapp über den Knien. Aufrecht stehen, ein Bein gestreckt seitlich gegen das Band heben, Becken ruhig halten, langsam zurück. Seite wechseln.', ['Gummiband']],
+    ['band_donkey_kick', 'hip_extension', 'Donkey Kick mit Band', 'Beinstrecken nach hinten im Vierfüßlerstand mit Band.',
+      'Vierfüßlerstand, Band um beide Oberschenkel über den Knien. Ein Bein aus der Hüfte nach hinten oben strecken, Band gespannt halten, Becken ruhig, langsam zurück.', ['Gummiband']],
+    ['band_lateral_walk', 'seitlicher_ausfallschritt', 'Seitgang mit Band', 'Seitliche Schritte in leichter Kniebeuge mit Loop-Band.',
+      'Band über den Knien oder um die Knöchel. Leichte Kniebeuge halten, Seitschritt, das andere Bein folgt, das Band bleibt immer gespannt. Dann in die andere Richtung.', ['Gummiband']],
+    ['band_curtsy_lunge', 'curtsy_lunge', 'Curtsy Lunge mit Band', 'Diagonaler Ausfallschritt mit Loop-Band über den Knien.',
+      'Band über den Knien. Ein Bein diagonal hinter das Standbein kreuzen und beugen, Oberkörper aufrecht, Knie gegen das Band offen halten. Zurück, Seite wechseln.', ['Gummiband']],
+    ['band_pushup', 'liegestuetz', 'Liegestütz mit Band', 'Liegestütz mit Loop-Band um die Oberarme.',
+      'Band knapp über den Ellbogen um beide Oberarme. Körper in einer Linie, beim Senken drückt das Band die Arme nach außen – Ellbogen eng halten, kräftig hochdrücken.', ['Gummiband']],
+    ['band_lateral_raise', 'seitheben', 'Seitheben mit Band', 'Arme seitlich heben gegen den Bandwiderstand.',
+      'Band stehend unter beide Füße oder als Schlaufe um die Handgelenke. Arme mit leicht gebeugten Ellbogen seitlich bis Schulterhöhe heben, langsam senken.', ['Gummiband']],
+    ['band_reverse_fly', 'reverse_fly', 'Reverse Fly mit Band', 'Arme im Vorbeugen gegen das Band öffnen.',
+      'Band um die Handgelenke oder zwischen den Händen. Hüfte beugen, Rücken gerade, Arme gegen das Band seitlich bis Schulterhöhe öffnen, Schulterblätter zusammen, langsam zurück.', ['Gummiband']]
+  ];
+  BAND_VARIANTS.forEach(function (v) {
+    const base = EXERCISE_ROWS.filter(r => r[0] === v[1])[0], anim = Object.assign({}, base[9]);
+    delete anim.props;
+    EXERCISE_ROWS.push([v[0], v[2], base[2], base[3], base[4], base[5], v[5], v[3], v[4], anim]);
+  });
+
   App.Data.EXERCISES = EXERCISE_ROWS.map(function (r) {
     return { id: r[0], name: r[1], category: r[2], subCategory: r[3], targetMuscles: r[4], difficulty: r[5],
       equipment: r[6], description: r[7], instructions: r[8], svgAnimation: r[9] };
@@ -503,6 +535,14 @@ App.Data.REFERENCE = [
     if (/wand|stuhl|bank|stufe/i.test(s)) return 'Wand/Stuhl';
     return 'BW';
   }
+  /* Band-Varianten erben Muster, Position, Flags, Matte und Einseitigkeit der Basisübung */
+  BAND_VARIANTS.forEach(function (v) {
+    const c = v[0], b = v[1];
+    if (MAT.indexOf(b) >= 0) MAT.push(c);
+    if (ONE_SIDED.indexOf(b) >= 0) ONE_SIDED.push(c);
+    patternOf[c] = patternOf[b]; if (positionOf[b]) positionOf[c] = positionOf[b];
+    Object.keys(FLAGS).forEach(k => { if (words(FLAGS[k]).indexOf(b) >= 0) FLAGS[k] += ' ' + c; });
+  });
   App.Data.EXERCISES.forEach(function (e) {
     e.oneSided = ONE_SIDED.indexOf(e.id) >= 0;
     if (MAT.indexOf(e.id) >= 0) e.equipment = e.equipment.concat('Matte');

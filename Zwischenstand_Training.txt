@@ -44,7 +44,7 @@ Test:     Selbsttest im Browser: docs/training.html#selftest (Ergebnis im Seiten
 Namespace App, Module:
   00-config.js          Config (Version, Keys, GitHub, prepareSeconds, excludeAnchored, kieser{min,max,step,default}, Stage)
   05-pose.js            Posensystem (absolute Winkel, 0=oben, 90=rechts, 180=unten; Vorwärtskinematik); svgAnimation.view='front' = Frontalansicht (Seitübungen: Seitl. Ausfallschritt, Curtsy Lunge, Side Plank (+Reach), Seitbeuge, Latissimus-, Schulter-, Levator-Dehnung)
-  10-data-exercises.js  AREAS (hiit/full/upper/core/lower) + REFERENCE + 111 Übungen (24 HIIT) (Zeile pro Übung);
+  10-data-exercises.js  AREAS (hiit/full/upper/core/lower) + REFERENCE + 122 Übungen (24 HIIT) (Zeile pro Übung);
                         Matte/Gewicht werden ergänzt; needsAnchor = befestigtes Band (face_pull, pallof_press);
                         Attribute pattern/position/load/flags (PATTERN, POSITION, FLAGS, loadOf) + *_LABEL
   11-data-stretches.js  35 Dehn-/Mobilitätsübungen (DYNAMIC = Mobilität) + 6 Programme
@@ -98,7 +98,8 @@ Neue Übung: eine Zeile in EXERCISE_ROWS (10-data-exercises.js). Neuer Stil: Ein
 - Rahmenbedingungen auf der Startseite (Settings noJump/kneeFriendly/wristFriendly/gear): Ohne Springen, Knieschonend,
   Handgelenke schonen; Material KH/KB/Gummiband/Klimmzugstange/Hocker (Std: KH, KB, Hocker an). App.Programs.allowed.
   Zu wenig Übungen im Slot -> Auffüllen aus dem Bereich. Kein Zeitziel ("25 min") - Dauer ergibt sich aus Stil.
-- Gewicht je Übung am Trainingsende (Auswahlliste, KH 1-5 kg, KB 6/8/10/12/16 kg, Config.kg; App.Programs.kgOptions),
+- Gewicht je Übung am Trainingsende (Auswahlliste: bei allen Kraftübungen alle Gewichte 1-5 + 6/8/10/12/16 kg, Gummiband 1-5 Punkte; App.Programs.kgOptions/unitOf),
+- Neu mischen mit Festhalten (📌/🔒) in der Vorschau für Kraft, Dehnen, Faszienrolle; Dehn-Übersicht auch nach dem Training; 11 neue Gummiband-Übungen (Gear Band standardmäßig an),
   Standard = zuletzt verwendet (Store.weight/setWeight, synchronisiert, Merge per Zeitstempel), Session.kg.
 - Pose-Option y (ganze Figur heben, z. B. Wadenheben), Props 'kb' und 'bar'. Thruster-Animation korrigiert.
 - Nicht umgesetzt: Short Foot, Toe Yoga, Pallof Hold/Step-out (Befestigung), Wall Angels (= Schulterblatt-Dehnung).

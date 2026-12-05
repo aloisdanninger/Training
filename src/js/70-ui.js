@@ -20,7 +20,7 @@ App.UI = (function () {
   const FILTERS = [['noJump', '🚫 Ohne Springen'], ['kneeFriendly', '🦵 Knieschonend'], ['wristFriendly', '✋ Handgelenke schonen']];
   const gearOf = st => Object.assign({}, CFG.gear, st.gear);
   const filterOf = st => ({ noJump: !!st.noJump, kneeFriendly: !!st.kneeFriendly, wristFriendly: !!st.wristFriendly, gear: gearOf(st) });
-  const kgTxt = ex => { const k = S.weight(ex.id); return k ? 'zuletzt ' + k + ' kg' : ex.weight ? 'Gewicht ' + ex.weight : ''; };
+  const kgTxt = ex => { const k = S.weight(ex.id); return k ? 'zuletzt ' + k + ' ' + App.Programs.unitOf(ex) : ex.weight ? 'Gewicht ' + ex.weight : ''; };
   const PINGS = [60, 30, 10, 3, 2, 1];            // verbleibende Sekunden mit einfachem Ping
   let player, timer = null, session = null, wakeLock = null, shownEx = null, pending = null;
 
@@ -217,16 +217,17 @@ App.UI = (function () {
   }
 
   /* ---------------- Training ---------------- */
-  function buildStrength() {
+  function buildStrength(keep, prev) {
     const st = S.settings();
-    return App.Programs.buildProgram({ areaIds: st.areas, programType: st.programType, history: S.history(), ratings: S.ratings(), filter: filterOf(st) });
+    return App.Programs.buildProgram({ areaIds: st.areas, programType: st.programType, history: S.history(), ratings: S.ratings(), filter: filterOf(st), keep: keep, prev: prev });
   }
   function startStrength() { openPreview(buildStrength(), currentMode(), 'strength'); }
 
   /* ---------------- Übersicht vor dem Start ---------------- */
   function esc(t) { return String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]); }
-  function openPreview(program, mode, kind) {
-    pending = { program: program, mode: mode, kind: kind };
+  function openPreview(program, mode, kind, locked) {
+    pending = { program: program, mode: mode, kind: kind, locked: locked || {} };
+    const rerollable = (kind === 'strength' && program.type === 'random') || (kind === 'stretch' && !!program.programIds) || (kind === 'foam' && !!program.foamAreas);
     const blocks = blocksOf(program, mode), perEx = {};
     blocks.forEach(b => { if (b.type === 'work') perEx[b.exerciseIndex] = (perEx[b.exerciseIndex] || 0) + b.duration; });
     const sides = S.sideOverrides();
@@ -258,12 +259,32 @@ App.UI = (function () {
       const w = (kt ? ' · ' + kt : '') + (kind === 'strength' && S.offsets()[id] ? ' · ' + (S.offsets()[id] > 0 ? '+' : '−') + Math.abs(S.offsets()[id]) + ' s angepasst' : '');
       const what = cat === 'full' && ex.pattern ? D.PATTERN_LABEL[ex.pattern] : ex.category === 'stretch' ? (ex.dynamic ? 'Mobilität' : 'Dehnung') : ex.category === 'foam' ? 'Faszienrolle · ' + ex.subCategory : ex.subCategory;
       li.innerHTML = '<b>' + esc(ex.name) + '</b> <span class="muted">· ' + fmt(perEx[i]) + ' min</span><small>' + esc(what) + ' · ' + esc(ex.targetMuscles.join(', ')) + esc(w) + (App.Programs.isSided(ex, sides) ? ' · ↔ Seitenwechsel' : '') + ' · ' + (cnt[id] ? cnt[id] + '× gemacht' : 'neu') + '</small>';
+      if (rerollable) {                       // Festhalten: bleibt beim Neu würfeln erhalten
+        const pin = document.createElement('button'); pin.type = 'button'; pin.className = 'pin';
+        const upd = () => { const on = !!pending.locked[id]; pin.textContent = on ? '🔒' : '📌'; pin.classList.toggle('on', on); li.classList.toggle('locked', on);
+          pin.setAttribute('aria-pressed', on); pin.setAttribute('aria-label', (on ? 'Festhalten aufheben: ' : 'Festhalten: ') + ex.name); updateReroll(); };
+        pin.onclick = () => { if (pending.locked[id]) delete pending.locked[id]; else pending.locked[id] = true; upd(); };
+        li.insertBefore(pin, li.firstChild); upd();
+      }
       ol.appendChild(li);
     });
-    $('pvReroll').hidden = !((kind === 'strength' && program.type === 'random') || (kind === 'stretch' && program.programIds) || (kind === 'foam' && program.foamAreas));
+    $('pvReroll').hidden = !rerollable;
+    updateReroll();
     show('preview');
   }
-  function startStretch(program) { App.Audio.unlock(); run(program, D.modeById('stretch'), { kind: 'stretch' }); }   // direkt, ohne Übersicht (Folgefrage)
+  /** Beschriftung/Zustand des Würfel-Knopfs je nach Festhalte-Markierungen. */
+  function updateReroll() {
+    const ids = pending.program.exerciseIds, n = ids.filter(id => pending.locked[id]).length;
+    $('pvReroll').textContent = n ? '🎲 Übrige neu würfeln (' + n + ' festgehalten)' : '🎲 Neu würfeln';
+    $('pvReroll').disabled = n >= ids.length;
+  }
+  /** Neu würfeln: festgehaltene Übungen bleiben an ihrer Stelle. */
+  function reroll() {
+    const p = pending.program, k = pending.locked, lk = pending.kind;
+    const np = lk === 'foam' ? App.Programs.buildFoam(p.foamAreas, null, k, p) : lk === 'stretch' ? App.Programs.buildStretch(p.programIds, null, k, p) : buildStrength(k, p);
+    const keepNow = {}; np.exerciseIds.forEach(id => { if (k[id]) keepNow[id] = true; });
+    openPreview(np, pending.mode, lk, keepNow);
+  }
 
   function run(program, mode, meta) {
     const blocks = blocksOf(program, mode);
@@ -316,7 +337,7 @@ App.UI = (function () {
     $('tEquip').textContent = ex.equipment.length ? 'Material: ' + ex.equipment.join(', ') + (kgTxt(ex) ? ' (' + kgTxt(ex) + ')' : '') : 'Kein Material nötig';
     player.setExercise(ex);
     const kg = App.Programs.kgOptions(ex).length ? S.weight(ex.id) : null, lv = S.level(ex.id);
-    $('tKg').hidden = !kg; $('tKg').textContent = kg ? kg + ' kg' : '';
+    $('tKg').hidden = !kg; $('tKg').textContent = kg ? kg + ' ' + App.Programs.unitOf(ex) : '';
     $('tFelt').hidden = !(lv && FELT[lv.last]); $('tFelt').textContent = lv && FELT[lv.last] ? FELT[lv.last][0] : '';
     const nextIdx = b.exerciseIndex + 1, ids = session.program.exerciseIds;
     const nextEx = b.nextEx !== undefined ? b.nextEx : (nextIdx < ids.length ? D.byId[ids[nextIdx]] : null);   // Zirkel liefert nextEx selbst
@@ -461,11 +482,11 @@ App.UI = (function () {
   /** Auswahlliste "Gewicht" je Übung; Standard = zuletzt eingetragenes Gewicht. Speichert in der Session und als neuen Standard. */
   function kgSelect(id, opts) {
     const box = document.createElement('label'), sel = document.createElement('select'), cur = session.kg[id] || S.weight(id) || '';
-    box.className = 'kg'; box.appendChild(document.createTextNode('Gewicht'));
-    [['', '– nicht angeben']].concat(opts.map(k => [k, k + ' kg'])).forEach(function (o) {
+    box.className = 'kg'; box.appendChild(document.createTextNode(App.Programs.unitOf(D.byId[id]) === 'kg' ? 'Gewicht' : 'Stärke'));
+    [['', '– nicht angeben']].concat(opts.map(k => [k, k + ' ' + App.Programs.unitOf(D.byId[id])])).forEach(function (o) {
       const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if (String(o[0]) === String(cur)) op.selected = true; sel.appendChild(op);
     });
-    if (cur && opts.indexOf(+cur) < 0) { const op = document.createElement('option'); op.value = cur; op.textContent = cur + ' kg'; op.selected = true; sel.appendChild(op); }
+    if (cur && opts.indexOf(+cur) < 0) { const op = document.createElement('option'); op.value = cur; op.textContent = cur + ' ' + App.Programs.unitOf(D.byId[id]); op.selected = true; sel.appendChild(op); }
     sel.setAttribute('aria-label', 'Gewicht für ' + D.byId[id].name);
     sel.onchange = function () {
       const v = +sel.value || 0;
@@ -552,7 +573,7 @@ App.UI = (function () {
     $('overlay').onclick = e => { if (e.target === $('overlay')) closeOverlay(); };
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('overlay').hidden) closeOverlay(); });
     $('pvStart').onclick = () => { App.Audio.unlock(); run(pending.program, pending.mode, { kind: pending.kind }); };
-    $('pvReroll').onclick = () => pending.kind === 'foam' ? openPreview(App.Programs.buildFoam(pending.program.foamAreas), pending.mode, 'foam') : pending.kind === 'stretch' ? openPreview(App.Programs.buildStretch(pending.program.programIds), pending.mode, 'stretch') : openPreview(buildStrength(), pending.mode, 'strength');
+    $('pvReroll').onclick = reroll;
     $('pvBack').onclick = () => { show('home'); renderHome(); };
     // Beschreibung einklappbar (pro Gerät gemerkt, damit der Pause-Knopf im eigenen Layout gut erreichbar ist)
     const det = $('tDetails'), DK = 'training-info-collapsed';
@@ -561,7 +582,7 @@ App.UI = (function () {
     $('pauseBtn').onclick = () => { if (timer.isRunning()) timer.pause(); else timer.start(); };
     $('skipBtn').onclick = () => timer.skip();
     $('stopBtn').onclick = () => { if (confirm('Training abbrechen?')) { timer.stop(); finish(false); } };
-    $('askYes').onclick = () => startStretch(App.Programs.stretchForAreas(session.program.areaIds));
+    $('askYes').onclick = () => openPreview(App.Programs.stretchForAreas(session.program.areaIds), D.modeById('stretch'), 'stretch');   // Übersicht + Neu mischen vor dem Start
     $('askNo').onclick = $('dHome').onclick = () => { show('home'); renderHome(); };
     $('syncBtn').onclick = function () {
       if (!App.Sync.hasToken()) {

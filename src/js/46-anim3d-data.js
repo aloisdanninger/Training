@@ -140,3 +140,5 @@ Object.assign(App.Anim3D, (function () {
     superman: { pin: 'hip', a: fl(PRONE, { a: [100, 100], az: [10, 9] }), b: fl(PRONE, { t: 84, a: [80, 80], az: [10, 9], hd: 86, l: [278, 278], f: 276, g: 276 }) }
   };
 })());
+/* Gummiband-Varianten nutzen die 3D-Daten ihrer Basisübung */
+[['band_glute_bridge', 'glute_bridge'], ['band_hip_thrust', 'hip_thrust'], ['band_squat', 'kniebeuge'], ['band_wall_sit', 'wall_sit'], ['band_leg_abduction', 'seitliches_beinheben'], ['band_donkey_kick', 'hip_extension'], ['band_lateral_walk', 'seitlicher_ausfallschritt'], ['band_curtsy_lunge', 'curtsy_lunge'], ['band_pushup', 'liegestuetz'], ['band_lateral_raise', 'seitheben'], ['band_reverse_fly', 'reverse_fly']].forEach(function (p) { if (App.Anim3D[p[1]]) App.Anim3D[p[0]] = App.Anim3D[p[1]]; });

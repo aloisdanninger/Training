@@ -52,16 +52,20 @@ App.Programs = (function () {
 
   /** Mögliche Gewichte (kg) für die Auswahl am Trainingsende; leer = Übung ohne Hantel/Kettlebell. */
   function kgOptions(ex) {
+    if (!ex || ex.category === 'stretch' || ex.category === 'foam') return [];
     const s = (ex.equipment || []).join(' '), K = App.Config.kg;
-    return (/hantel/i.test(s) ? K.KH : []).concat(/kettlebell/i.test(s) ? K.KB : []);
+    if (/gummiband/i.test(s)) return K ? App.Config.bandPts.slice() : [];
+    return K.KH.concat(K.KB).filter((v, i, a) => a.indexOf(v) === i).sort((x, y) => x - y);   // alle Kräftigungsübungen: alle Gewichte
   }
+  /** Einheit der Auswahl: Gummiband in Punkten, sonst kg. */
+  function unitOf(ex) { return /gummiband/i.test((ex.equipment || []).join(' ')) ? 'Punkte' : 'kg'; }
 
   /**
    * Zufallsprogramm für einen Bereich nach den Slot-Regeln: { sub, n } = Unterkategorie, { pat: [...], n } = Bewegungsmuster (Ganzkörper).
    * Gewichtung: Bewertung · kürzlich trainiert ×0.25 · gleiches Bewegungsmuster schon gewählt ×0.3 · vorhandene Gewichte ×1.5.
    * Lassen die Rahmenbedingungen zu wenig übrig, wird aus dem ganzen Bereich aufgefüllt.
    */
-  function randomForArea(area, ctx) {
+  function randomForArea(area, ctx, kept) {
     const recent = recentIds(ctx.history, 3), f = ctx.filter, rt = ctx.ratings || {}, used = ctx.used, chosen = {};
     const inArea = e => area.slots[0].pat ? e.category !== 'hiit' : e.category === area.id;
     const fits = (e, s) => inArea(e) && (s.pat ? s.pat.indexOf(e.pattern) >= 0 : e.subCategory === s.sub);
@@ -69,7 +73,15 @@ App.Programs = (function () {
     const weight = (e, out) => (recent[e.id] ? 0.25 : 1) * ratingWeight(rt[e.id]) * loaded(e) *
       (chosen[e.pattern] || out.some(o => o.pattern === e.pattern) ? 0.3 : 1);
     const ids = [];
-    area.slots.forEach(function (slot) {
+    // Festgehaltene Übungen belegen ihren Platz: Slot-Größen entsprechend verringern, Muster zählen als gewählt
+    const slots = area.slots.map(s => Object.assign({}, s));
+    (kept || []).forEach(function (id) {
+      const e = D.byId[id], sl = slots.filter(s => s.n > 0 && fits(e, s))[0] || slots.filter(s => s.n > 0)[0];
+      if (sl) sl.n--;
+      chosen[e.pattern] = true;
+    });
+    slots.forEach(function (slot) {
+      if (slot.n <= 0) return;
       let got = pickWeighted(D.EXERCISES.filter(e => fits(e, slot) && !used[e.id] && allowed(e, f)), slot.n, weight, ctx.rnd);
       if (got.length < slot.n) got = got.concat(pickWeighted(D.EXERCISES.filter(e => inArea(e) && !used[e.id] && got.indexOf(e) < 0 && allowed(e, f)), slot.n - got.length, weight, ctx.rnd));
       got.forEach(e => { used[e.id] = true; chosen[e.pattern] = true; ids.push(e.id); });
@@ -77,6 +89,17 @@ App.Programs = (function () {
     return ids;
   }
   const slotCount = area => area.slots.reduce((s, x) => s + x.n, 0);
+
+  /**
+   * Neu mischen mit Festhalten: festgehaltene Einträge bleiben an ihrer Position, alle anderen Positionen bekommen der Reihe nach
+   * die neuen Einträge derselben Gruppe (fresh[g]); Überhang wird hinten angehängt, bei Mangel bleibt der alte Eintrag.
+   */
+  function mergeKeep(old, keep, groupOf, fresh) {
+    const q = {}; Object.keys(fresh).forEach(g => { q[g] = fresh[g].slice(); });
+    const out = old.map(it => keep[it.id] ? it : ((q[groupOf(it)] || []).shift() || it));
+    Object.keys(q).forEach(g => q[g].forEach(n => out.push(n)));
+    return out;
+  }
 
   /**
    * Erstellt ein Kraftprogramm.
@@ -90,6 +113,14 @@ App.Programs = (function () {
     const ctx = { history: opts.history, ratings: opts.ratings, filter: opts.filter || null, rnd: opts.rnd || Math.random, used: {} };
     const order = D.AREAS.map(a => a.id).filter(id => opts.areaIds.indexOf(id) >= 0);   // feste Reihenfolge
     let ids = [], areaOf = [];
+    const prev = opts.prev, keep = {};
+    if (prev && opts.keep) prev.exerciseIds.forEach(id => { if (opts.keep[id]) { keep[id] = true; ctx.used[id] = true; } });
+    if (prev && Object.keys(keep).length) {            // Neu mischen: nur nicht festgehaltene Übungen ersetzen
+      const old = prev.exerciseIds.map((id, i) => ({ id: id, g: prev.areaOf[i] })), fresh = {};
+      order.forEach(a => { fresh[a] = randomForArea(areaById(a), ctx, old.filter(o => keep[o.id] && o.g === a).map(o => o.id)).map(id => ({ id: id, g: a })); });
+      const merged = mergeKeep(old, keep, o => o.g, fresh);
+      return { id: 'prog-' + Date.now(), type: 'random', areaIds: order, exerciseIds: merged.map(o => o.id), areaOf: merged.map(o => o.g) };
+    }
     order.forEach(function (id) {
       const got = randomForArea(areaById(id), ctx);
       ids = ids.concat(got); areaOf = areaOf.concat(got.map(() => id));
@@ -106,11 +137,19 @@ App.Programs = (function () {
   const shuffled = (a, rnd) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
 
   /** StretchProgram aus einer oder mehreren Programm-IDs. */
-  function buildStretch(programIds, rnd) {
+  function buildStretch(programIds, rnd, keep, prev) {
     const progs = programIds.map(id => D.STRETCH_PROGRAMS.filter(p => p.id === id)[0]).filter(Boolean);
-    const items = [];
+    let items = [];
+    const kept = prev && keep ? prev.items.filter(i => keep[i.id]) : [];
+    const claimed = {}; kept.forEach(i => { claimed[i.id] = true; });
     // Je Programm zufällige Reihenfolge; Programme mit `pick` (Mobilität) ziehen nur so viele Übungen aus ihrem größeren Pool
-    progs.forEach(p => shuffled(p.exerciseIds, rnd || Math.random).slice(0, p.pick || 99).forEach(id => { if (!items.some(i => i.id === id)) items.push({ id: id, secondsEach: p.secondsEach }); }));   // gemeinsame Übungen nur einmal
+    const counted = {};
+    progs.forEach(function (p) {
+      const mine = kept.filter(i => p.exerciseIds.indexOf(i.id) >= 0 && !counted[i.id]).map(i => { counted[i.id] = true; return i; }).length;
+      shuffled(p.exerciseIds.filter(id => !claimed[id]), rnd || Math.random).slice(0, Math.max(0, Math.min(p.pick || 99, p.exerciseIds.length) - mine))
+        .forEach(id => { if (!items.some(i => i.id === id)) items.push({ id: id, secondsEach: p.secondsEach }); });   // gemeinsame Übungen nur einmal
+    });
+    if (kept.length) items = mergeKeep(prev.items, keep, () => 0, { 0: items });
     return { id: 'stretch-' + Date.now(), type: 'stretch', label: progs.map(p => p.label).join(' + '),
       areaIds: [], programIds: programIds, exerciseIds: items.map(i => i.id), items: items };
   }
@@ -119,14 +158,18 @@ App.Programs = (function () {
    * Faszienrollen-Programm aus Bereichen (App.Data.FOAM_AREAS): zufällige Auswahl je Bereich, keine Doppelten.
    * Reihenfolge: Unterkörper -> Rumpf -> Oberkörper (von unten nach oben).
    */
-  function buildFoam(areaIds, rnd) {
+  function buildFoam(areaIds, rnd, keep, prev) {
     rnd = rnd || Math.random;
     const want = {}, areas = D.FOAM_AREAS.filter(a => areaIds.indexOf(a.id) >= 0);
     areas.forEach(a => Object.keys(a.from).forEach(k => { want[k] = Math.max(want[k] || 0, a.from[k]); }));
-    const items = [];
+    let items = [];
+    const kept = prev && keep ? prev.items.filter(i => keep[i.id]) : [], fresh = {};
     ['lower', 'core', 'upper'].forEach(k => {
-      if (want[k]) shuffled(D.FOAM.filter(e => e.area === k), rnd).slice(0, want[k]).forEach(e => items.push({ id: e.id, secondsEach: e.secondsEach }));
+      const mine = kept.filter(i => D.byId[i.id].area === k).length;
+      fresh[k] = want[k] ? shuffled(D.FOAM.filter(e => e.area === k && !kept.some(i => i.id === e.id)), rnd).slice(0, Math.max(0, want[k] - mine)).map(e => ({ id: e.id, secondsEach: e.secondsEach })) : [];
+      if (!kept.length) items = items.concat(fresh[k]);
     });
+    if (kept.length) items = mergeKeep(prev.items, keep, i => D.byId[i.id].area, fresh);
     return { id: 'foam-' + Date.now(), type: 'foam', label: '🧽 Faszienrolle · ' + areas.map(a => a.label).join(' + '),
       areaIds: [], foamAreas: areas.map(a => a.id), exerciseIds: items.map(i => i.id), items: items };
   }
@@ -213,6 +256,6 @@ App.Programs = (function () {
     return order.map(k => map[k]).sort((a, b) => (rank[a.item] == null ? 9 : rank[a.item]) - (rank[b.item] == null ? 9 : rank[b.item]));
   }
 
-  return { allowed: allowed, kgOptions: kgOptions, slotCount: slotCount, buildProgram: buildProgram, buildStretch: buildStretch, buildFoam: buildFoam, stretchForAreas: stretchForAreas,
+  return { allowed: allowed, kgOptions: kgOptions, unitOf: unitOf, slotCount: slotCount, buildProgram: buildProgram, buildStretch: buildStretch, buildFoam: buildFoam, stretchForAreas: stretchForAreas,
     buildBlocks: buildBlocks, isSided: isSided, totalSeconds: totalSeconds, equipmentSummary: equipmentSummary, ratingWeight: ratingWeight, areaById: areaById };
 })();

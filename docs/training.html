@@ -49,6 +49,8 @@ h1{font-size:2rem;margin:.3em 0 .2em}h2{font-size:1rem;text-transform:uppercase;
 .exlist{margin:0;padding-left:1.6em}.exlist li{padding:8px 0;border-bottom:1px solid var(--line)}.exlist li:last-child{border:0}
 .exlist .area{list-style:none;margin-left:-1.6em;padding:10px 0 2px;font-weight:700;color:var(--accent);border:0}
 .exlist small{display:block;color:var(--muted)}
+.exlist .pin{float:right;margin:0 0 0 8px;padding:2px 8px;font-size:1.1rem;line-height:1.4;background:none;border:1px solid var(--line);border-radius:8px;cursor:pointer;opacity:.6}
+.exlist .pin.on{opacity:1;border-color:var(--accent)}.exlist li.locked{background:rgba(127,127,127,.08)}
 #ring{width:100%;display:block}
 .ring-bg{fill:none;stroke:var(--line);stroke-width:10}
 .ring-fg{fill:none;stroke:var(--ring);stroke-width:10;stroke-linecap:round}
@@ -341,9 +343,10 @@ App.Config = {
   /* Übungen, die Befestigung brauchen (Band/TRX), nicht vorschlagen. Auf false setzen, wenn ein Ankerpunkt vorhanden ist. */
   excludeAnchored: true,
   /* Generator: vorhandenes Material (Standard) und Gewichtsauswahl am Trainingsende (kg) */
-  gear: { KH: true, KB: true, Band: false, Stange: false, Stuhl: true },
+  gear: { KH: true, KB: true, Band: true, Stange: false, Stuhl: true },
   gearLabel: { KH: 'Kurzhanteln', KB: 'Kettlebell', Band: 'Gummiband', Stange: 'Klimmzugstange', Stuhl: 'Hocker / Bank / Stuhl' },
   kg: { KH: [1, 2, 3, 4, 5], KB: [6, 8, 10, 12, 16] },
+  bandPts: [1, 2, 3, 4, 5],                    // Gummibänder (kurze Loops) – Stärke in Punkten
   /* Kieser-Dauer: Standard und Reglerbereich (Sekunden) */
   kieser: { min: 60, max: 120, step: 5, def: 120 },
   /* Klassisch: Sätze und Sekunden pro Satz wählbar, Pause zwischen den Sätzen */
@@ -838,6 +841,38 @@ App.Data.REFERENCE = [
       { anchor: 'free', a: P(0, [180, 180], [90, 180], { b: [190, 160], r: [180, 180] }), b: P(0, [180, 180], [180, 180], { b: [190, 160], r: [90, 180] }), props: ['kb'] }]
   ];
 
+  /* ---------- Gummiband-Varianten (kurze Loop-Bänder, ca. 30 cm, Stärke in Punkten) ----------
+     Jede Variante übernimmt Animation, Muster, Position und Flags ihrer Basisübung; das Band sitzt je nach Übung um Knie/Oberschenkel oder in den Händen. */
+  const BAND_VARIANTS = [
+    ['band_glute_bridge', 'glute_bridge', 'Glute Bridge mit Band', 'Brücke mit Loop-Band über den Knien.',
+      'Band knapp über den Knien. Rückenlage, Füße hüftbreit. Hüfte heben und die Knie aktiv gegen das Band nach außen drücken, oben das Gesäß anspannen, langsam senken.', ['Gummiband']],
+    ['band_hip_thrust', 'hip_thrust', 'Hip Thrust mit Band', 'Hüftstrecken mit Loop-Band über den Knien.',
+      'Oberer Rücken auf Bank oder Sofa, Band über den Knien. Hüfte bis zur Streckung heben, Knie bleiben gegen das Band offen, oben kurz halten, kontrolliert senken.', ['Gummiband', 'Bank (optional)']],
+    ['band_squat', 'kniebeuge', 'Kniebeuge mit Band', 'Kniebeuge mit Loop-Band über den Knien.',
+      'Band knapp über den Knien. Füße schulterbreit, Knie während der ganzen Bewegung aktiv nach außen gegen das Band drücken. Hüfte nach hinten unten, Brust offen, aufrichten.', ['Gummiband']],
+    ['band_wall_sit', 'wall_sit', 'Wall Sit mit Band', 'Wandsitzen mit Loop-Band über den Knien.',
+      'Rücken an der Wand, Oberschenkel waagrecht, Band über den Knien. Knie ständig gegen das Band nach außen drücken und die Position halten.', ['Gummiband', 'Wand']],
+    ['band_leg_abduction', 'seitliches_beinheben', 'Beinheben seitlich mit Band', 'Seitliches Beinheben gegen den Bandwiderstand.',
+      'Band um die Oberschenkel knapp über den Knien. Aufrecht stehen, ein Bein gestreckt seitlich gegen das Band heben, Becken ruhig halten, langsam zurück. Seite wechseln.', ['Gummiband']],
+    ['band_donkey_kick', 'hip_extension', 'Donkey Kick mit Band', 'Beinstrecken nach hinten im Vierfüßlerstand mit Band.',
+      'Vierfüßlerstand, Band um beide Oberschenkel über den Knien. Ein Bein aus der Hüfte nach hinten oben strecken, Band gespannt halten, Becken ruhig, langsam zurück.', ['Gummiband']],
+    ['band_lateral_walk', 'seitlicher_ausfallschritt', 'Seitgang mit Band', 'Seitliche Schritte in leichter Kniebeuge mit Loop-Band.',
+      'Band über den Knien oder um die Knöchel. Leichte Kniebeuge halten, Seitschritt, das andere Bein folgt, das Band bleibt immer gespannt. Dann in die andere Richtung.', ['Gummiband']],
+    ['band_curtsy_lunge', 'curtsy_lunge', 'Curtsy Lunge mit Band', 'Diagonaler Ausfallschritt mit Loop-Band über den Knien.',
+      'Band über den Knien. Ein Bein diagonal hinter das Standbein kreuzen und beugen, Oberkörper aufrecht, Knie gegen das Band offen halten. Zurück, Seite wechseln.', ['Gummiband']],
+    ['band_pushup', 'liegestuetz', 'Liegestütz mit Band', 'Liegestütz mit Loop-Band um die Oberarme.',
+      'Band knapp über den Ellbogen um beide Oberarme. Körper in einer Linie, beim Senken drückt das Band die Arme nach außen – Ellbogen eng halten, kräftig hochdrücken.', ['Gummiband']],
+    ['band_lateral_raise', 'seitheben', 'Seitheben mit Band', 'Arme seitlich heben gegen den Bandwiderstand.',
+      'Band stehend unter beide Füße oder als Schlaufe um die Handgelenke. Arme mit leicht gebeugten Ellbogen seitlich bis Schulterhöhe heben, langsam senken.', ['Gummiband']],
+    ['band_reverse_fly', 'reverse_fly', 'Reverse Fly mit Band', 'Arme im Vorbeugen gegen das Band öffnen.',
+      'Band um die Handgelenke oder zwischen den Händen. Hüfte beugen, Rücken gerade, Arme gegen das Band seitlich bis Schulterhöhe öffnen, Schulterblätter zusammen, langsam zurück.', ['Gummiband']]
+  ];
+  BAND_VARIANTS.forEach(function (v) {
+    const base = EXERCISE_ROWS.filter(r => r[0] === v[1])[0], anim = Object.assign({}, base[9]);
+    delete anim.props;
+    EXERCISE_ROWS.push([v[0], v[2], base[2], base[3], base[4], base[5], v[5], v[3], v[4], anim]);
+  });
+
   App.Data.EXERCISES = EXERCISE_ROWS.map(function (r) {
     return { id: r[0], name: r[1], category: r[2], subCategory: r[3], targetMuscles: r[4], difficulty: r[5],
       equipment: r[6], description: r[7], instructions: r[8], svgAnimation: r[9] };
@@ -919,6 +954,14 @@ App.Data.REFERENCE = [
     if (/wand|stuhl|bank|stufe/i.test(s)) return 'Wand/Stuhl';
     return 'BW';
   }
+  /* Band-Varianten erben Muster, Position, Flags, Matte und Einseitigkeit der Basisübung */
+  BAND_VARIANTS.forEach(function (v) {
+    const c = v[0], b = v[1];
+    if (MAT.indexOf(b) >= 0) MAT.push(c);
+    if (ONE_SIDED.indexOf(b) >= 0) ONE_SIDED.push(c);
+    patternOf[c] = patternOf[b]; if (positionOf[b]) positionOf[c] = positionOf[b];
+    Object.keys(FLAGS).forEach(k => { if (words(FLAGS[k]).indexOf(b) >= 0) FLAGS[k] += ' ' + c; });
+  });
   App.Data.EXERCISES.forEach(function (e) {
     e.oneSided = ONE_SIDED.indexOf(e.id) >= 0;
     if (MAT.indexOf(e.id) >= 0) e.equipment = e.equipment.concat('Matte');
@@ -1358,16 +1401,20 @@ App.Programs = (function () {
 
   /** Mögliche Gewichte (kg) für die Auswahl am Trainingsende; leer = Übung ohne Hantel/Kettlebell. */
   function kgOptions(ex) {
+    if (!ex || ex.category === 'stretch' || ex.category === 'foam') return [];
     const s = (ex.equipment || []).join(' '), K = App.Config.kg;
-    return (/hantel/i.test(s) ? K.KH : []).concat(/kettlebell/i.test(s) ? K.KB : []);
+    if (/gummiband/i.test(s)) return K ? App.Config.bandPts.slice() : [];
+    return K.KH.concat(K.KB).filter((v, i, a) => a.indexOf(v) === i).sort((x, y) => x - y);   // alle Kräftigungsübungen: alle Gewichte
   }
+  /** Einheit der Auswahl: Gummiband in Punkten, sonst kg. */
+  function unitOf(ex) { return /gummiband/i.test((ex.equipment || []).join(' ')) ? 'Punkte' : 'kg'; }
 
   /**
    * Zufallsprogramm für einen Bereich nach den Slot-Regeln: { sub, n } = Unterkategorie, { pat: [...], n } = Bewegungsmuster (Ganzkörper).
    * Gewichtung: Bewertung · kürzlich trainiert ×0.25 · gleiches Bewegungsmuster schon gewählt ×0.3 · vorhandene Gewichte ×1.5.
    * Lassen die Rahmenbedingungen zu wenig übrig, wird aus dem ganzen Bereich aufgefüllt.
    */
-  function randomForArea(area, ctx) {
+  function randomForArea(area, ctx, kept) {
     const recent = recentIds(ctx.history, 3), f = ctx.filter, rt = ctx.ratings || {}, used = ctx.used, chosen = {};
     const inArea = e => area.slots[0].pat ? e.category !== 'hiit' : e.category === area.id;
     const fits = (e, s) => inArea(e) && (s.pat ? s.pat.indexOf(e.pattern) >= 0 : e.subCategory === s.sub);
@@ -1375,7 +1422,15 @@ App.Programs = (function () {
     const weight = (e, out) => (recent[e.id] ? 0.25 : 1) * ratingWeight(rt[e.id]) * loaded(e) *
       (chosen[e.pattern] || out.some(o => o.pattern === e.pattern) ? 0.3 : 1);
     const ids = [];
-    area.slots.forEach(function (slot) {
+    // Festgehaltene Übungen belegen ihren Platz: Slot-Größen entsprechend verringern, Muster zählen als gewählt
+    const slots = area.slots.map(s => Object.assign({}, s));
+    (kept || []).forEach(function (id) {
+      const e = D.byId[id], sl = slots.filter(s => s.n > 0 && fits(e, s))[0] || slots.filter(s => s.n > 0)[0];
+      if (sl) sl.n--;
+      chosen[e.pattern] = true;
+    });
+    slots.forEach(function (slot) {
+      if (slot.n <= 0) return;
       let got = pickWeighted(D.EXERCISES.filter(e => fits(e, slot) && !used[e.id] && allowed(e, f)), slot.n, weight, ctx.rnd);
       if (got.length < slot.n) got = got.concat(pickWeighted(D.EXERCISES.filter(e => inArea(e) && !used[e.id] && got.indexOf(e) < 0 && allowed(e, f)), slot.n - got.length, weight, ctx.rnd));
       got.forEach(e => { used[e.id] = true; chosen[e.pattern] = true; ids.push(e.id); });
@@ -1383,6 +1438,17 @@ App.Programs = (function () {
     return ids;
   }
   const slotCount = area => area.slots.reduce((s, x) => s + x.n, 0);
+
+  /**
+   * Neu mischen mit Festhalten: festgehaltene Einträge bleiben an ihrer Position, alle anderen Positionen bekommen der Reihe nach
+   * die neuen Einträge derselben Gruppe (fresh[g]); Überhang wird hinten angehängt, bei Mangel bleibt der alte Eintrag.
+   */
+  function mergeKeep(old, keep, groupOf, fresh) {
+    const q = {}; Object.keys(fresh).forEach(g => { q[g] = fresh[g].slice(); });
+    const out = old.map(it => keep[it.id] ? it : ((q[groupOf(it)] || []).shift() || it));
+    Object.keys(q).forEach(g => q[g].forEach(n => out.push(n)));
+    return out;
+  }
 
   /**
    * Erstellt ein Kraftprogramm.
@@ -1396,6 +1462,14 @@ App.Programs = (function () {
     const ctx = { history: opts.history, ratings: opts.ratings, filter: opts.filter || null, rnd: opts.rnd || Math.random, used: {} };
     const order = D.AREAS.map(a => a.id).filter(id => opts.areaIds.indexOf(id) >= 0);   // feste Reihenfolge
     let ids = [], areaOf = [];
+    const prev = opts.prev, keep = {};
+    if (prev && opts.keep) prev.exerciseIds.forEach(id => { if (opts.keep[id]) { keep[id] = true; ctx.used[id] = true; } });
+    if (prev && Object.keys(keep).length) {            // Neu mischen: nur nicht festgehaltene Übungen ersetzen
+      const old = prev.exerciseIds.map((id, i) => ({ id: id, g: prev.areaOf[i] })), fresh = {};
+      order.forEach(a => { fresh[a] = randomForArea(areaById(a), ctx, old.filter(o => keep[o.id] && o.g === a).map(o => o.id)).map(id => ({ id: id, g: a })); });
+      const merged = mergeKeep(old, keep, o => o.g, fresh);
+      return { id: 'prog-' + Date.now(), type: 'random', areaIds: order, exerciseIds: merged.map(o => o.id), areaOf: merged.map(o => o.g) };
+    }
     order.forEach(function (id) {
       const got = randomForArea(areaById(id), ctx);
       ids = ids.concat(got); areaOf = areaOf.concat(got.map(() => id));
@@ -1412,11 +1486,19 @@ App.Programs = (function () {
   const shuffled = (a, rnd) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
 
   /** StretchProgram aus einer oder mehreren Programm-IDs. */
-  function buildStretch(programIds, rnd) {
+  function buildStretch(programIds, rnd, keep, prev) {
     const progs = programIds.map(id => D.STRETCH_PROGRAMS.filter(p => p.id === id)[0]).filter(Boolean);
-    const items = [];
+    let items = [];
+    const kept = prev && keep ? prev.items.filter(i => keep[i.id]) : [];
+    const claimed = {}; kept.forEach(i => { claimed[i.id] = true; });
     // Je Programm zufällige Reihenfolge; Programme mit `pick` (Mobilität) ziehen nur so viele Übungen aus ihrem größeren Pool
-    progs.forEach(p => shuffled(p.exerciseIds, rnd || Math.random).slice(0, p.pick || 99).forEach(id => { if (!items.some(i => i.id === id)) items.push({ id: id, secondsEach: p.secondsEach }); }));   // gemeinsame Übungen nur einmal
+    const counted = {};
+    progs.forEach(function (p) {
+      const mine = kept.filter(i => p.exerciseIds.indexOf(i.id) >= 0 && !counted[i.id]).map(i => { counted[i.id] = true; return i; }).length;
+      shuffled(p.exerciseIds.filter(id => !claimed[id]), rnd || Math.random).slice(0, Math.max(0, Math.min(p.pick || 99, p.exerciseIds.length) - mine))
+        .forEach(id => { if (!items.some(i => i.id === id)) items.push({ id: id, secondsEach: p.secondsEach }); });   // gemeinsame Übungen nur einmal
+    });
+    if (kept.length) items = mergeKeep(prev.items, keep, () => 0, { 0: items });
     return { id: 'stretch-' + Date.now(), type: 'stretch', label: progs.map(p => p.label).join(' + '),
       areaIds: [], programIds: programIds, exerciseIds: items.map(i => i.id), items: items };
   }
@@ -1425,14 +1507,18 @@ App.Programs = (function () {
    * Faszienrollen-Programm aus Bereichen (App.Data.FOAM_AREAS): zufällige Auswahl je Bereich, keine Doppelten.
    * Reihenfolge: Unterkörper -> Rumpf -> Oberkörper (von unten nach oben).
    */
-  function buildFoam(areaIds, rnd) {
+  function buildFoam(areaIds, rnd, keep, prev) {
     rnd = rnd || Math.random;
     const want = {}, areas = D.FOAM_AREAS.filter(a => areaIds.indexOf(a.id) >= 0);
     areas.forEach(a => Object.keys(a.from).forEach(k => { want[k] = Math.max(want[k] || 0, a.from[k]); }));
-    const items = [];
+    let items = [];
+    const kept = prev && keep ? prev.items.filter(i => keep[i.id]) : [], fresh = {};
     ['lower', 'core', 'upper'].forEach(k => {
-      if (want[k]) shuffled(D.FOAM.filter(e => e.area === k), rnd).slice(0, want[k]).forEach(e => items.push({ id: e.id, secondsEach: e.secondsEach }));
+      const mine = kept.filter(i => D.byId[i.id].area === k).length;
+      fresh[k] = want[k] ? shuffled(D.FOAM.filter(e => e.area === k && !kept.some(i => i.id === e.id)), rnd).slice(0, Math.max(0, want[k] - mine)).map(e => ({ id: e.id, secondsEach: e.secondsEach })) : [];
+      if (!kept.length) items = items.concat(fresh[k]);
     });
+    if (kept.length) items = mergeKeep(prev.items, keep, i => D.byId[i.id].area, fresh);
     return { id: 'foam-' + Date.now(), type: 'foam', label: '🧽 Faszienrolle · ' + areas.map(a => a.label).join(' + '),
       areaIds: [], foamAreas: areas.map(a => a.id), exerciseIds: items.map(i => i.id), items: items };
   }
@@ -1519,7 +1605,7 @@ App.Programs = (function () {
     return order.map(k => map[k]).sort((a, b) => (rank[a.item] == null ? 9 : rank[a.item]) - (rank[b.item] == null ? 9 : rank[b.item]));
   }
 
-  return { allowed: allowed, kgOptions: kgOptions, slotCount: slotCount, buildProgram: buildProgram, buildStretch: buildStretch, buildFoam: buildFoam, stretchForAreas: stretchForAreas,
+  return { allowed: allowed, kgOptions: kgOptions, unitOf: unitOf, slotCount: slotCount, buildProgram: buildProgram, buildStretch: buildStretch, buildFoam: buildFoam, stretchForAreas: stretchForAreas,
     buildBlocks: buildBlocks, isSided: isSided, totalSeconds: totalSeconds, equipmentSummary: equipmentSummary, ratingWeight: ratingWeight, areaById: areaById };
 })();
 
@@ -2842,6 +2928,8 @@ Object.assign(App.Anim3D, (function () {
     superman: { pin: 'hip', a: fl(PRONE, { a: [100, 100], az: [10, 9] }), b: fl(PRONE, { t: 84, a: [80, 80], az: [10, 9], hd: 86, l: [278, 278], f: 276, g: 276 }) }
   };
 })());
+/* Gummiband-Varianten nutzen die 3D-Daten ihrer Basisübung */
+[['band_glute_bridge', 'glute_bridge'], ['band_hip_thrust', 'hip_thrust'], ['band_squat', 'kniebeuge'], ['band_wall_sit', 'wall_sit'], ['band_leg_abduction', 'seitliches_beinheben'], ['band_donkey_kick', 'hip_extension'], ['band_lateral_walk', 'seitlicher_ausfallschritt'], ['band_curtsy_lunge', 'curtsy_lunge'], ['band_pushup', 'liegestuetz'], ['band_lateral_raise', 'seitheben'], ['band_reverse_fly', 'reverse_fly']].forEach(function (p) { if (App.Anim3D[p[1]]) App.Anim3D[p[0]] = App.Anim3D[p[1]]; });
 
 
 /* ===== 50-audio.js ===== */
@@ -3158,7 +3246,7 @@ App.UI = (function () {
   const FILTERS = [['noJump', '🚫 Ohne Springen'], ['kneeFriendly', '🦵 Knieschonend'], ['wristFriendly', '✋ Handgelenke schonen']];
   const gearOf = st => Object.assign({}, CFG.gear, st.gear);
   const filterOf = st => ({ noJump: !!st.noJump, kneeFriendly: !!st.kneeFriendly, wristFriendly: !!st.wristFriendly, gear: gearOf(st) });
-  const kgTxt = ex => { const k = S.weight(ex.id); return k ? 'zuletzt ' + k + ' kg' : ex.weight ? 'Gewicht ' + ex.weight : ''; };
+  const kgTxt = ex => { const k = S.weight(ex.id); return k ? 'zuletzt ' + k + ' ' + App.Programs.unitOf(ex) : ex.weight ? 'Gewicht ' + ex.weight : ''; };
   const PINGS = [60, 30, 10, 3, 2, 1];            // verbleibende Sekunden mit einfachem Ping
   let player, timer = null, session = null, wakeLock = null, shownEx = null, pending = null;
 
@@ -3355,16 +3443,17 @@ App.UI = (function () {
   }
 
   /* ---------------- Training ---------------- */
-  function buildStrength() {
+  function buildStrength(keep, prev) {
     const st = S.settings();
-    return App.Programs.buildProgram({ areaIds: st.areas, programType: st.programType, history: S.history(), ratings: S.ratings(), filter: filterOf(st) });
+    return App.Programs.buildProgram({ areaIds: st.areas, programType: st.programType, history: S.history(), ratings: S.ratings(), filter: filterOf(st), keep: keep, prev: prev });
   }
   function startStrength() { openPreview(buildStrength(), currentMode(), 'strength'); }
 
   /* ---------------- Übersicht vor dem Start ---------------- */
   function esc(t) { return String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]); }
-  function openPreview(program, mode, kind) {
-    pending = { program: program, mode: mode, kind: kind };
+  function openPreview(program, mode, kind, locked) {
+    pending = { program: program, mode: mode, kind: kind, locked: locked || {} };
+    const rerollable = (kind === 'strength' && program.type === 'random') || (kind === 'stretch' && !!program.programIds) || (kind === 'foam' && !!program.foamAreas);
     const blocks = blocksOf(program, mode), perEx = {};
     blocks.forEach(b => { if (b.type === 'work') perEx[b.exerciseIndex] = (perEx[b.exerciseIndex] || 0) + b.duration; });
     const sides = S.sideOverrides();
@@ -3396,12 +3485,32 @@ App.UI = (function () {
       const w = (kt ? ' · ' + kt : '') + (kind === 'strength' && S.offsets()[id] ? ' · ' + (S.offsets()[id] > 0 ? '+' : '−') + Math.abs(S.offsets()[id]) + ' s angepasst' : '');
       const what = cat === 'full' && ex.pattern ? D.PATTERN_LABEL[ex.pattern] : ex.category === 'stretch' ? (ex.dynamic ? 'Mobilität' : 'Dehnung') : ex.category === 'foam' ? 'Faszienrolle · ' + ex.subCategory : ex.subCategory;
       li.innerHTML = '<b>' + esc(ex.name) + '</b> <span class="muted">· ' + fmt(perEx[i]) + ' min</span><small>' + esc(what) + ' · ' + esc(ex.targetMuscles.join(', ')) + esc(w) + (App.Programs.isSided(ex, sides) ? ' · ↔ Seitenwechsel' : '') + ' · ' + (cnt[id] ? cnt[id] + '× gemacht' : 'neu') + '</small>';
+      if (rerollable) {                       // Festhalten: bleibt beim Neu würfeln erhalten
+        const pin = document.createElement('button'); pin.type = 'button'; pin.className = 'pin';
+        const upd = () => { const on = !!pending.locked[id]; pin.textContent = on ? '🔒' : '📌'; pin.classList.toggle('on', on); li.classList.toggle('locked', on);
+          pin.setAttribute('aria-pressed', on); pin.setAttribute('aria-label', (on ? 'Festhalten aufheben: ' : 'Festhalten: ') + ex.name); updateReroll(); };
+        pin.onclick = () => { if (pending.locked[id]) delete pending.locked[id]; else pending.locked[id] = true; upd(); };
+        li.insertBefore(pin, li.firstChild); upd();
+      }
       ol.appendChild(li);
     });
-    $('pvReroll').hidden = !((kind === 'strength' && program.type === 'random') || (kind === 'stretch' && program.programIds) || (kind === 'foam' && program.foamAreas));
+    $('pvReroll').hidden = !rerollable;
+    updateReroll();
     show('preview');
   }
-  function startStretch(program) { App.Audio.unlock(); run(program, D.modeById('stretch'), { kind: 'stretch' }); }   // direkt, ohne Übersicht (Folgefrage)
+  /** Beschriftung/Zustand des Würfel-Knopfs je nach Festhalte-Markierungen. */
+  function updateReroll() {
+    const ids = pending.program.exerciseIds, n = ids.filter(id => pending.locked[id]).length;
+    $('pvReroll').textContent = n ? '🎲 Übrige neu würfeln (' + n + ' festgehalten)' : '🎲 Neu würfeln';
+    $('pvReroll').disabled = n >= ids.length;
+  }
+  /** Neu würfeln: festgehaltene Übungen bleiben an ihrer Stelle. */
+  function reroll() {
+    const p = pending.program, k = pending.locked, lk = pending.kind;
+    const np = lk === 'foam' ? App.Programs.buildFoam(p.foamAreas, null, k, p) : lk === 'stretch' ? App.Programs.buildStretch(p.programIds, null, k, p) : buildStrength(k, p);
+    const keepNow = {}; np.exerciseIds.forEach(id => { if (k[id]) keepNow[id] = true; });
+    openPreview(np, pending.mode, lk, keepNow);
+  }
 
   function run(program, mode, meta) {
     const blocks = blocksOf(program, mode);
@@ -3454,7 +3563,7 @@ App.UI = (function () {
     $('tEquip').textContent = ex.equipment.length ? 'Material: ' + ex.equipment.join(', ') + (kgTxt(ex) ? ' (' + kgTxt(ex) + ')' : '') : 'Kein Material nötig';
     player.setExercise(ex);
     const kg = App.Programs.kgOptions(ex).length ? S.weight(ex.id) : null, lv = S.level(ex.id);
-    $('tKg').hidden = !kg; $('tKg').textContent = kg ? kg + ' kg' : '';
+    $('tKg').hidden = !kg; $('tKg').textContent = kg ? kg + ' ' + App.Programs.unitOf(ex) : '';
     $('tFelt').hidden = !(lv && FELT[lv.last]); $('tFelt').textContent = lv && FELT[lv.last] ? FELT[lv.last][0] : '';
     const nextIdx = b.exerciseIndex + 1, ids = session.program.exerciseIds;
     const nextEx = b.nextEx !== undefined ? b.nextEx : (nextIdx < ids.length ? D.byId[ids[nextIdx]] : null);   // Zirkel liefert nextEx selbst
@@ -3599,11 +3708,11 @@ App.UI = (function () {
   /** Auswahlliste "Gewicht" je Übung; Standard = zuletzt eingetragenes Gewicht. Speichert in der Session und als neuen Standard. */
   function kgSelect(id, opts) {
     const box = document.createElement('label'), sel = document.createElement('select'), cur = session.kg[id] || S.weight(id) || '';
-    box.className = 'kg'; box.appendChild(document.createTextNode('Gewicht'));
-    [['', '– nicht angeben']].concat(opts.map(k => [k, k + ' kg'])).forEach(function (o) {
+    box.className = 'kg'; box.appendChild(document.createTextNode(App.Programs.unitOf(D.byId[id]) === 'kg' ? 'Gewicht' : 'Stärke'));
+    [['', '– nicht angeben']].concat(opts.map(k => [k, k + ' ' + App.Programs.unitOf(D.byId[id])])).forEach(function (o) {
       const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if (String(o[0]) === String(cur)) op.selected = true; sel.appendChild(op);
     });
-    if (cur && opts.indexOf(+cur) < 0) { const op = document.createElement('option'); op.value = cur; op.textContent = cur + ' kg'; op.selected = true; sel.appendChild(op); }
+    if (cur && opts.indexOf(+cur) < 0) { const op = document.createElement('option'); op.value = cur; op.textContent = cur + ' ' + App.Programs.unitOf(D.byId[id]); op.selected = true; sel.appendChild(op); }
     sel.setAttribute('aria-label', 'Gewicht für ' + D.byId[id].name);
     sel.onchange = function () {
       const v = +sel.value || 0;
@@ -3690,7 +3799,7 @@ App.UI = (function () {
     $('overlay').onclick = e => { if (e.target === $('overlay')) closeOverlay(); };
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('overlay').hidden) closeOverlay(); });
     $('pvStart').onclick = () => { App.Audio.unlock(); run(pending.program, pending.mode, { kind: pending.kind }); };
-    $('pvReroll').onclick = () => pending.kind === 'foam' ? openPreview(App.Programs.buildFoam(pending.program.foamAreas), pending.mode, 'foam') : pending.kind === 'stretch' ? openPreview(App.Programs.buildStretch(pending.program.programIds), pending.mode, 'stretch') : openPreview(buildStrength(), pending.mode, 'strength');
+    $('pvReroll').onclick = reroll;
     $('pvBack').onclick = () => { show('home'); renderHome(); };
     // Beschreibung einklappbar (pro Gerät gemerkt, damit der Pause-Knopf im eigenen Layout gut erreichbar ist)
     const det = $('tDetails'), DK = 'training-info-collapsed';
@@ -3699,7 +3808,7 @@ App.UI = (function () {
     $('pauseBtn').onclick = () => { if (timer.isRunning()) timer.pause(); else timer.start(); };
     $('skipBtn').onclick = () => timer.skip();
     $('stopBtn').onclick = () => { if (confirm('Training abbrechen?')) { timer.stop(); finish(false); } };
-    $('askYes').onclick = () => startStretch(App.Programs.stretchForAreas(session.program.areaIds));
+    $('askYes').onclick = () => openPreview(App.Programs.stretchForAreas(session.program.areaIds), D.modeById('stretch'), 'stretch');   // Übersicht + Neu mischen vor dem Start
     $('askNo').onclick = $('dHome').onclick = () => { show('home'); renderHome(); };
     $('syncBtn').onclick = function () {
       if (!App.Sync.hasToken()) {
@@ -3756,7 +3865,7 @@ App.SelfTest = (function () {
     const req = ['id', 'name', 'category', 'subCategory', 'targetMuscles', 'difficulty', 'equipment', 'description', 'instructions', 'svgAnimation'];
     const all = D.EXERCISES.concat(D.STRETCHES);
     const nH = D.EXERCISES.filter(e => e.category === 'hiit').length;
-    check('Anzahl Übungen = 111 (davon 24 HIIT), keine TRX-Übungen', D.EXERCISES.length === 111 && nH === 24 && !D.EXERCISES.some(e => e.equipment.some(q => /trx/i.test(q))), D.EXERCISES.length + '/' + nH);
+    check('Anzahl Übungen = 122 (davon 24 HIIT), keine TRX-Übungen', D.EXERCISES.length === 122 && nH === 24 && !D.EXERCISES.some(e => e.equipment.some(q => /trx/i.test(q))), D.EXERCISES.length + '/' + nH);
     check('Neue Übungen (7-Minuten-Workout, Tragen, Unterschenkel, Schulter) vorhanden',
       ['dampflok', 'trizepsheben', 'liegestuetz_rotation', 'farmers_carry', 'suitcase_carry', 'dead_hang', 'scapular_pushup', 'wadenheben', 'tibialis_raise', 'copenhagen_plank',
         'bear_crawl', 'single_leg_glute_bridge', 'push_up_plus'].every(id => D.byId[id]) && ['m_9090_switch', 'm_open_book', 'm_knee_to_wall', 'm_wgs'].every(id => D.byId[id] && D.byId[id].dynamic));
@@ -3852,8 +3961,38 @@ App.SelfTest = (function () {
     let anchorOk = true;
     for (let i = 0; i < 200; i++) D.AREAS.forEach(a => { if (App.Programs.buildProgram({ areaIds: [a.id], programType: 'random', history: [] }).exerciseIds.some(id => D.byId[id].needsAnchor)) anchorOk = false; });
     check('Zufallsmodus schlägt keine befestigten Band-Übungen vor', anchorOk && D.EXERCISES.filter(e => e.needsAnchor).length === 2 && !D.byId.band_pull_apart.needsAnchor);
-    check('Gewichtsauswahl: Hanteln 1–5 kg, Kettlebell 6/8/10/12/16 kg, sonst keine', App.Programs.kgOptions(D.byId.bizeps_curl).join() === '1,2,3,4,5' &&
-      App.Programs.kgOptions(D.byId.kb_press).join() === '6,8,10,12,16' && App.Programs.kgOptions(D.byId.goblet_squat).join() === '1,2,3,4,5,6,8,10,12,16' && App.Programs.kgOptions(D.byId.plank).length === 0);
+    check('Gewichtsauswahl: alle Kräftigungsübungen alle Gewichte, Dehnen/Faszien keine, Gummiband in Punkten', ['bizeps_curl', 'kb_press', 'goblet_squat', 'plank'].every(id => App.Programs.kgOptions(D.byId[id]).join() === '1,2,3,4,5,6,8,10,12,16') &&
+      App.Programs.kgOptions(D.byId[Object.keys(D.byId).find(k => D.byId[k].category === 'stretch')]).length === 0 && App.Programs.unitOf(D.byId.bizeps_curl) === 'kg');
+    {   // Festhalten beim Neu mischen: festgehaltene Übungen bleiben an ihrer Stelle, Anzahl und Bereiche bleiben gleich
+      const flt = { gear: { KH: true, KB: true, Band: true, Stange: true, Stuhl: true } };
+      let ok = true, why = '';
+      for (let n = 0; n < 15 && ok; n++) {
+        const p0 = App.Programs.buildProgram({ areaIds: ['hiit', 'upper', 'core', 'lower'], filter: flt }), keep = {};
+        [0, 2, p0.exerciseIds.length - 1].forEach(i => { keep[p0.exerciseIds[i]] = true; });
+        const p1 = App.Programs.buildProgram({ areaIds: ['hiit', 'upper', 'core', 'lower'], filter: flt, keep: keep, prev: p0 });
+        if (p1.exerciseIds.length !== p0.exerciseIds.length) { ok = false; why = 'Anzahl'; }
+        else if (new Set(p1.exerciseIds).size !== p1.exerciseIds.length) { ok = false; why = 'doppelt'; }
+        else p0.exerciseIds.forEach((id, i) => { if (keep[id] && p1.exerciseIds[i] !== id) { ok = false; why = 'Position ' + id; } if (p1.areaOf[i] !== p0.areaOf[i]) { ok = false; why = 'Bereich'; } });
+      }
+      check('Neu mischen mit Festhalten (Kraft): feste Übungen bleiben, Rest wird ersetzt' + (why ? ' – ' + why : ''), ok);
+      let sok = true;
+      for (let n = 0; n < 15 && sok; n++) {
+        const s0 = App.Programs.stretchForAreas(['upper', 'lower']), k = {}; k[s0.exerciseIds[1]] = true; k[s0.exerciseIds[3]] = true;
+        const s1 = App.Programs.buildStretch(s0.programIds, null, k, s0);
+        sok = s1.exerciseIds.length === s0.exerciseIds.length && s1.exerciseIds[1] === s0.exerciseIds[1] && s1.exerciseIds[3] === s0.exerciseIds[3] && new Set(s1.exerciseIds).size === s1.exerciseIds.length;
+      }
+      check('Neu mischen mit Festhalten (Dehnen)', sok);
+      let fok = true;
+      for (let n = 0; n < 15 && fok; n++) {
+        const f0 = App.Programs.buildFoam(['full']), k = {}; k[f0.exerciseIds[0]] = true; k[f0.exerciseIds[f0.exerciseIds.length - 1]] = true;
+        const f1 = App.Programs.buildFoam(['full'], null, k, f0);
+        fok = f1.exerciseIds.length === f0.exerciseIds.length && f1.exerciseIds[0] === f0.exerciseIds[0] && f1.exerciseIds[f0.exerciseIds.length - 1] === f0.exerciseIds[f0.exerciseIds.length - 1];
+      }
+      check('Neu mischen mit Festhalten (Faszienrolle)', fok);
+      const bands = D.EXERCISES.filter(e => /^band_(glute|hip|squat|wall|leg|donkey|lateral|curtsy|pushup|reverse)/.test(e.id));
+      check('Gummiband-Varianten vorhanden (>= 11), Einheit Punkte 1–5, brauchen Band, keine Befestigung', bands.length >= 11 && bands.every(e => App.Programs.unitOf(e) === 'Punkte' && App.Programs.kgOptions(e).join() === '1,2,3,4,5' &&
+        !App.Programs.allowed(e, { gear: { KH: true, KB: true, Band: false, Stange: true, Stuhl: true } }) && App.Programs.allowed(e, { gear: { KH: false, KB: false, Band: true, Stange: false, Stuhl: true } }) && !e.needsAnchor));
+    }
     const rt = { liegestuetz: 5, schulterdruecken: 1 }; let hi = 0, lo = 0;
     for (let i = 0; i < 400; i++) { const ids = App.Programs.buildProgram({ areaIds: ['upper'], programType: 'random', history: [], ratings: rt }).exerciseIds; if (ids.indexOf('liegestuetz') >= 0) hi++; if (ids.indexOf('schulterdruecken') >= 0) lo++; }
     check('Hohe Bewertung kommt öfter als niedrige', hi > lo * 1.5, hi + ' vs ' + lo);
