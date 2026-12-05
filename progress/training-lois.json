@@ -1,12 +1,12 @@
 {
  "version": 1,
- "updatedAt": 1796400807377,
+ "updatedAt": 1796464678513,
  "settings": {
   "areas": [
-   "full",
-   "upper"
+   "upper",
+   "core"
   ],
-  "style": "circuit",
+  "style": "classic",
   "kieserSeconds": 120,
   "programType": "random",
   "sound": true,
@@ -16,7 +16,7 @@
   "gear": {
    "KH": true,
    "KB": true,
-   "Band": false,
+   "Band": true,
    "Stange": false,
    "Stuhl": false
   },
@@ -663,6 +663,47 @@
    "completed": true,
    "durationSec": 789,
    "t": 1796064881775
+  },
+  {
+   "id": "s1796463254206y2jj",
+   "date": "2026-12-05T09:34:14.206Z",
+   "kind": "strength",
+   "areaIds": [
+    "upper",
+    "core"
+   ],
+   "modeId": "classic",
+   "programType": "random",
+   "exerciseIds": [
+    "schulterdruecken",
+    "seitheben",
+    "kurzhantelrudern",
+    "kb_bottom_up",
+    "trizepsheben",
+    "bicycle_crunch",
+    "crunch",
+    "superman",
+    "good_morning",
+    "kb_windmill"
+   ],
+   "done": [
+    "schulterdruecken",
+    "seitheben",
+    "kurzhantelrudern",
+    "kb_bottom_up",
+    "trizepsheben",
+    "bicycle_crunch",
+    "crunch",
+    "superman",
+    "good_morning",
+    "kb_windmill"
+   ],
+   "completed": true,
+   "durationSec": 1424,
+   "t": 1796464678513,
+   "kg": {
+    "schulterdruecken": 3
+   }
   }
  ],
  "favorites": [],
