@@ -134,10 +134,39 @@ App.YUI = (function () {
     while (days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
     return n;
   }
+  /* Monatskalender wie in der Training-App: Farbpunkt je Einheit, Tag antippen zeigt die Einheiten */
+  let calMonth = null, calSel = null;
+  const MONTHS = ['Jänner', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+  const hhmm = d => new Date(d).toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' });
+  function renderCalendar() {
+    const days = {}; yogaSessions().forEach(s => { (days[dayKey(s.date)] = days[dayKey(s.date)] || []).push(s); });
+    if (!calMonth) { calMonth = new Date(); calMonth.setDate(1); calMonth.setHours(0, 0, 0, 0); }
+    $('calTitle').textContent = MONTHS[calMonth.getMonth()] + ' ' + calMonth.getFullYear();
+    $('calPrev').onclick = () => { calMonth.setMonth(calMonth.getMonth() - 1); renderCalendar(); };
+    $('calNext').onclick = () => { calMonth.setMonth(calMonth.getMonth() + 1); renderCalendar(); };
+    const cal = $('cal'), today = dayKey(Date.now()); cal.textContent = '';
+    ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].forEach(d => { const e = document.createElement('div'); e.className = 'dow'; e.textContent = d; cal.appendChild(e); });
+    const first = (calMonth.getDay() + 6) % 7, n = new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 0).getDate();
+    for (let i = 0; i < first; i++) { const b = document.createElement('button'); b.disabled = true; cal.appendChild(b); }
+    for (let d = 1; d <= n; d++) {
+      const key = dayKey(new Date(calMonth.getFullYear(), calMonth.getMonth(), d)), list = days[key] || [], b = document.createElement('button');
+      b.className = (key === today ? 'today ' : '') + (key === calSel ? 'sel' : '');
+      b.innerHTML = '<span>' + d + '</span><span class="dots">' + list.map(() => '<i class="dot" style="background:var(--c-yoga)"></i>').join('') + '</span>';
+      b.setAttribute('aria-label', d + '. ' + MONTHS[calMonth.getMonth()] + ': ' + (list.length ? list.length + ' Einheit(en)' : 'kein Yoga'));
+      b.onclick = () => { calSel = key; renderCalendar(); };
+      cal.appendChild(b);
+    }
+    const sel = calSel ? days[calSel] || [] : null, cd = $('calDay');
+    if (!sel) cd.innerHTML = '<p class="muted small">Tag antippen, um die Einheiten anzuzeigen.</p>';
+    else if (!sel.length) cd.innerHTML = '<p class="muted small">' + new Date(calSel + 'T12:00').toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' }) + ': kein Yoga.</p>';
+    else cd.innerHTML = '<b>' + new Date(sel[0].date).toLocaleDateString('de-AT', { weekday: 'long', day: 'numeric', month: 'long' }) + '</b><ul>' + sel.map(s =>
+      '<li><i class="dot" style="display:inline-block;background:var(--c-yoga)"></i> <b>' + hhmm(s.date) + ' · ' + (s.name || 'Yoga').replace(/</g, '&lt;') + '</b> · ' + mins(s.secs || 0) + ' Min.' + (s.completed ? '' : ' (abgebrochen)') + '</li>').join('') + '</ul>';
+  }
   function renderHistory() {
     const L = yogaSessions().filter(s => s.completed), now = Date.now(), within = d => L.filter(s => now - new Date(s.date).getTime() < d * 864e5);
     $('kpis').innerHTML = [[L.length, 'Einheiten gesamt'], [within(7).length, 'letzte 7 Tage'], [within(30).length, 'letzte 30 Tage'], [Math.round(within(30).reduce((a, s) => a + (s.secs || 0), 0) / 60), 'Minuten (30 Tage)'], [streakDays(L), 'Tage in Folge']]
       .map(k => '<div class="kpi"><b>' + k[0] + '</b><span>' + k[1] + '</span></div>').join('');
+    renderCalendar();
     const ul = $('histList'); ul.textContent = '';
     yogaSessions().slice().reverse().slice(0, 20).forEach(s => {
       const li = document.createElement('li'), d = new Date(s.date);
