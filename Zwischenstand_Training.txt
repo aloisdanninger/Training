@@ -99,6 +99,8 @@ Neue Übung: eine Zeile in EXERCISE_ROWS (10-data-exercises.js). Neuer Stil: Ein
   Handgelenke schonen; Material KH/KB/Gummiband/Klimmzugstange/Hocker (Std: KH, KB, Hocker an). App.Programs.allowed.
   Zu wenig Übungen im Slot -> Auffüllen aus dem Bereich. Kein Zeitziel ("25 min") - Dauer ergibt sich aus Stil.
 - Gewicht je Übung am Trainingsende (Auswahlliste: bei allen Kraftübungen alle Gewichte 1-5 + 6/8/10/12/16 kg, Gummiband 1-5 Punkte; App.Programs.kgOptions/unitOf),
+- Yoga im Verlauf: Training-Sync liest progress/yoga-<profil>.json (nur lesen) nach localStorage 'yoga-remote-v1[-p-slug]'; Stats.yogaSessions mischt lokal + Cloud.
+- Dehnen nach dem Training (Folgefrage) trägt after:true -> Kalenderpunkt, aber nicht als eigene Einheit in Statistik-Zählern (Zeit zählt).
 - Neu mischen mit Festhalten (📌/🔒) in der Vorschau für Kraft, Dehnen, Faszienrolle; Dehn-Übersicht auch nach dem Training; 11 neue Gummiband-Übungen (Gear Band standardmäßig an),
   Standard = zuletzt verwendet (Store.weight/setWeight, synchronisiert, Merge per Zeitstempel), Session.kg.
 - Pose-Option y (ganze Figur heben, z. B. Wadenheben), Props 'kb' und 'bar'. Thruster-Animation korrigiert.

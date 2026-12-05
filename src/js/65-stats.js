@@ -45,8 +45,11 @@ App.Stats = (function () {
       Sie sind nur vorhanden, wenn die Yoga-App auf diesem Gerät benutzt bzw. synchronisiert wurde. */
   function yogaSessions() {
     try {
-      const slug = App.Profile.slug(), s = JSON.parse(localStorage.getItem('yoga-state-v1' + (slug ? '-p-' + slug : '')));
-      return s && Array.isArray(s.sessions) ? s.sessions.filter(x => x && x.kind === 'yoga' && x.date) : [];
+      const slug = App.Profile.slug(), sfx = slug ? '-p-' + slug : '', s = JSON.parse(localStorage.getItem('yoga-state-v1' + sfx));
+      const own = s && Array.isArray(s.sessions) ? s.sessions.filter(x => x && x.kind === 'yoga' && x.date) : [];
+      const cloud = JSON.parse(localStorage.getItem('yoga-remote-v1' + sfx) || '[]'), seen = {};   // aus der Cloud geholt (Training-Sync)
+      own.forEach(x => { seen[x.date] = true; });
+      return own.concat(cloud.filter(x => !seen[x.date]));
     } catch (e) { return []; }
   }
   /** Training und Yoga zusammen, nach Datum sortiert. */
@@ -65,7 +68,7 @@ App.Stats = (function () {
     sessions.forEach(function (s) {
       const ws = weekStart(s.date).getTime(), w = out.filter(x => x.start.getTime() === ws)[0];
       if (!w) return;
-      const k = kindOf(s); w.min[k] = (w.min[k] || 0) + mins(s); w.total += mins(s); w.count++;
+      const k = kindOf(s); w.min[k] = (w.min[k] || 0) + mins(s); w.total += mins(s); if (!s.after) w.count++;
     });
     return out;
   }
@@ -79,15 +82,15 @@ App.Stats = (function () {
   }
   function summary(sessions, now) {
     now = now || Date.now();
-    const since = d => sessions.filter(s => new Date(s.date).getTime() > now - d * 864e5);
-    const s30 = since(30), wk = weekly(sessions, 8, now);
+    const since = d => sessions.filter(s => !s.after && new Date(s.date).getTime() > now - d * 864e5);   // Dehnen nach dem Training zählt nicht als eigene Einheit
+    const s30 = since(30), s30all = sessions.filter(s => new Date(s.date).getTime() > now - 30 * 864e5), wk = weekly(sessions, 8, now);
     const perKind = {};
     KINDS.forEach(k => { perKind[k.id] = { count: 0, min: 0 }; });
-    sessions.forEach(s => { const p = perKind[kindOf(s)]; p.count++; p.min += mins(s); });
+    sessions.forEach(s => { const p = perKind[kindOf(s)]; if (!s.after) p.count++; p.min += mins(s); });
     return {
-      total: sessions.length, last7: since(7).length, last30: s30.length,
-      minTotal: Math.round(sessions.reduce((a, s) => a + mins(s), 0)), min30: Math.round(s30.reduce((a, s) => a + mins(s), 0)),
-      days30: Object.keys(byDay(s30)).length, streak: streakWeeks(sessions, now),
+      total: sessions.filter(s => !s.after).length, last7: since(7).length, last30: s30.length,
+      minTotal: Math.round(sessions.reduce((a, s) => a + mins(s), 0)), min30: Math.round(s30all.reduce((a, s) => a + mins(s), 0)),
+      days30: Object.keys(byDay(s30all)).length, streak: streakWeeks(sessions, now),
       avgWeek: Math.round(wk.reduce((a, w) => a + w.count, 0) / 8 * 10) / 10, perKind: perKind
     };
   }

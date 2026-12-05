@@ -129,6 +129,18 @@ App.Sync = (function () {
     }).then(j => { sha = j.content.sha; });
   }
 
+  /** Yoga-Einheiten dieses Profils aus der Cloud (progress/yoga-<profil>.json) lesen und lokal zwischenspeichern,
+      damit sie im Verlauf/Kalender erscheinen, auch wenn die Yoga-App auf diesem Gerät nie benutzt wurde. Nur lesen, nur in der Training-App. */
+  function pullYoga() {
+    if (/yoga/.test(G.path)) return Promise.resolve();
+    const u = 'https://api.github.com/repos/' + G.owner + '/' + G.repo + '/contents/' + App.Profile.remotePath().replace('training', 'yoga');
+    return fetch(u + '?ref=' + G.branch + '&t=' + Date.now(), { headers: headers(), cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(function (j) {
+      if (!j) return;
+      const o = JSON.parse(dec(j.content)), slug = App.Profile.slug();
+      if (o && Array.isArray(o.sessions)) localStorage.setItem('yoga-remote-v1' + (slug ? '-p-' + slug : ''), JSON.stringify(o.sessions.filter(x => x && x.kind === 'yoga' && x.date)));
+    }).catch(function () { /* Yoga-Daten sind optional */ });
+  }
+
   /** Holt den Remote-Stand, mergt, speichert lokal und schreibt bei Bedarf zurück. */
   function sync() {
     if (!token()) { set('Nicht verbunden (🔑 Token eingeben)', 'warn'); return Promise.resolve(); }
@@ -139,7 +151,7 @@ App.Sync = (function () {
       App.Store.replace(merged);
       const same = remote && JSON.stringify(remote.sessions) === JSON.stringify(merged.sessions) && remote.updatedAt === merged.updatedAt;
       return same ? null : put();
-    }).then(() => set('☁ Synchronisiert ' + new Date().toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' })))
+    }).then(pullYoga).then(() => set('☁ Synchronisiert ' + new Date().toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' })))
       .catch(function (e) {
         if (e.status === 409 || e.status === 422) { again = true; } else set('Sync-Fehler (' + (e.message || e) + ')', 'warn');
       })

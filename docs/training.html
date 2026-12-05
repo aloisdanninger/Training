@@ -3111,6 +3111,18 @@ App.Sync = (function () {
     }).then(j => { sha = j.content.sha; });
   }
 
+  /** Yoga-Einheiten dieses Profils aus der Cloud (progress/yoga-<profil>.json) lesen und lokal zwischenspeichern,
+      damit sie im Verlauf/Kalender erscheinen, auch wenn die Yoga-App auf diesem Gerät nie benutzt wurde. Nur lesen, nur in der Training-App. */
+  function pullYoga() {
+    if (/yoga/.test(G.path)) return Promise.resolve();
+    const u = 'https://api.github.com/repos/' + G.owner + '/' + G.repo + '/contents/' + App.Profile.remotePath().replace('training', 'yoga');
+    return fetch(u + '?ref=' + G.branch + '&t=' + Date.now(), { headers: headers(), cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(function (j) {
+      if (!j) return;
+      const o = JSON.parse(dec(j.content)), slug = App.Profile.slug();
+      if (o && Array.isArray(o.sessions)) localStorage.setItem('yoga-remote-v1' + (slug ? '-p-' + slug : ''), JSON.stringify(o.sessions.filter(x => x && x.kind === 'yoga' && x.date)));
+    }).catch(function () { /* Yoga-Daten sind optional */ });
+  }
+
   /** Holt den Remote-Stand, mergt, speichert lokal und schreibt bei Bedarf zurück. */
   function sync() {
     if (!token()) { set('Nicht verbunden (🔑 Token eingeben)', 'warn'); return Promise.resolve(); }
@@ -3121,7 +3133,7 @@ App.Sync = (function () {
       App.Store.replace(merged);
       const same = remote && JSON.stringify(remote.sessions) === JSON.stringify(merged.sessions) && remote.updatedAt === merged.updatedAt;
       return same ? null : put();
-    }).then(() => set('☁ Synchronisiert ' + new Date().toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' })))
+    }).then(pullYoga).then(() => set('☁ Synchronisiert ' + new Date().toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' })))
       .catch(function (e) {
         if (e.status === 409 || e.status === 422) { again = true; } else set('Sync-Fehler (' + (e.message || e) + ')', 'warn');
       })
@@ -3184,8 +3196,11 @@ App.Stats = (function () {
       Sie sind nur vorhanden, wenn die Yoga-App auf diesem Gerät benutzt bzw. synchronisiert wurde. */
   function yogaSessions() {
     try {
-      const slug = App.Profile.slug(), s = JSON.parse(localStorage.getItem('yoga-state-v1' + (slug ? '-p-' + slug : '')));
-      return s && Array.isArray(s.sessions) ? s.sessions.filter(x => x && x.kind === 'yoga' && x.date) : [];
+      const slug = App.Profile.slug(), sfx = slug ? '-p-' + slug : '', s = JSON.parse(localStorage.getItem('yoga-state-v1' + sfx));
+      const own = s && Array.isArray(s.sessions) ? s.sessions.filter(x => x && x.kind === 'yoga' && x.date) : [];
+      const cloud = JSON.parse(localStorage.getItem('yoga-remote-v1' + sfx) || '[]'), seen = {};   // aus der Cloud geholt (Training-Sync)
+      own.forEach(x => { seen[x.date] = true; });
+      return own.concat(cloud.filter(x => !seen[x.date]));
     } catch (e) { return []; }
   }
   /** Training und Yoga zusammen, nach Datum sortiert. */
@@ -3204,7 +3219,7 @@ App.Stats = (function () {
     sessions.forEach(function (s) {
       const ws = weekStart(s.date).getTime(), w = out.filter(x => x.start.getTime() === ws)[0];
       if (!w) return;
-      const k = kindOf(s); w.min[k] = (w.min[k] || 0) + mins(s); w.total += mins(s); w.count++;
+      const k = kindOf(s); w.min[k] = (w.min[k] || 0) + mins(s); w.total += mins(s); if (!s.after) w.count++;
     });
     return out;
   }
@@ -3218,15 +3233,15 @@ App.Stats = (function () {
   }
   function summary(sessions, now) {
     now = now || Date.now();
-    const since = d => sessions.filter(s => new Date(s.date).getTime() > now - d * 864e5);
-    const s30 = since(30), wk = weekly(sessions, 8, now);
+    const since = d => sessions.filter(s => !s.after && new Date(s.date).getTime() > now - d * 864e5);   // Dehnen nach dem Training zählt nicht als eigene Einheit
+    const s30 = since(30), s30all = sessions.filter(s => new Date(s.date).getTime() > now - 30 * 864e5), wk = weekly(sessions, 8, now);
     const perKind = {};
     KINDS.forEach(k => { perKind[k.id] = { count: 0, min: 0 }; });
-    sessions.forEach(s => { const p = perKind[kindOf(s)]; p.count++; p.min += mins(s); });
+    sessions.forEach(s => { const p = perKind[kindOf(s)]; if (!s.after) p.count++; p.min += mins(s); });
     return {
-      total: sessions.length, last7: since(7).length, last30: s30.length,
-      minTotal: Math.round(sessions.reduce((a, s) => a + mins(s), 0)), min30: Math.round(s30.reduce((a, s) => a + mins(s), 0)),
-      days30: Object.keys(byDay(s30)).length, streak: streakWeeks(sessions, now),
+      total: sessions.filter(s => !s.after).length, last7: since(7).length, last30: s30.length,
+      minTotal: Math.round(sessions.reduce((a, s) => a + mins(s), 0)), min30: Math.round(s30all.reduce((a, s) => a + mins(s), 0)),
+      days30: Object.keys(byDay(s30all)).length, streak: streakWeeks(sessions, now),
       avgWeek: Math.round(wk.reduce((a, w) => a + w.count, 0) / 8 * 10) / 10, perKind: perKind
     };
   }
@@ -3521,6 +3536,7 @@ App.UI = (function () {
     const p = pending.program, k = pending.locked, lk = pending.kind;
     const np = lk === 'foam' ? App.Programs.buildFoam(p.foamAreas, null, k, p) : lk === 'stretch' ? App.Programs.buildStretch(p.programIds, null, k, p) : buildStrength(k, p);
     const keepNow = {}; np.exerciseIds.forEach(id => { if (k[id]) keepNow[id] = true; });
+    if (p.after) np.after = true;
     openPreview(np, pending.mode, lk, keepNow);
   }
 
@@ -3589,6 +3605,7 @@ App.UI = (function () {
       const rec = { id: 's' + session.startedAt.getTime() + Math.random().toString(36).slice(2, 6), date: session.startedAt.toISOString(),
         kind: session.kind, areaIds: p.areaIds, modeId: session.mode.id, programType: p.type, exerciseIds: p.exerciseIds, done: session.completed.slice(),
         completed: completed, durationSec: secs, t: Date.now() };
+      if (p.after && session.kind === 'stretch') rec.after = true;   // Zugabe zum Krafttraining: Kalenderpunkt ja, eigene Einheit in der Statistik nein
       // Referenztraining: Belastungszeit je vollständig absolvierter Übung + Empfinden (wird bei der Bewertung ergänzt)
       if (p.type === 'reference') {
         rec.ref = { mode: session.mode.label, secs: {}, felt: {} };
@@ -3820,7 +3837,7 @@ App.UI = (function () {
     $('pauseBtn').onclick = () => { if (timer.isRunning()) timer.pause(); else timer.start(); };
     $('skipBtn').onclick = () => timer.skip();
     $('stopBtn').onclick = () => { if (confirm('Training abbrechen?')) { timer.stop(); finish(false); } };
-    $('askYes').onclick = () => openPreview(App.Programs.stretchForAreas(session.program.areaIds), D.modeById('stretch'), 'stretch');   // Übersicht + Neu mischen vor dem Start
+    $('askYes').onclick = () => { const sp = App.Programs.stretchForAreas(session.program.areaIds); sp.after = true; openPreview(sp, D.modeById('stretch'), 'stretch'); };   // 'after': Dehnen direkt nach dem Training   // Übersicht + Neu mischen vor dem Start
     $('askNo').onclick = $('dHome').onclick = () => { show('home'); renderHome(); };
     $('syncBtn').onclick = function () {
       if (!App.Sync.hasToken()) {
@@ -4004,6 +4021,11 @@ App.SelfTest = (function () {
       const bands = D.EXERCISES.filter(e => /^band_(glute|hip|squat|wall|leg|donkey|lateral|curtsy|pushup|reverse)/.test(e.id));
       check('Gummiband-Varianten vorhanden (>= 11), Einheit Punkte 1–5, brauchen Band, keine Befestigung', bands.length >= 11 && bands.every(e => App.Programs.unitOf(e) === 'Punkte' && App.Programs.kgOptions(e).join() === '1,2,3,4,5' &&
         !App.Programs.allowed(e, { gear: { KH: true, KB: true, Band: false, Stange: true, Stuhl: true } }) && App.Programs.allowed(e, { gear: { KH: false, KB: false, Band: true, Stange: false, Stuhl: true } }) && !e.needsAnchor));
+    }
+    {   // Dehnen nach dem Training: Kalenderpunkt ja, eigene Einheit in der Statistik nein
+      const now = Date.now(), iso = new Date(now - 3600e3).toISOString(), ss = [{ date: iso, kind: 'strength', areaIds: ['upper'], durationSec: 1800 }, { date: iso, kind: 'stretch', after: true, durationSec: 300 }, { date: iso, kind: 'stretch', durationSec: 300 }];
+      const sm = App.Stats.summary(ss, now);
+      check('Statistik: Dehnen nach dem Training zählt nicht als eigene Einheit (Zeit schon)', sm.total === 2 && sm.last7 === 2 && sm.perKind.stretch.count === 1 && sm.perKind.stretch.min === 10 && Object.keys(App.Stats.byDay(ss)).length === 1 && App.Stats.byDay(ss)[App.Stats.dayKey(iso)].length === 3);
     }
     const rt = { liegestuetz: 5, schulterdruecken: 1 }; let hi = 0, lo = 0;
     for (let i = 0; i < 400; i++) { const ids = App.Programs.buildProgram({ areaIds: ['upper'], programType: 'random', history: [], ratings: rt }).exerciseIds; if (ids.indexOf('liegestuetz') >= 0) hi++; if (ids.indexOf('schulterdruecken') >= 0) lo++; }

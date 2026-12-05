@@ -283,6 +283,7 @@ App.UI = (function () {
     const p = pending.program, k = pending.locked, lk = pending.kind;
     const np = lk === 'foam' ? App.Programs.buildFoam(p.foamAreas, null, k, p) : lk === 'stretch' ? App.Programs.buildStretch(p.programIds, null, k, p) : buildStrength(k, p);
     const keepNow = {}; np.exerciseIds.forEach(id => { if (k[id]) keepNow[id] = true; });
+    if (p.after) np.after = true;
     openPreview(np, pending.mode, lk, keepNow);
   }
 
@@ -351,6 +352,7 @@ App.UI = (function () {
       const rec = { id: 's' + session.startedAt.getTime() + Math.random().toString(36).slice(2, 6), date: session.startedAt.toISOString(),
         kind: session.kind, areaIds: p.areaIds, modeId: session.mode.id, programType: p.type, exerciseIds: p.exerciseIds, done: session.completed.slice(),
         completed: completed, durationSec: secs, t: Date.now() };
+      if (p.after && session.kind === 'stretch') rec.after = true;   // Zugabe zum Krafttraining: Kalenderpunkt ja, eigene Einheit in der Statistik nein
       // Referenztraining: Belastungszeit je vollständig absolvierter Übung + Empfinden (wird bei der Bewertung ergänzt)
       if (p.type === 'reference') {
         rec.ref = { mode: session.mode.label, secs: {}, felt: {} };
@@ -582,7 +584,7 @@ App.UI = (function () {
     $('pauseBtn').onclick = () => { if (timer.isRunning()) timer.pause(); else timer.start(); };
     $('skipBtn').onclick = () => timer.skip();
     $('stopBtn').onclick = () => { if (confirm('Training abbrechen?')) { timer.stop(); finish(false); } };
-    $('askYes').onclick = () => openPreview(App.Programs.stretchForAreas(session.program.areaIds), D.modeById('stretch'), 'stretch');   // Übersicht + Neu mischen vor dem Start
+    $('askYes').onclick = () => { const sp = App.Programs.stretchForAreas(session.program.areaIds); sp.after = true; openPreview(sp, D.modeById('stretch'), 'stretch'); };   // 'after': Dehnen direkt nach dem Training   // Übersicht + Neu mischen vor dem Start
     $('askNo').onclick = $('dHome').onclick = () => { show('home'); renderHome(); };
     $('syncBtn').onclick = function () {
       if (!App.Sync.hasToken()) {

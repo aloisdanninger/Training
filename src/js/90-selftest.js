@@ -141,6 +141,11 @@ App.SelfTest = (function () {
       check('Gummiband-Varianten vorhanden (>= 11), Einheit Punkte 1–5, brauchen Band, keine Befestigung', bands.length >= 11 && bands.every(e => App.Programs.unitOf(e) === 'Punkte' && App.Programs.kgOptions(e).join() === '1,2,3,4,5' &&
         !App.Programs.allowed(e, { gear: { KH: true, KB: true, Band: false, Stange: true, Stuhl: true } }) && App.Programs.allowed(e, { gear: { KH: false, KB: false, Band: true, Stange: false, Stuhl: true } }) && !e.needsAnchor));
     }
+    {   // Dehnen nach dem Training: Kalenderpunkt ja, eigene Einheit in der Statistik nein
+      const now = Date.now(), iso = new Date(now - 3600e3).toISOString(), ss = [{ date: iso, kind: 'strength', areaIds: ['upper'], durationSec: 1800 }, { date: iso, kind: 'stretch', after: true, durationSec: 300 }, { date: iso, kind: 'stretch', durationSec: 300 }];
+      const sm = App.Stats.summary(ss, now);
+      check('Statistik: Dehnen nach dem Training zählt nicht als eigene Einheit (Zeit schon)', sm.total === 2 && sm.last7 === 2 && sm.perKind.stretch.count === 1 && sm.perKind.stretch.min === 10 && Object.keys(App.Stats.byDay(ss)).length === 1 && App.Stats.byDay(ss)[App.Stats.dayKey(iso)].length === 3);
+    }
     const rt = { liegestuetz: 5, schulterdruecken: 1 }; let hi = 0, lo = 0;
     for (let i = 0; i < 400; i++) { const ids = App.Programs.buildProgram({ areaIds: ['upper'], programType: 'random', history: [], ratings: rt }).exerciseIds; if (ids.indexOf('liegestuetz') >= 0) hi++; if (ids.indexOf('schulterdruecken') >= 0) lo++; }
     check('Hohe Bewertung kommt öfter als niedrige', hi > lo * 1.5, hi + ' vs ' + lo);
