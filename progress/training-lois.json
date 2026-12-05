@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1796464678513,
+ "updatedAt": 1796465514682,
  "settings": {
   "areas": [
    "upper",
@@ -700,10 +700,49 @@
    ],
    "completed": true,
    "durationSec": 1424,
-   "t": 1796464678513,
+   "t": 1796464746153,
    "kg": {
-    "schulterdruecken": 3
+    "schulterdruecken": 3,
+    "seitheben": 2,
+    "kurzhantelrudern": 5,
+    "kb_bottom_up": 8,
+    "kb_windmill": 6
    }
+  },
+  {
+   "id": "s17964647496839out",
+   "date": "2026-12-05T09:59:09.683Z",
+   "kind": "stretch",
+   "areaIds": [],
+   "modeId": "stretch",
+   "programType": "stretch",
+   "exerciseIds": [
+    "st_bizeps",
+    "st_latissimus",
+    "st_brust",
+    "st_schulter",
+    "st_trizeps",
+    "st_catcow",
+    "st_rotation",
+    "st_seitbeuge",
+    "st_cobra",
+    "st_child"
+   ],
+   "done": [
+    "st_bizeps",
+    "st_latissimus",
+    "st_brust",
+    "st_schulter",
+    "st_trizeps",
+    "st_catcow",
+    "st_rotation",
+    "st_seitbeuge",
+    "st_cobra",
+    "st_child"
+   ],
+   "completed": true,
+   "durationSec": 765,
+   "t": 1796465514682
   }
  ],
  "favorites": [],
@@ -771,6 +810,22 @@
   "hammer_curl": {
    "kg": 4,
    "t": 1796063879042
+  },
+  "seitheben": {
+   "kg": 2,
+   "t": 1796464700701
+  },
+  "kurzhantelrudern": {
+   "kg": 5,
+   "t": 1796464705236
+  },
+  "kb_bottom_up": {
+   "kg": 8,
+   "t": 1796464711885
+  },
+  "kb_windmill": {
+   "kg": 6,
+   "t": 1796464746152
   }
  },
  "ratings": {
@@ -778,7 +833,7 @@
   "liegestuetz": 3,
   "schulterdruecken": 5,
   "bent_over_row": 5,
-  "kurzhantelrudern": 4,
+  "kurzhantelrudern": 5,
   "bizeps_curl": 5,
   "plank": 5,
   "dead_bug": 5,
@@ -832,7 +887,7 @@
   "reverse_crunch": 5,
   "rueckenstrecker": 4,
   "hip_extension": 5,
-  "good_morning": 5,
+  "good_morning": 4,
   "russian_twist": 4,
   "side_plank_reach": 4,
   "goblet_squat": 5,
@@ -916,7 +971,9 @@
   "m_knee_to_wall": 5,
   "m_ankle_circles": 5,
   "m_calf_dynamic": 5,
-  "kb_high_pull": 5
+  "kb_high_pull": 5,
+  "kb_bottom_up": 5,
+  "kb_windmill": 5
  },
  "levels": {
   "liegestuetz": {
@@ -927,7 +984,7 @@
   "schulterdruecken": {
    "offset": 0,
    "last": "richtig",
-   "t": 1796063828525
+   "t": 1796464690782
   },
   "bent_over_row": {
    "offset": 5,
@@ -937,7 +994,7 @@
   "kurzhantelrudern": {
    "offset": 0,
    "last": "richtig",
-   "t": 1795379846424
+   "t": 1796464706682
   },
   "bizeps_curl": {
    "offset": 5,
@@ -957,7 +1014,7 @@
   "superman": {
    "offset": 0,
    "last": "richtig",
-   "t": 1795546773551
+   "t": 1796464731681
   },
   "bird_dog": {
    "offset": 5,
@@ -1045,9 +1102,9 @@
    "t": 1796063875844
   },
   "trizepsheben": {
-   "offset": 0,
-   "last": "richtig",
-   "t": 1795895592695
+   "offset": 5,
+   "last": "leicht",
+   "t": 1796464723197
   },
   "arnold_press": {
    "offset": 0,
@@ -1103,6 +1160,36 @@
    "offset": 0,
    "last": "richtig",
    "t": 1796063883629
+  },
+  "seitheben": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1796464702586
+  },
+  "kb_bottom_up": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1796464724914
+  },
+  "bicycle_crunch": {
+   "offset": -5,
+   "last": "schwer",
+   "t": 1796464727447
+  },
+  "crunch": {
+   "offset": -5,
+   "last": "schwer",
+   "t": 1796464728930
+  },
+  "good_morning": {
+   "offset": 5,
+   "last": "leicht",
+   "t": 1796464736635
+  },
+  "kb_windmill": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1796464741515
   }
  },
  "sides": {
