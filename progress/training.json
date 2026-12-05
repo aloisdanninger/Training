@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1796400850750,
+ "updatedAt": 1796468417897,
  "settings": {
   "areas": [
    "upper"
@@ -665,6 +665,39 @@
    "kg": {
     "trizeps_ueberkopf": 2,
     "pullover": 5
+   }
+  },
+  {
+   "id": "s1796468410774s9dx",
+   "date": "2026-12-05T11:00:10.774Z",
+   "kind": "strength",
+   "areaIds": [
+    "upper"
+   ],
+   "modeId": "circuit",
+   "programType": "random",
+   "exerciseIds": [
+    "schulterdruecken",
+    "seitheben",
+    "pullover",
+    "band_reverse_fly",
+    "trizeps_kickback"
+   ],
+   "done": [
+    "schulterdruecken",
+    "seitheben",
+    "pullover",
+    "band_reverse_fly",
+    "trizeps_kickback"
+   ],
+   "completed": true,
+   "durationSec": 7,
+   "t": 1796468417897,
+   "kg": {
+    "schulterdruecken": 3,
+    "seitheben": 3,
+    "pullover": 5,
+    "trizeps_kickback": 2
    }
   }
  ],
