@@ -113,8 +113,8 @@ summary{cursor:pointer;font-weight:600;padding:12px 0}
 .tabbar button span{font-size:1.45rem;line-height:1.1;filter:grayscale(1);opacity:.65}
 .tabbar button[aria-selected=true]{color:var(--accent)}.tabbar button[aria-selected=true] span{filter:none;opacity:1}
 /* Verlauf & Statistik – Farben je Trainingsart (feste Reihenfolge, validierte Kategorienpalette) */
-:root{--c-kraft:#257de0;--c-hiit:#f47230;--c-stretch:#00b894;--c-foam:#f2a600;--c-ref:#ee7fac}
-@media (prefers-color-scheme:dark){:root{--c-kraft:#338ced;--c-hiit:#e76624;--c-stretch:#00a888;--c-foam:#d28e05;--c-ref:#e24d8b}}
+:root{--c-kraft:#257de0;--c-hiit:#f47230;--c-stretch:#00b894;--c-foam:#f2a600;--c-ref:#ee7fac;--c-yoga:#8e5bd9}
+@media (prefers-color-scheme:dark){:root{--c-kraft:#338ced;--c-hiit:#e76624;--c-stretch:#00a888;--c-foam:#d28e05;--c-ref:#e24d8b;--c-yoga:#a074e6}}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .kpi b{display:block;font-size:1.5rem;line-height:1.2}.kpi span{font-size:.78rem;color:var(--muted)}
@@ -3150,13 +3150,14 @@ App.Stats = (function () {
     { id: 'hiit', label: 'HIIT', icon: '🔥' },
     { id: 'stretch', label: 'Dehnen', icon: '🧘' },
     { id: 'foam', label: 'Faszien', icon: '🧽' },
-    { id: 'ref', label: 'Referenz', icon: '📋' }
+    { id: 'ref', label: 'Referenz', icon: '📋' },
+    { id: 'yoga', label: 'Yoga', icon: '🪷' }
   ];
   const kindById = id => KINDS.filter(k => k.id === id)[0] || KINDS[0];
 
   function kindOf(s) {
     if (s.programType === 'reference') return 'ref';
-    if (s.kind === 'stretch' || s.kind === 'foam') return s.kind;
+    if (s.kind === 'stretch' || s.kind === 'foam' || s.kind === 'yoga') return s.kind;
     const a = s.areaIds || [];
     return a.length && a.every(x => x === 'hiit') ? 'hiit' : 'kraft';
   }
@@ -3177,7 +3178,18 @@ App.Stats = (function () {
   const dayKey = d => { d = new Date(d); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   /** Montag 0:00 der Woche (lokal). */
   function weekStart(d) { d = new Date(d); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }
-  const mins = s => (s.durationSec || 0) / 60;
+  const mins = s => (s.durationSec || s.secs || 0) / 60;   // Yoga-Einheiten speichern die Dauer als secs
+
+  /** Yoga-Einheiten aus dem lokalen Speicher der Yoga-App (gleicher Browser-Ursprung, gleiches Profil).
+      Sie sind nur vorhanden, wenn die Yoga-App auf diesem Gerät benutzt bzw. synchronisiert wurde. */
+  function yogaSessions() {
+    try {
+      const slug = App.Profile.slug(), s = JSON.parse(localStorage.getItem('yoga-state-v1' + (slug ? '-p-' + slug : '')));
+      return s && Array.isArray(s.sessions) ? s.sessions.filter(x => x && x.kind === 'yoga' && x.date) : [];
+    } catch (e) { return []; }
+  }
+  /** Training und Yoga zusammen, nach Datum sortiert. */
+  const combined = training => (training || []).concat(yogaSessions()).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 
   /** Sessions je Tag: { 'JJJJ-MM-TT': [session, ...] } */
   function byDay(sessions) {
@@ -3219,7 +3231,7 @@ App.Stats = (function () {
     };
   }
   return { KINDS: KINDS, kindById: kindById, kindOf: kindOf, doneIds: doneIds, counts: counts, dayKey: dayKey, weekStart: weekStart,
-    byDay: byDay, weekly: weekly, streakWeeks: streakWeeks, summary: summary };
+    yogaSessions: yogaSessions, combined: combined, byDay: byDay, weekly: weekly, streakWeeks: streakWeeks, summary: summary };
 })();
 
 
@@ -3269,7 +3281,7 @@ App.UI = (function () {
   const hm = d => { d = new Date(d); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
   const dm = d => { d = new Date(d); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
   function renderStats() {
-    const ST = App.Stats, H = S.history(), sm = ST.summary(H), days = ST.byDay(H);
+    const ST = App.Stats, H = ST.combined(S.history()), sm = ST.summary(H), days = ST.byDay(H);
     // Kennzahlen
     $('kpis').innerHTML = [[sm.total, 'Einheiten gesamt'], [sm.last7, 'letzte 7 Tage'], [sm.last30, 'letzte 30 Tage'],
       [sm.min30, 'Minuten (30 Tage)'], [sm.streak, sm.streak === 1 ? 'Woche in Folge' : 'Wochen in Folge'], [String(sm.avgWeek).replace('.', ','), 'Ø Einheiten/Woche (8 Wo.)']]
@@ -3295,10 +3307,10 @@ App.UI = (function () {
     if (!sel) cd.innerHTML = '<p class="muted small">Tag antippen, um die Trainings anzuzeigen.</p>';
     else if (!sel.length) cd.innerHTML = '<p class="muted small">' + fmtDate(calSel) + ': kein Training.</p>';
     else cd.innerHTML = '<b>' + fmtDate(sel[0].date) + '</b><ul>' + sel.map(function (s) {
-      const k = ST.kindById(ST.kindOf(s)), done = ST.doneIds(s);
+      const k = ST.kindById(ST.kindOf(s)), done = ST.doneIds(s), yoga = k.id === 'yoga';
       return '<li><i class="dot" style="display:inline-block;background:' + kindColor(k.id) + '"></i> <b>' + hm(s.date) + ' · ' + k.icon + ' ' + k.label + '</b> · ' +
-        Math.round((s.durationSec || 0) / 60) + ' Min. · ' + done.length + '/' + (s.exerciseIds || []).length + ' Übungen' + (s.completed ? '' : ' (abgebrochen)') +
-        '<small>' + esc(done.map(id => D.byId[id] ? D.byId[id].name : id).join(', ')) + '</small></li>';
+        Math.round((s.durationSec || s.secs || 0) / 60) + ' Min. · ' + (yoga ? esc(s.name || 'Yoga') : done.length + '/' + (s.exerciseIds || []).length + ' Übungen') + (s.completed ? '' : ' (abgebrochen)') +
+        (yoga ? '' : '<small>' + esc(done.map(id => D.byId[id] ? D.byId[id].name : id).join(', ')) + '</small>') + '</li>';
     }).join('') + '</ul>';
     // Minuten pro Woche (gestapelt nach Art)
     const wk = ST.weekly(H, 12), max = Math.max(30, ...wk.map(w => w.total)), wc = $('weekChart'); wc.textContent = '';
@@ -4132,6 +4144,12 @@ App.SelfTest = (function () {
         sm.total === 5 && sm.last7 === 2 && sm.last30 === 4 && sm.streak === 2 && sm.perKind.ref.count === 1 && sm.min30 === 37 &&
         wk.length === 12 && Math.round(wk[11].total) === 15 && ST.dayKey(new Date(2026, 0, 5)) === '2026-01-05' && ST.weekStart(new Date(2026, 10, 26)).getDay() === 1,
         JSON.stringify({ c: c, sm: sm, w: wk[11].total }));
+    })();
+    (function () {   // Yoga-Einheiten fließen in die Statistik ein
+      const ST = App.Stats, now = new Date(2026, 10, 26, 12).getTime(), d = n => new Date(now - n * 864e5).toISOString();
+      check('Statistik: Yoga-Einheit (Dauer in secs) wird als eigene Art mitgezählt',
+        ST.kindOf({ kind: 'yoga', date: d(0), secs: 600 }) === 'yoga' && ST.summary([{ kind: 'yoga', date: d(1), secs: 600, completed: true }], now).min30 === 10 &&
+        ST.KINDS.some(k => k.id === 'yoga') && ST.combined([{ date: d(1) }]).length >= 1);
     })();
     check('Profil Lois = Standarddaten, Elke eigene', App.Profile.slugOf('Elke') === 'elke' && App.Profile.slugOf('Lois') === 'lois');
 

@@ -104,8 +104,8 @@ summary{cursor:pointer;font-weight:600;padding:12px 0}
 .tabbar button span{font-size:1.45rem;line-height:1.1;filter:grayscale(1);opacity:.65}
 .tabbar button[aria-selected=true]{color:var(--accent)}.tabbar button[aria-selected=true] span{filter:none;opacity:1}
 /* Verlauf & Statistik – Farben je Trainingsart (feste Reihenfolge, validierte Kategorienpalette) */
-:root{--c-kraft:#257de0;--c-hiit:#f47230;--c-stretch:#00b894;--c-foam:#f2a600;--c-ref:#ee7fac}
-@media (prefers-color-scheme:dark){:root{--c-kraft:#338ced;--c-hiit:#e76624;--c-stretch:#00a888;--c-foam:#d28e05;--c-ref:#e24d8b}}
+:root{--c-kraft:#257de0;--c-hiit:#f47230;--c-stretch:#00b894;--c-foam:#f2a600;--c-ref:#ee7fac;--c-yoga:#8e5bd9}
+@media (prefers-color-scheme:dark){:root{--c-kraft:#338ced;--c-hiit:#e76624;--c-stretch:#00a888;--c-foam:#d28e05;--c-ref:#e24d8b;--c-yoga:#a074e6}}
 .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
 .kpi b{display:block;font-size:1.5rem;line-height:1.2}.kpi span{font-size:.78rem;color:var(--muted)}

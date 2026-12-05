@@ -11,13 +11,14 @@ App.Stats = (function () {
     { id: 'hiit', label: 'HIIT', icon: '🔥' },
     { id: 'stretch', label: 'Dehnen', icon: '🧘' },
     { id: 'foam', label: 'Faszien', icon: '🧽' },
-    { id: 'ref', label: 'Referenz', icon: '📋' }
+    { id: 'ref', label: 'Referenz', icon: '📋' },
+    { id: 'yoga', label: 'Yoga', icon: '🪷' }
   ];
   const kindById = id => KINDS.filter(k => k.id === id)[0] || KINDS[0];
 
   function kindOf(s) {
     if (s.programType === 'reference') return 'ref';
-    if (s.kind === 'stretch' || s.kind === 'foam') return s.kind;
+    if (s.kind === 'stretch' || s.kind === 'foam' || s.kind === 'yoga') return s.kind;
     const a = s.areaIds || [];
     return a.length && a.every(x => x === 'hiit') ? 'hiit' : 'kraft';
   }
@@ -38,7 +39,18 @@ App.Stats = (function () {
   const dayKey = d => { d = new Date(d); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
   /** Montag 0:00 der Woche (lokal). */
   function weekStart(d) { d = new Date(d); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }
-  const mins = s => (s.durationSec || 0) / 60;
+  const mins = s => (s.durationSec || s.secs || 0) / 60;   // Yoga-Einheiten speichern die Dauer als secs
+
+  /** Yoga-Einheiten aus dem lokalen Speicher der Yoga-App (gleicher Browser-Ursprung, gleiches Profil).
+      Sie sind nur vorhanden, wenn die Yoga-App auf diesem Gerät benutzt bzw. synchronisiert wurde. */
+  function yogaSessions() {
+    try {
+      const slug = App.Profile.slug(), s = JSON.parse(localStorage.getItem('yoga-state-v1' + (slug ? '-p-' + slug : '')));
+      return s && Array.isArray(s.sessions) ? s.sessions.filter(x => x && x.kind === 'yoga' && x.date) : [];
+    } catch (e) { return []; }
+  }
+  /** Training und Yoga zusammen, nach Datum sortiert. */
+  const combined = training => (training || []).concat(yogaSessions()).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
 
   /** Sessions je Tag: { 'JJJJ-MM-TT': [session, ...] } */
   function byDay(sessions) {
@@ -80,5 +92,5 @@ App.Stats = (function () {
     };
   }
   return { KINDS: KINDS, kindById: kindById, kindOf: kindOf, doneIds: doneIds, counts: counts, dayKey: dayKey, weekStart: weekStart,
-    byDay: byDay, weekly: weekly, streakWeeks: streakWeeks, summary: summary };
+    yogaSessions: yogaSessions, combined: combined, byDay: byDay, weekly: weekly, streakWeeks: streakWeeks, summary: summary };
 })();

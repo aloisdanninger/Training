@@ -281,6 +281,12 @@ App.SelfTest = (function () {
         wk.length === 12 && Math.round(wk[11].total) === 15 && ST.dayKey(new Date(2026, 0, 5)) === '2026-01-05' && ST.weekStart(new Date(2026, 10, 26)).getDay() === 1,
         JSON.stringify({ c: c, sm: sm, w: wk[11].total }));
     })();
+    (function () {   // Yoga-Einheiten fließen in die Statistik ein
+      const ST = App.Stats, now = new Date(2026, 10, 26, 12).getTime(), d = n => new Date(now - n * 864e5).toISOString();
+      check('Statistik: Yoga-Einheit (Dauer in secs) wird als eigene Art mitgezählt',
+        ST.kindOf({ kind: 'yoga', date: d(0), secs: 600 }) === 'yoga' && ST.summary([{ kind: 'yoga', date: d(1), secs: 600, completed: true }], now).min30 === 10 &&
+        ST.KINDS.some(k => k.id === 'yoga') && ST.combined([{ date: d(1) }]).length >= 1);
+    })();
     check('Profil Lois = Standarddaten, Elke eigene', App.Profile.slugOf('Elke') === 'elke' && App.Profile.slugOf('Lois') === 'lois');
 
     // 5a. Schwierigkeitsstufen: je Übung gewinnt der jüngere Eintrag

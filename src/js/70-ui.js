@@ -43,7 +43,7 @@ App.UI = (function () {
   const hm = d => { d = new Date(d); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); };
   const dm = d => { d = new Date(d); return d.getDate() + '.' + (d.getMonth() + 1) + '.'; };
   function renderStats() {
-    const ST = App.Stats, H = S.history(), sm = ST.summary(H), days = ST.byDay(H);
+    const ST = App.Stats, H = ST.combined(S.history()), sm = ST.summary(H), days = ST.byDay(H);
     // Kennzahlen
     $('kpis').innerHTML = [[sm.total, 'Einheiten gesamt'], [sm.last7, 'letzte 7 Tage'], [sm.last30, 'letzte 30 Tage'],
       [sm.min30, 'Minuten (30 Tage)'], [sm.streak, sm.streak === 1 ? 'Woche in Folge' : 'Wochen in Folge'], [String(sm.avgWeek).replace('.', ','), 'Ø Einheiten/Woche (8 Wo.)']]
@@ -69,10 +69,10 @@ App.UI = (function () {
     if (!sel) cd.innerHTML = '<p class="muted small">Tag antippen, um die Trainings anzuzeigen.</p>';
     else if (!sel.length) cd.innerHTML = '<p class="muted small">' + fmtDate(calSel) + ': kein Training.</p>';
     else cd.innerHTML = '<b>' + fmtDate(sel[0].date) + '</b><ul>' + sel.map(function (s) {
-      const k = ST.kindById(ST.kindOf(s)), done = ST.doneIds(s);
+      const k = ST.kindById(ST.kindOf(s)), done = ST.doneIds(s), yoga = k.id === 'yoga';
       return '<li><i class="dot" style="display:inline-block;background:' + kindColor(k.id) + '"></i> <b>' + hm(s.date) + ' · ' + k.icon + ' ' + k.label + '</b> · ' +
-        Math.round((s.durationSec || 0) / 60) + ' Min. · ' + done.length + '/' + (s.exerciseIds || []).length + ' Übungen' + (s.completed ? '' : ' (abgebrochen)') +
-        '<small>' + esc(done.map(id => D.byId[id] ? D.byId[id].name : id).join(', ')) + '</small></li>';
+        Math.round((s.durationSec || s.secs || 0) / 60) + ' Min. · ' + (yoga ? esc(s.name || 'Yoga') : done.length + '/' + (s.exerciseIds || []).length + ' Übungen') + (s.completed ? '' : ' (abgebrochen)') +
+        (yoga ? '' : '<small>' + esc(done.map(id => D.byId[id] ? D.byId[id].name : id).join(', ')) + '</small>') + '</li>';
     }).join('') + '</ul>';
     // Minuten pro Woche (gestapelt nach Art)
     const wk = ST.weekly(H, 12), max = Math.max(30, ...wk.map(w => w.total)), wc = $('weekChart'); wc.textContent = '';
