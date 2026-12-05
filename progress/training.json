@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1796468417897,
+ "updatedAt": 1796468427474,
  "settings": {
   "areas": [
    "upper"
@@ -765,7 +765,8 @@
   "scapular_pushup": 5,
   "trizeps_kickback": 5,
   "enge_liegestuetz": 5,
-  "hammer_curl": 5
+  "hammer_curl": 5,
+  "band_reverse_fly": 1
  },
  "levels": {
   "liegestuetz": {
