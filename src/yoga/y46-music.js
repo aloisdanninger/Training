@@ -14,7 +14,7 @@ App.YMusic = (function () {
   const MODES = [['extern', 'Andere App'], ['ambient', 'Ambient'], ['tracks', 'Musikstücke'], ['off', 'Aus']];
   const DUCK = 0.3;
   let ctx = null, vol = null, duck = null, bus = null, rev = null, live = [], timers = [], duckT = 0, running = false;
-  let man = null, el = null, elSrc = null, ti = 0, stopT = 0;
+  let man = null, el = null, elSrc = null, ti = 0, stopT = 0, muted = false;   // muted: Musik für die laufende Einheit abgeschaltet (nicht gespeichert)
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const put = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) { /* ignorieren */ } };
 
@@ -115,6 +115,7 @@ App.YMusic = (function () {
   function start() {
     const m = mode();
     if (m !== 'ambient' && m !== 'tracks') return;
+    if (muted) return;   // während der Einheit abgeschaltet
     applySession();
     if (running) return;
     const c = context(); running = true; duck.gain.value = 1;
@@ -141,6 +142,9 @@ App.YMusic = (function () {
     MODES: MODES, mode: mode, volume: volume, start: start, stop: stop, pause: stop, resume: start, duck: lower,
     setMode: m => { const was = running; if (was) stop(); put(KM, m); applySession(); if (was && (m === 'ambient' || m === 'tracks')) setTimeout(start, 50); },
     setVolume: v => { put(KV, v); if (vol) vol.gain.value = volume() * 1.4; },
+    /** Musik der laufenden Einheit aus-/einschalten (Einstellung bleibt unverändert). */
+    muted: () => muted, setMuted: v => { muted = !!v; if (muted) stop(); },
+    inApp: () => { const m = mode(); return m === 'ambient' || m === 'tracks'; },
     playing: () => running, tracks: () => man ? man.tracks.length : 0, session: session
   };
 })();

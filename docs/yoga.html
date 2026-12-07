@@ -289,7 +289,7 @@ body.night .controls .btn{background:#0a0f1c}
     <button id="skipBtn" class="btn" aria-label="Nächste Haltung">⏭</button>
   </div>
   <div class="controls">
-    <button id="nightBtn" class="btn">🌙 Dunkel</button><button id="voiceBtn" class="btn">🔊 Stimme</button><button id="stopBtn" class="btn danger">Stopp</button>
+    <button id="nightBtn" class="btn">🌙 Dunkel</button><button id="voiceBtn" class="btn">🔊 Stimme</button><button id="musicBtn" class="btn" hidden>🎵 Musik an</button><button id="stopBtn" class="btn danger">Stopp</button>
   </div>
 </main>
 
@@ -628,6 +628,18 @@ App.Sync = (function () {
     }).then(j => { sha = j.content.sha; });
   }
 
+  /** Yoga-Einheiten dieses Profils aus der Cloud (progress/yoga-<profil>.json) lesen und lokal zwischenspeichern,
+      damit sie im Verlauf/Kalender erscheinen, auch wenn die Yoga-App auf diesem Gerät nie benutzt wurde. Nur lesen, nur in der Training-App. */
+  function pullYoga() {
+    if (/yoga/.test(G.path)) return Promise.resolve();
+    const u = 'https://api.github.com/repos/' + G.owner + '/' + G.repo + '/contents/' + App.Profile.remotePath().replace('training', 'yoga');
+    return fetch(u + '?ref=' + G.branch + '&t=' + Date.now(), { headers: headers(), cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(function (j) {
+      if (!j) return;
+      const o = JSON.parse(dec(j.content)), slug = App.Profile.slug();
+      if (o && Array.isArray(o.sessions)) localStorage.setItem('yoga-remote-v1' + (slug ? '-p-' + slug : ''), JSON.stringify(o.sessions.filter(x => x && x.kind === 'yoga' && x.date)));
+    }).catch(function () { /* Yoga-Daten sind optional */ });
+  }
+
   /** Holt den Remote-Stand, mergt, speichert lokal und schreibt bei Bedarf zurück. */
   function sync() {
     if (!token()) { set('Nicht verbunden (🔑 Token eingeben)', 'warn'); return Promise.resolve(); }
@@ -638,7 +650,7 @@ App.Sync = (function () {
       App.Store.replace(merged);
       const same = remote && JSON.stringify(remote.sessions) === JSON.stringify(merged.sessions) && remote.updatedAt === merged.updatedAt;
       return same ? null : put();
-    }).then(() => set('☁ Synchronisiert ' + new Date().toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' })))
+    }).then(pullYoga).then(() => set('☁ Synchronisiert ' + new Date().toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' })))
       .catch(function (e) {
         if (e.status === 409 || e.status === 422) { again = true; } else set('Sync-Fehler (' + (e.message || e) + ')', 'warn');
       })
@@ -2457,7 +2469,7 @@ App.YMusic = (function () {
   const MODES = [['extern', 'Andere App'], ['ambient', 'Ambient'], ['tracks', 'Musikstücke'], ['off', 'Aus']];
   const DUCK = 0.3;
   let ctx = null, vol = null, duck = null, bus = null, rev = null, live = [], timers = [], duckT = 0, running = false;
-  let man = null, el = null, elSrc = null, ti = 0, stopT = 0;
+  let man = null, el = null, elSrc = null, ti = 0, stopT = 0, muted = false;   // muted: Musik für die laufende Einheit abgeschaltet (nicht gespeichert)
   const get = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch (e) { return d; } };
   const put = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) { /* ignorieren */ } };
 
@@ -2558,6 +2570,7 @@ App.YMusic = (function () {
   function start() {
     const m = mode();
     if (m !== 'ambient' && m !== 'tracks') return;
+    if (muted) return;   // während der Einheit abgeschaltet
     applySession();
     if (running) return;
     const c = context(); running = true; duck.gain.value = 1;
@@ -2584,6 +2597,9 @@ App.YMusic = (function () {
     MODES: MODES, mode: mode, volume: volume, start: start, stop: stop, pause: stop, resume: start, duck: lower,
     setMode: m => { const was = running; if (was) stop(); put(KM, m); applySession(); if (was && (m === 'ambient' || m === 'tracks')) setTimeout(start, 50); },
     setVolume: v => { put(KV, v); if (vol) vol.gain.value = volume() * 1.4; },
+    /** Musik der laufenden Einheit aus-/einschalten (Einstellung bleibt unverändert). */
+    muted: () => muted, setMuted: v => { muted = !!v; if (muted) stop(); },
+    inApp: () => { const m = mode(); return m === 'ambient' || m === 'tracks'; },
     playing: () => running, tracks: () => man ? man.tracks.length : 0, session: session
   };
 })();
@@ -2946,7 +2962,7 @@ App.YUI = (function () {
     App.YVoice.preload([].concat.apply([], flow.blocks.map(b => b.cues.map(c => c.text))));
     if (Sp.isOn() && ro.guide !== 'still') Sp.unlock(primed || routine.name);
     App.Audio.setEnabled(S.sound()); App.Audio.unlock(); App.Audio.setVolume(1);
-    App.YMusic.stop(); App.YMusic.start();   // Hintergrundmusik in der App (nur bei Modus Ambient/Musikstücke)
+    App.YMusic.setMuted(false); App.YMusic.stop(); App.YMusic.start(); musicBtn();   // Hintergrundmusik in der App (nur bei Modus Ambient/Musikstücke)
     player = App.YAnim.createPlayer($('fig'), routine.steps.map(s => s.p));
     rec = { id: 'y' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: new Date().toISOString(), kind: 'yoga', routine: routine.id, name: routine.name, completed: false, secs: 0 };
     show('train'); requestWake(); runFrom(0); $('pauseBtn').textContent = 'Pause';
@@ -3015,6 +3031,9 @@ App.YUI = (function () {
     runFrom(dir < 0 && b.step >= 0 && timer.state().elapsed > 6 && b.kind === 'hold' ? stepStart(b.step) : n >= flow.steps.length ? flow.blocks.length - 1 : stepStart(Math.max(0, n)));
   }
 
+  /** Knopf „Musik“ während der Einheit: nur sichtbar, wenn die Musik in der App läuft (Ambient/Musikstücke). */
+  function musicBtn() { const M = App.YMusic, b = $('musicBtn'); b.hidden = !M.inApp(); b.textContent = M.muted() ? '🔇 Musik aus' : '🎵 Musik an'; }
+
   /* ---------------- Start der App ---------------- */
   function init() {
     D.POSES.forEach(p => { /* Daten sind beim Laden aufgelöst */ });
@@ -3025,7 +3044,12 @@ App.YUI = (function () {
     $('stopBtn').onclick = stop;
     $('nightBtn').onclick = () => { const on = document.body.classList.toggle('night'); $('nightBtn').textContent = on ? '☀ Hell' : '🌙 Dunkel'; };
     $('voiceBtn').onclick = () => { Sp.setOn(!Sp.isOn()); $('voiceBtn').textContent = Sp.isOn() ? '🔊 Stimme' : '🔇 Stimme'; };
-    $('dHome').onclick = () => { show('home'); renderHome(); setTab(routine && routine.practice ? 'lernen' : 'ueben'); };
+    $('musicBtn').onclick = () => {
+      const M = App.YMusic; M.setMuted(!M.muted());
+      if (!M.muted() && timer.isRunning()) { App.Audio.unlock(); M.start(); }
+      musicBtn();
+    };
+    $('dHome').onclick =() => { show('home'); renderHome(); setTab(routine && routine.practice ? 'lernen' : 'ueben'); };
     $('ovClose').onclick = closePose;
     $('overlay').onclick = e => { if (e.target === $('overlay')) closePose(); };
     $('speechOn').onchange = e => Sp.setOn(e.target.checked);

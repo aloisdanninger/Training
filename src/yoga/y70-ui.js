@@ -240,7 +240,7 @@ App.YUI = (function () {
     App.YVoice.preload([].concat.apply([], flow.blocks.map(b => b.cues.map(c => c.text))));
     if (Sp.isOn() && ro.guide !== 'still') Sp.unlock(primed || routine.name);
     App.Audio.setEnabled(S.sound()); App.Audio.unlock(); App.Audio.setVolume(1);
-    App.YMusic.stop(); App.YMusic.start();   // Hintergrundmusik in der App (nur bei Modus Ambient/Musikstücke)
+    App.YMusic.setMuted(false); App.YMusic.stop(); App.YMusic.start(); musicBtn();   // Hintergrundmusik in der App (nur bei Modus Ambient/Musikstücke)
     player = App.YAnim.createPlayer($('fig'), routine.steps.map(s => s.p));
     rec = { id: 'y' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: new Date().toISOString(), kind: 'yoga', routine: routine.id, name: routine.name, completed: false, secs: 0 };
     show('train'); requestWake(); runFrom(0); $('pauseBtn').textContent = 'Pause';
@@ -309,6 +309,9 @@ App.YUI = (function () {
     runFrom(dir < 0 && b.step >= 0 && timer.state().elapsed > 6 && b.kind === 'hold' ? stepStart(b.step) : n >= flow.steps.length ? flow.blocks.length - 1 : stepStart(Math.max(0, n)));
   }
 
+  /** Knopf „Musik“ während der Einheit: nur sichtbar, wenn die Musik in der App läuft (Ambient/Musikstücke). */
+  function musicBtn() { const M = App.YMusic, b = $('musicBtn'); b.hidden = !M.inApp(); b.textContent = M.muted() ? '🔇 Musik aus' : '🎵 Musik an'; }
+
   /* ---------------- Start der App ---------------- */
   function init() {
     D.POSES.forEach(p => { /* Daten sind beim Laden aufgelöst */ });
@@ -319,7 +322,12 @@ App.YUI = (function () {
     $('stopBtn').onclick = stop;
     $('nightBtn').onclick = () => { const on = document.body.classList.toggle('night'); $('nightBtn').textContent = on ? '☀ Hell' : '🌙 Dunkel'; };
     $('voiceBtn').onclick = () => { Sp.setOn(!Sp.isOn()); $('voiceBtn').textContent = Sp.isOn() ? '🔊 Stimme' : '🔇 Stimme'; };
-    $('dHome').onclick = () => { show('home'); renderHome(); setTab(routine && routine.practice ? 'lernen' : 'ueben'); };
+    $('musicBtn').onclick = () => {
+      const M = App.YMusic; M.setMuted(!M.muted());
+      if (!M.muted() && timer.isRunning()) { App.Audio.unlock(); M.start(); }
+      musicBtn();
+    };
+    $('dHome').onclick =() => { show('home'); renderHome(); setTab(routine && routine.practice ? 'lernen' : 'ueben'); };
     $('ovClose').onclick = closePose;
     $('overlay').onclick = e => { if (e.target === $('overlay')) closePose(); };
     $('speechOn').onchange = e => Sp.setOn(e.target.checked);
