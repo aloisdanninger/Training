@@ -120,10 +120,38 @@ App.YMusic = (function () {
     if (running) return;
     const c = context(); running = true; duck.gain.value = 1;
     if (m === 'ambient') startAmbient(c); else { if (man && man.tracks.length && ti === 0) ti = Math.floor(Math.random() * man.tracks.length); playTrack(c); }
+    watch();
+  }
+
+  /* Wächter: Eine Ansage (Gerätestimme) kann auf iPhone/iPad den Audiokontext unterbrechen ('interrupted'/'suspended')
+     oder das Musikstück anhalten, ohne dass die Musik von selbst wieder anläuft. Solange die Musik laufen soll,
+     wird sie deshalb jede Sekunde geprüft und wieder aufgenommen; bleibt der Kontext stumm, wird er neu aufgebaut. */
+  let wd = 0, stuck = 0;
+  function revive() {
+    if (!running || !ctx) return;
+    if (ctx.state !== 'running') {
+      applySession();
+      try { ctx.resume(); } catch (e) { /* ignorieren */ }
+      if (++stuck >= 4) { stuck = 0; rebuild(); return; }
+    } else stuck = 0;
+    if (mode() === 'tracks' && el && el.paused && !el.ended && el.src) el.play().catch(() => {});
+  }
+  function watch() {
+    clearInterval(wd); wd = setInterval(revive, 1000); stuck = 0;
+    if (ctx) ctx.onstatechange = () => { if (running && ctx && ctx.state !== 'running') setTimeout(revive, 200); };
+  }
+  /** Kontext verworfen und die Musik neu begonnen (Notlösung, wenn der Kontext nach einer Unterbrechung stumm bleibt). */
+  function rebuild() {
+    const c = ctx, o = live; running = false; clearInterval(wd);
+    timers.forEach(clearTimeout); timers = []; live = []; bus = null; ctx = null; elSrc = null;
+    o.forEach(n => { try { n.stop(); } catch (e) { /* ignorieren */ } });
+    if (el) { try { el.pause(); el.removeAttribute('src'); el.load(); } catch (e) { /* ignorieren */ } }
+    try { if (c) { c.onstatechange = null; c.close(); } } catch (e) { /* ignorieren */ }
+    start();
   }
   /** Ausblenden und alles abbauen. */
   function stop() {
-    if (!running) return; running = false;
+    if (!running) return; running = false; clearInterval(wd);
     timers.forEach(clearTimeout); timers = [];
     const c = ctx, b = bus, o = live; live = []; bus = null;
     try { if (b) { b.gain.cancelScheduledValues(c.currentTime); b.gain.setValueAtTime(b.gain.value, c.currentTime); b.gain.linearRampToValueAtTime(0, c.currentTime + 1.5); } } catch (e) { /* ignorieren */ }
