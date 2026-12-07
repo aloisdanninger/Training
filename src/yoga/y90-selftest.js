@@ -43,6 +43,11 @@ App.YSelfTest = (function () {
         if (Math.abs(t / u - Math.round(t / u)) > 0.01) offBeat.push(r.id + '@' + br + 's#' + b.step); t += b.duration; });
     }));
     check('Atemtakt: alle Abschnitte beginnen im Takt (Anzeige läuft durch)', !offBeat.length, offBeat.slice(0, 5).join());
+    /* Katze/Kuh ist eine gemeinsame Übung: je Folge nur eine Ansage (kein Ansagen bei jedem Wechsel) */
+    const ccBad = [];
+    D.ROUTINES.forEach(r => { if (!r.steps.some(s => s.p === 'kuh')) return;
+      ['voll', 'kurz'].forEach(g => { const fl = App.YFlow.build(r, { guide: g }), n = fl.blocks.filter(b => fl.steps[b.step] && /^(kuh|katze)$/.test(fl.steps[b.step].p) && b.cues.length).length; if (n !== 1) ccBad.push(r.id + '/' + g + ':' + n); }); });
+    check('Katze/Kuh wird nur einmal angesagt', !ccBad.length, ccBad.join());
     /* Hintergrundmusik: Modi, Ambient startet/stoppt ohne Fehler, Sitzungstyp passt zum Modus */
     let musicOk = true, musicMsg = ''; const M = App.YMusic, m0 = M.mode(), s0 = App.Config.audioSession;
     try {

@@ -7,8 +7,9 @@
    ========================================================================== */
 App.YData.ROUTINES = (function () {
   /* Fließende Bewegung: ein voller Atemzug je Haltung, damit die Ansage ausgesprochen wird (sie wird beim Wechsel abgeschnitten) und der Wechsel nicht hetzt */
-  const flow = (p, say) => ({ p: p, b: 0, m: 1, say: say });
-  const catcow = n => { const a = []; for (let i = 0; i < n; i++) { a.push(flow('kuh', i === 0 ? 'Einatmen: Kuh. Der Bauch sinkt, die Brust öffnet sich.' : 'Einatmen: Kuh.')); a.push(flow('katze', i === 0 ? 'Ausatmen: Katze. Der Rücken rundet sich.' : 'Ausatmen: Katze.')); } return a; };
+  const flow = (p, say) => say ? { p: p, b: 0, m: 1, say: say, sayShort: 'Katze und Kuh.' } : { p: p, b: 0, m: 1, mute: true };
+  /* Katze/Kuh ist eine gemeinsame Übung: nur einmal am Anfang ansagen, die Wechsel folgen dem Atem ohne weitere Ansage */
+  const catcow = n => { const a = []; for (let i = 0; i < n; i++) { a.push(flow('kuh', i === 0 ? 'Katze und Kuh im Wechsel. Mit dem Einatmen sinkt der Bauch und die Brust öffnet sich, mit dem Ausatmen rundet sich der Rücken. Folge einfach deinem Atem.' : '')); a.push(flow('katze', '')); } return a; };
 
   return [
     { id: 'morgen', name: 'Morgen – Guter Start', icon: '🌅', kind: 'morgen', minutes: '≈ 10 Min.', level: 'sanft, ohne Schwitzen',

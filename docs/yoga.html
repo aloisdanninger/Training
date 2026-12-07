@@ -1592,8 +1592,9 @@ App.YData = (function () {
    ========================================================================== */
 App.YData.ROUTINES = (function () {
   /* Fließende Bewegung: ein voller Atemzug je Haltung, damit die Ansage ausgesprochen wird (sie wird beim Wechsel abgeschnitten) und der Wechsel nicht hetzt */
-  const flow = (p, say) => ({ p: p, b: 0, m: 1, say: say });
-  const catcow = n => { const a = []; for (let i = 0; i < n; i++) { a.push(flow('kuh', i === 0 ? 'Einatmen: Kuh. Der Bauch sinkt, die Brust öffnet sich.' : 'Einatmen: Kuh.')); a.push(flow('katze', i === 0 ? 'Ausatmen: Katze. Der Rücken rundet sich.' : 'Ausatmen: Katze.')); } return a; };
+  const flow = (p, say) => say ? { p: p, b: 0, m: 1, say: say, sayShort: 'Katze und Kuh.' } : { p: p, b: 0, m: 1, mute: true };
+  /* Katze/Kuh ist eine gemeinsame Übung: nur einmal am Anfang ansagen, die Wechsel folgen dem Atem ohne weitere Ansage */
+  const catcow = n => { const a = []; for (let i = 0; i < n; i++) { a.push(flow('kuh', i === 0 ? 'Katze und Kuh im Wechsel. Mit dem Einatmen sinkt der Bauch und die Brust öffnet sich, mit dem Ausatmen rundet sich der Rücken. Folge einfach deinem Atem.' : '')); a.push(flow('katze', '')); } return a; };
 
   return [
     { id: 'morgen', name: 'Morgen – Guter Start', icon: '🌅', kind: 'morgen', minutes: '≈ 10 Min.', level: 'sanft, ohne Schwitzen',
@@ -1710,7 +1711,8 @@ App.YData.ROUTINES = (function () {
       ]) };
 
   /* ---------------- Hatha: langsam, längeres Halten ---------------- */
-  const catcow = n => { const a = []; for (let i = 0; i < n; i++) { a.push({ p: 'kuh', b: 0, m: 1, say: i ? 'Einatmen: Kuh.' : 'Einatmen: Kuh. Der Bauch sinkt, die Brust öffnet sich.' }); a.push({ p: 'katze', b: 0, m: 1, say: i ? 'Ausatmen: Katze.' : 'Ausatmen: Katze. Der Rücken rundet sich.' }); } return a; };
+  /* Katze/Kuh ist eine gemeinsame Übung: nur einmal ansagen, die Wechsel folgen dem Atem (mute = keine eigene Ansage) */
+  const catcow = n => { const a = []; for (let i = 0; i < n; i++) { a.push(i ? { p: 'kuh', b: 0, m: 1, mute: true } : { p: 'kuh', b: 0, m: 1, sayShort: 'Katze und Kuh.', say: 'Katze und Kuh im Wechsel. Mit dem Einatmen sinkt der Bauch und die Brust öffnet sich, mit dem Ausatmen rundet sich der Rücken.' }); a.push({ p: 'katze', b: 0, m: 1, mute: true }); } return a; };
   const HATHA = { id: 'hatha', name: 'Hatha – Ruhig und klar', icon: '🪷', kind: 'hatha', level: 'langsam, ausgewogen', range: [14, 24],
     desc: 'Klassische Haltungen in Ruhe gehalten: Ankommen im Sitz, Vierfüßler, Hund, Krieger II, Dreieck, Baum, Kobra und Heuschrecke, Vorbeuge, Drehsitz und Entspannung.',
     intro: 'Willkommen zur Hatha-Einheit. Wir nehmen uns Zeit für jede Haltung und halten sie mit ruhigem Atem. Setz dich bequem auf die Matte.',
@@ -2328,6 +2330,8 @@ App.Speech = (function () {
     cancel: () => { clearTimeout(timer); if (App.YVoice) App.YVoice.stop(); try { if (ss && (ss.speaking || ss.pending)) ss.cancel(); } catch (e) { /* ignorieren */ } },
     pause: () => { clearTimeout(timer); if (App.YVoice) App.YVoice.stop(); try { if (ss && (ss.speaking || ss.pending)) ss.cancel(); } catch (e) { /* ignorieren */ } },  // iOS: pause() hängt oft -> abbrechen
     recorded: () => !!rec(),
+    /** Es wird gerade gesprochen (oder steht an) – dann darf die Musik den Audiokanal nicht zurückholen. */
+    busy: () => { try { return !!(ss && (ss.speaking || ss.pending)) || !!(App.YVoice && App.YVoice.busy()); } catch (e) { return false; } },
     resume: () => { try { if (ss && ss.paused) ss.resume(); } catch (e) { /* ignorieren */ } },
     isOn: () => on, setOn: v => { on = !!v; put(KE, on ? '1' : '0'); if (!on) try { ss.cancel(); } catch (e) { /* ignorieren */ } },
     rate: () => parseFloat(get(KR, '0.85')) || 0.85, setRate: v => put(KR, v),
@@ -2582,8 +2586,13 @@ App.YMusic = (function () {
      oder das Musikstück anhalten, ohne dass die Musik von selbst wieder anläuft. Solange die Musik laufen soll,
      wird sie deshalb jede Sekunde geprüft und wieder aufgenommen; bleibt der Kontext stumm, wird er neu aufgebaut. */
   let wd = 0, stuck = 0;
+  let spokeAt = 0;
   function revive() {
     if (!running || !ctx) return;
+    /* Nie während einer Ansage und kurz danach: Den Audiokanal zurückzuholen würde die letzten Silben abschneiden.
+       Erst wenn der Satz ganz zu Ende gesprochen ist, kommt die Musik wieder. */
+    if (App.Speech && App.Speech.busy()) { spokeAt = Date.now(); return; }
+    if (Date.now() - spokeAt < 500) return;
     if (ctx.state !== 'running') {
       applySession();
       try { ctx.resume(); } catch (e) { /* ignorieren */ }
@@ -2618,7 +2627,13 @@ App.YMusic = (function () {
     if (!running || !ctx) return;
     clearTimeout(duckT);
     duck.gain.cancelScheduledValues(ctx.currentTime); duck.gain.setTargetAtTime(DUCK, ctx.currentTime, 0.25);
-    duckT = setTimeout(() => { if (ctx && duck) { duck.gain.cancelScheduledValues(ctx.currentTime); duck.gain.setTargetAtTime(1, ctx.currentTime, 0.9); } }, Math.max(1, s) * 1000);
+    /* wieder lauter erst, wenn wirklich zu Ende gesprochen ist (die Schätzung der Sprechdauer kann zu kurz sein) */
+    const release = () => {
+      if (!ctx || !duck) return;
+      if (App.Speech && App.Speech.busy()) { duckT = setTimeout(release, 300); return; }
+      duck.gain.cancelScheduledValues(ctx.currentTime); duck.gain.setTargetAtTime(1, ctx.currentTime, 0.9);
+    };
+    duckT = setTimeout(release, Math.max(1, s) * 1000);
   }
 
   return {
@@ -2640,7 +2655,7 @@ App.YMusic = (function () {
    opt: { factor, breath (s je Atemzug), move (s Übergang), guide: 'voll'|'kurz'|'still', knee, wrist,
           watch (Hinweise zu häufigen Fehlern ansagen), keepAll (nichts weglassen – nur für die Liste der Aufnahmen) }
    Block: { duration, motion(t)->{from,to,k}, kind:'intro'|'move'|'hold'|'outro', step, cues:[{t, text, low, cut}] }
-   Schritt-Felder zusätzlich: fixed (Atemzüge nicht mit der Länge skalieren), ms (Mindestdauer des Übergangs in s,
+   Schritt-Felder zusätzlich: mute (keine eigene Ansage), sayShort (Ansage in der kurzen Anleitung), fixed (Atemzüge nicht mit der Länge skalieren), ms (Mindestdauer des Übergangs in s,
    damit die Ansage ausgesprochen ist, bevor die nächste Haltung beginnt), tips (ersetzt die Hinweise der Haltung),
    free (eigener Atemrhythmus, z. B. Atemübungen: keine Atemwörter, kein Herunterzählen, nur die tips des Schritts).
    Wichtige Hinweise werden zeitlich so gelegt, dass sie sich nicht überschneiden (geschätzte Sprechdauer).
@@ -2687,7 +2702,7 @@ App.YFlow = (function () {
     blocks.push({ kind: 'intro', step: -1, duration: quiet ? 3 : Math.max(12, speechSecs(routine.intro) + 1.5), motion: still(first), cues: quiet ? [] : [{ t: 0.3, text: routine.intro }] });
     let prev = first;
     st.forEach((s, i) => {
-      const P = pose(s.p), spoken = quiet ? '' : full ? (s.say || P.say) : P.de + (s.side ? ', ' + s.side : '') + '.';
+      const P = pose(s.p), spoken = quiet || s.mute ? '' : full ? (s.say || P.say) : s.sayShort || P.de + (s.side ? ', ' + s.side : '') + '.';   // mute: gehört zur vorigen Ansage (z. B. Katze/Kuh im Wechsel)
       let mv = s.b === 0 ? opt.breath * (s.m || 0.5) : (prev === s.p ? 0 : (s.m ? s.m * opt.breath : opt.move));
       if (mv > 0 && s.ms && spoken && full) mv = Math.max(mv, s.ms);
       let carry = 0;   // Sprechzeit, die vom Übergang in das Halten hineinreicht
@@ -2990,7 +3005,7 @@ App.YUI = (function () {
     App.YVoice.preload([].concat.apply([], flow.blocks.map(b => b.cues.map(c => c.text))));
     if (Sp.isOn() && ro.guide !== 'still') Sp.unlock(primed || routine.name);
     App.Audio.setEnabled(S.sound()); App.Audio.unlock(); App.Audio.setVolume(1);
-    App.YMusic.setMuted(false); App.YMusic.stop(); App.YMusic.start(); musicBtn();   // Hintergrundmusik in der App (nur bei Modus Ambient/Musikstücke)
+    App.YMusic.setMuted(false); App.YMusic.stop(); App.YMusic.start(); musicBtn(); voiceBtn();   // Hintergrundmusik in der App (nur bei Modus Ambient/Musikstücke)
     player = App.YAnim.createPlayer($('fig'), routine.steps.map(s => s.p));
     rec = { id: 'y' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: new Date().toISOString(), kind: 'yoga', routine: routine.id, name: routine.name, completed: false, secs: 0 };
     show('train'); requestWake(); runFrom(0); $('pauseBtn').textContent = 'Pause';
@@ -3006,8 +3021,8 @@ App.YUI = (function () {
   const curBlock = () => flow.blocks[base + (timer ? timer.state().index : 0)];
   function blockStart(b) {
     fired = 0;
-    if (b.kind === 'intro' || (b.kind !== 'outro' && b.step === 0 && b.kind !== 'move')) App.Audio.play('double');
-    if (b.kind === 'outro') App.Audio.play('finish');
+    if (!resumed && (b.kind === 'intro' || (b.kind !== 'outro' && b.step === 0 && b.kind !== 'move'))) App.Audio.play('double');
+    if (!resumed && b.kind === 'outro') App.Audio.play('finish');
     renderStep(b);
   }
   function renderStep(b) {
@@ -3059,6 +3074,28 @@ App.YUI = (function () {
     runFrom(dir < 0 && b.step >= 0 && timer.state().elapsed > 6 && b.kind === 'hold' ? stepStart(b.step) : n >= flow.steps.length ? flow.blocks.length - 1 : stepStart(Math.max(0, n)));
   }
 
+  /** Knopf „Stimme“: zeigt die Sprachanleitung der laufenden Einheit (Voll → Kurz → Still → Voll …). */
+  const GUIDE_ICON = { voll: '🔊', kurz: '🔉', still: '🔇' };
+  function voiceBtn() { const g = GUIDES.filter(x => x[0] === ro.guide)[0] || GUIDES[0]; $('voiceBtn').textContent = GUIDE_ICON[g[0]] + ' ' + g[1]; }
+  /** Sprachanleitung während der Einheit wechseln (gilt nur für diese Einheit; die Einstellung bleibt). Der Ablauf wird mit der
+      neuen Anleitung neu aufgebaut und an derselben Stelle der aktuellen Haltung fortgesetzt, ohne Gong und ohne die Ansagen zu wiederholen. */
+  function setGuide(g) {
+    if (!flow || !timer) return;
+    const was = timer.isRunning(), cb = curBlock(), e = timer.state().elapsed;
+    Sp.cancel(); ro = Object.assign({}, ro, { guide: g }); voiceBtn();
+    flow = App.YFlow.build(routine, ro);
+    let j = flow.blocks.findIndex(b => b.step === cb.step && b.kind === cb.kind); if (j < 0) j = stepStart(Math.max(0, cb.step));
+    App.YVoice.preload([].concat.apply([], flow.blocks.map(b => b.cues.map(c => c.text))));
+    timer.stop(); base = j; fired = 0; resumed = true;
+    timer = App.Timer(flow.blocks.slice(j), { onTick: tick, onBlockStart: blockStart, onFinish: finish });
+    timer.start();
+    resumed = false; fired = flow.blocks[j].cues.filter(c => c.t <= e).length;   // bereits Gesprochenes nicht wiederholen
+    timer.advance(e);
+    if (!was) { timer.pause(); }
+    if (g !== 'still' && Sp.isOn()) Sp.unlock(g === 'voll' ? 'Ausführliche Anleitung' : 'Kurze Anleitung');
+  }
+  let resumed = false;
+
   /** Knopf „Musik“ während der Einheit: nur sichtbar, wenn die Musik in der App läuft (Ambient/Musikstücke). */
   function musicBtn() { const M = App.YMusic, b = $('musicBtn'); b.hidden = !M.inApp(); b.textContent = M.muted() ? '🔇 Musik aus' : '🎵 Musik an'; }
 
@@ -3071,7 +3108,7 @@ App.YUI = (function () {
     $('skipBtn').onclick = () => jump(1); $('backBtn').onclick = () => jump(-1);
     $('stopBtn').onclick = stop;
     $('nightBtn').onclick = () => { const on = document.body.classList.toggle('night'); $('nightBtn').textContent = on ? '☀ Hell' : '🌙 Dunkel'; };
-    $('voiceBtn').onclick = () => { Sp.setOn(!Sp.isOn()); $('voiceBtn').textContent = Sp.isOn() ? '🔊 Stimme' : '🔇 Stimme'; };
+    $('voiceBtn').onclick = () => { const i = GUIDES.findIndex(g => g[0] === ro.guide); setGuide(GUIDES[(i + 1) % GUIDES.length][0]); };
     $('musicBtn').onclick = () => {
       const M = App.YMusic; M.setMuted(!M.muted());
       if (!M.muted() && timer.isRunning()) { App.Audio.unlock(); M.start(); }
@@ -3164,6 +3201,11 @@ App.YSelfTest = (function () {
         if (Math.abs(t / u - Math.round(t / u)) > 0.01) offBeat.push(r.id + '@' + br + 's#' + b.step); t += b.duration; });
     }));
     check('Atemtakt: alle Abschnitte beginnen im Takt (Anzeige läuft durch)', !offBeat.length, offBeat.slice(0, 5).join());
+    /* Katze/Kuh ist eine gemeinsame Übung: je Folge nur eine Ansage (kein Ansagen bei jedem Wechsel) */
+    const ccBad = [];
+    D.ROUTINES.forEach(r => { if (!r.steps.some(s => s.p === 'kuh')) return;
+      ['voll', 'kurz'].forEach(g => { const fl = App.YFlow.build(r, { guide: g }), n = fl.blocks.filter(b => fl.steps[b.step] && /^(kuh|katze)$/.test(fl.steps[b.step].p) && b.cues.length).length; if (n !== 1) ccBad.push(r.id + '/' + g + ':' + n); }); });
+    check('Katze/Kuh wird nur einmal angesagt', !ccBad.length, ccBad.join());
     /* Hintergrundmusik: Modi, Ambient startet/stoppt ohne Fehler, Sitzungstyp passt zum Modus */
     let musicOk = true, musicMsg = ''; const M = App.YMusic, m0 = M.mode(), s0 = App.Config.audioSession;
     try {

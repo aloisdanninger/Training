@@ -64,7 +64,8 @@
       ]) };
 
   /* ---------------- Hatha: langsam, längeres Halten ---------------- */
-  const catcow = n => { const a = []; for (let i = 0; i < n; i++) { a.push({ p: 'kuh', b: 0, m: 1, say: i ? 'Einatmen: Kuh.' : 'Einatmen: Kuh. Der Bauch sinkt, die Brust öffnet sich.' }); a.push({ p: 'katze', b: 0, m: 1, say: i ? 'Ausatmen: Katze.' : 'Ausatmen: Katze. Der Rücken rundet sich.' }); } return a; };
+  /* Katze/Kuh ist eine gemeinsame Übung: nur einmal ansagen, die Wechsel folgen dem Atem (mute = keine eigene Ansage) */
+  const catcow = n => { const a = []; for (let i = 0; i < n; i++) { a.push(i ? { p: 'kuh', b: 0, m: 1, mute: true } : { p: 'kuh', b: 0, m: 1, sayShort: 'Katze und Kuh.', say: 'Katze und Kuh im Wechsel. Mit dem Einatmen sinkt der Bauch und die Brust öffnet sich, mit dem Ausatmen rundet sich der Rücken.' }); a.push({ p: 'katze', b: 0, m: 1, mute: true }); } return a; };
   const HATHA = { id: 'hatha', name: 'Hatha – Ruhig und klar', icon: '🪷', kind: 'hatha', level: 'langsam, ausgewogen', range: [14, 24],
     desc: 'Klassische Haltungen in Ruhe gehalten: Ankommen im Sitz, Vierfüßler, Hund, Krieger II, Dreieck, Baum, Kobra und Heuschrecke, Vorbeuge, Drehsitz und Entspannung.',
     intro: 'Willkommen zur Hatha-Einheit. Wir nehmen uns Zeit für jede Haltung und halten sie mit ruhigem Atem. Setz dich bequem auf die Matte.',

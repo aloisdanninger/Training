@@ -240,7 +240,7 @@ App.YUI = (function () {
     App.YVoice.preload([].concat.apply([], flow.blocks.map(b => b.cues.map(c => c.text))));
     if (Sp.isOn() && ro.guide !== 'still') Sp.unlock(primed || routine.name);
     App.Audio.setEnabled(S.sound()); App.Audio.unlock(); App.Audio.setVolume(1);
-    App.YMusic.setMuted(false); App.YMusic.stop(); App.YMusic.start(); musicBtn();   // Hintergrundmusik in der App (nur bei Modus Ambient/Musikstücke)
+    App.YMusic.setMuted(false); App.YMusic.stop(); App.YMusic.start(); musicBtn(); voiceBtn();   // Hintergrundmusik in der App (nur bei Modus Ambient/Musikstücke)
     player = App.YAnim.createPlayer($('fig'), routine.steps.map(s => s.p));
     rec = { id: 'y' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: new Date().toISOString(), kind: 'yoga', routine: routine.id, name: routine.name, completed: false, secs: 0 };
     show('train'); requestWake(); runFrom(0); $('pauseBtn').textContent = 'Pause';
@@ -256,8 +256,8 @@ App.YUI = (function () {
   const curBlock = () => flow.blocks[base + (timer ? timer.state().index : 0)];
   function blockStart(b) {
     fired = 0;
-    if (b.kind === 'intro' || (b.kind !== 'outro' && b.step === 0 && b.kind !== 'move')) App.Audio.play('double');
-    if (b.kind === 'outro') App.Audio.play('finish');
+    if (!resumed && (b.kind === 'intro' || (b.kind !== 'outro' && b.step === 0 && b.kind !== 'move'))) App.Audio.play('double');
+    if (!resumed && b.kind === 'outro') App.Audio.play('finish');
     renderStep(b);
   }
   function renderStep(b) {
@@ -309,6 +309,28 @@ App.YUI = (function () {
     runFrom(dir < 0 && b.step >= 0 && timer.state().elapsed > 6 && b.kind === 'hold' ? stepStart(b.step) : n >= flow.steps.length ? flow.blocks.length - 1 : stepStart(Math.max(0, n)));
   }
 
+  /** Knopf „Stimme“: zeigt die Sprachanleitung der laufenden Einheit (Voll → Kurz → Still → Voll …). */
+  const GUIDE_ICON = { voll: '🔊', kurz: '🔉', still: '🔇' };
+  function voiceBtn() { const g = GUIDES.filter(x => x[0] === ro.guide)[0] || GUIDES[0]; $('voiceBtn').textContent = GUIDE_ICON[g[0]] + ' ' + g[1]; }
+  /** Sprachanleitung während der Einheit wechseln (gilt nur für diese Einheit; die Einstellung bleibt). Der Ablauf wird mit der
+      neuen Anleitung neu aufgebaut und an derselben Stelle der aktuellen Haltung fortgesetzt, ohne Gong und ohne die Ansagen zu wiederholen. */
+  function setGuide(g) {
+    if (!flow || !timer) return;
+    const was = timer.isRunning(), cb = curBlock(), e = timer.state().elapsed;
+    Sp.cancel(); ro = Object.assign({}, ro, { guide: g }); voiceBtn();
+    flow = App.YFlow.build(routine, ro);
+    let j = flow.blocks.findIndex(b => b.step === cb.step && b.kind === cb.kind); if (j < 0) j = stepStart(Math.max(0, cb.step));
+    App.YVoice.preload([].concat.apply([], flow.blocks.map(b => b.cues.map(c => c.text))));
+    timer.stop(); base = j; fired = 0; resumed = true;
+    timer = App.Timer(flow.blocks.slice(j), { onTick: tick, onBlockStart: blockStart, onFinish: finish });
+    timer.start();
+    resumed = false; fired = flow.blocks[j].cues.filter(c => c.t <= e).length;   // bereits Gesprochenes nicht wiederholen
+    timer.advance(e);
+    if (!was) { timer.pause(); }
+    if (g !== 'still' && Sp.isOn()) Sp.unlock(g === 'voll' ? 'Ausführliche Anleitung' : 'Kurze Anleitung');
+  }
+  let resumed = false;
+
   /** Knopf „Musik“ während der Einheit: nur sichtbar, wenn die Musik in der App läuft (Ambient/Musikstücke). */
   function musicBtn() { const M = App.YMusic, b = $('musicBtn'); b.hidden = !M.inApp(); b.textContent = M.muted() ? '🔇 Musik aus' : '🎵 Musik an'; }
 
@@ -321,7 +343,7 @@ App.YUI = (function () {
     $('skipBtn').onclick = () => jump(1); $('backBtn').onclick = () => jump(-1);
     $('stopBtn').onclick = stop;
     $('nightBtn').onclick = () => { const on = document.body.classList.toggle('night'); $('nightBtn').textContent = on ? '☀ Hell' : '🌙 Dunkel'; };
-    $('voiceBtn').onclick = () => { Sp.setOn(!Sp.isOn()); $('voiceBtn').textContent = Sp.isOn() ? '🔊 Stimme' : '🔇 Stimme'; };
+    $('voiceBtn').onclick = () => { const i = GUIDES.findIndex(g => g[0] === ro.guide); setGuide(GUIDES[(i + 1) % GUIDES.length][0]); };
     $('musicBtn').onclick = () => {
       const M = App.YMusic; M.setMuted(!M.muted());
       if (!M.muted() && timer.isRunning()) { App.Audio.unlock(); M.start(); }

@@ -127,8 +127,13 @@ App.YMusic = (function () {
      oder das Musikstück anhalten, ohne dass die Musik von selbst wieder anläuft. Solange die Musik laufen soll,
      wird sie deshalb jede Sekunde geprüft und wieder aufgenommen; bleibt der Kontext stumm, wird er neu aufgebaut. */
   let wd = 0, stuck = 0;
+  let spokeAt = 0;
   function revive() {
     if (!running || !ctx) return;
+    /* Nie während einer Ansage und kurz danach: Den Audiokanal zurückzuholen würde die letzten Silben abschneiden.
+       Erst wenn der Satz ganz zu Ende gesprochen ist, kommt die Musik wieder. */
+    if (App.Speech && App.Speech.busy()) { spokeAt = Date.now(); return; }
+    if (Date.now() - spokeAt < 500) return;
     if (ctx.state !== 'running') {
       applySession();
       try { ctx.resume(); } catch (e) { /* ignorieren */ }
@@ -163,7 +168,13 @@ App.YMusic = (function () {
     if (!running || !ctx) return;
     clearTimeout(duckT);
     duck.gain.cancelScheduledValues(ctx.currentTime); duck.gain.setTargetAtTime(DUCK, ctx.currentTime, 0.25);
-    duckT = setTimeout(() => { if (ctx && duck) { duck.gain.cancelScheduledValues(ctx.currentTime); duck.gain.setTargetAtTime(1, ctx.currentTime, 0.9); } }, Math.max(1, s) * 1000);
+    /* wieder lauter erst, wenn wirklich zu Ende gesprochen ist (die Schätzung der Sprechdauer kann zu kurz sein) */
+    const release = () => {
+      if (!ctx || !duck) return;
+      if (App.Speech && App.Speech.busy()) { duckT = setTimeout(release, 300); return; }
+      duck.gain.cancelScheduledValues(ctx.currentTime); duck.gain.setTargetAtTime(1, ctx.currentTime, 0.9);
+    };
+    duckT = setTimeout(release, Math.max(1, s) * 1000);
   }
 
   return {

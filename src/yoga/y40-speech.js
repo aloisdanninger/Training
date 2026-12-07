@@ -116,6 +116,8 @@ App.Speech = (function () {
     cancel: () => { clearTimeout(timer); if (App.YVoice) App.YVoice.stop(); try { if (ss && (ss.speaking || ss.pending)) ss.cancel(); } catch (e) { /* ignorieren */ } },
     pause: () => { clearTimeout(timer); if (App.YVoice) App.YVoice.stop(); try { if (ss && (ss.speaking || ss.pending)) ss.cancel(); } catch (e) { /* ignorieren */ } },  // iOS: pause() hängt oft -> abbrechen
     recorded: () => !!rec(),
+    /** Es wird gerade gesprochen (oder steht an) – dann darf die Musik den Audiokanal nicht zurückholen. */
+    busy: () => { try { return !!(ss && (ss.speaking || ss.pending)) || !!(App.YVoice && App.YVoice.busy()); } catch (e) { return false; } },
     resume: () => { try { if (ss && ss.paused) ss.resume(); } catch (e) { /* ignorieren */ } },
     isOn: () => on, setOn: v => { on = !!v; put(KE, on ? '1' : '0'); if (!on) try { ss.cancel(); } catch (e) { /* ignorieren */ } },
     rate: () => parseFloat(get(KR, '0.85')) || 0.85, setRate: v => put(KR, v),

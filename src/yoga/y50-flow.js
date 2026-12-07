@@ -4,7 +4,7 @@
    opt: { factor, breath (s je Atemzug), move (s Übergang), guide: 'voll'|'kurz'|'still', knee, wrist,
           watch (Hinweise zu häufigen Fehlern ansagen), keepAll (nichts weglassen – nur für die Liste der Aufnahmen) }
    Block: { duration, motion(t)->{from,to,k}, kind:'intro'|'move'|'hold'|'outro', step, cues:[{t, text, low, cut}] }
-   Schritt-Felder zusätzlich: fixed (Atemzüge nicht mit der Länge skalieren), ms (Mindestdauer des Übergangs in s,
+   Schritt-Felder zusätzlich: mute (keine eigene Ansage), sayShort (Ansage in der kurzen Anleitung), fixed (Atemzüge nicht mit der Länge skalieren), ms (Mindestdauer des Übergangs in s,
    damit die Ansage ausgesprochen ist, bevor die nächste Haltung beginnt), tips (ersetzt die Hinweise der Haltung),
    free (eigener Atemrhythmus, z. B. Atemübungen: keine Atemwörter, kein Herunterzählen, nur die tips des Schritts).
    Wichtige Hinweise werden zeitlich so gelegt, dass sie sich nicht überschneiden (geschätzte Sprechdauer).
@@ -51,7 +51,7 @@ App.YFlow = (function () {
     blocks.push({ kind: 'intro', step: -1, duration: quiet ? 3 : Math.max(12, speechSecs(routine.intro) + 1.5), motion: still(first), cues: quiet ? [] : [{ t: 0.3, text: routine.intro }] });
     let prev = first;
     st.forEach((s, i) => {
-      const P = pose(s.p), spoken = quiet ? '' : full ? (s.say || P.say) : P.de + (s.side ? ', ' + s.side : '') + '.';
+      const P = pose(s.p), spoken = quiet || s.mute ? '' : full ? (s.say || P.say) : s.sayShort || P.de + (s.side ? ', ' + s.side : '') + '.';   // mute: gehört zur vorigen Ansage (z. B. Katze/Kuh im Wechsel)
       let mv = s.b === 0 ? opt.breath * (s.m || 0.5) : (prev === s.p ? 0 : (s.m ? s.m * opt.breath : opt.move));
       if (mv > 0 && s.ms && spoken && full) mv = Math.max(mv, s.ms);
       let carry = 0;   // Sprechzeit, die vom Übergang in das Halten hineinreicht
