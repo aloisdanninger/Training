@@ -1,12 +1,12 @@
 {
  "version": 1,
- "updatedAt": 1796465514682,
+ "updatedAt": 1796756836431,
  "settings": {
   "areas": [
    "upper",
-   "core"
+   "full"
   ],
-  "style": "classic",
+  "style": "circuit",
   "kieserSeconds": 120,
   "programType": "random",
   "sound": true,
@@ -23,7 +23,7 @@
   "classicSets": 3,
   "hiitRounds": 2,
   "animStyle": "yoga",
-  "circuitRounds": 2
+  "circuitRounds": 3
  },
  "sessions": [
   {
@@ -743,6 +743,52 @@
    "completed": true,
    "durationSec": 765,
    "t": 1796465514682
+  },
+  {
+   "id": "s1796754973068x2hn",
+   "date": "2026-12-08T18:36:13.068Z",
+   "kind": "strength",
+   "areaIds": [
+    "full",
+    "upper"
+   ],
+   "modeId": "circuit",
+   "programType": "random",
+   "exerciseIds": [
+    "kb_sumo_squat",
+    "arnold_press",
+    "kb_deadlift",
+    "band_pull_apart",
+    "overhead_carry",
+    "long_lever_plank",
+    "floor_press",
+    "kb_press",
+    "bent_over_row",
+    "aussenrotation_band",
+    "bizeps_curl"
+   ],
+   "done": [
+    "kb_sumo_squat",
+    "arnold_press",
+    "kb_deadlift",
+    "band_pull_apart",
+    "overhead_carry",
+    "long_lever_plank",
+    "floor_press",
+    "kb_press",
+    "bent_over_row",
+    "aussenrotation_band",
+    "bizeps_curl"
+   ],
+   "completed": true,
+   "durationSec": 1863,
+   "t": 1796756836429,
+   "kg": {
+    "arnold_press": 3,
+    "floor_press": 4,
+    "kb_press": 8,
+    "bent_over_row": 4
+   }
   }
  ],
  "favorites": [],
