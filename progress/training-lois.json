@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1796756836431,
+ "updatedAt": 1796757849214,
  "settings": {
   "areas": [
    "upper",
@@ -782,13 +782,55 @@
    ],
    "completed": true,
    "durationSec": 1863,
-   "t": 1796756836429,
+   "t": 1796756926577,
    "kg": {
     "arnold_press": 3,
     "floor_press": 4,
     "kb_press": 8,
-    "bent_over_row": 4
+    "bent_over_row": 5,
+    "kb_sumo_squat": 12,
+    "kb_deadlift": 12,
+    "band_pull_apart": 4,
+    "overhead_carry": 8,
+    "aussenrotation_band": 4,
+    "bizeps_curl": 5
    }
+  },
+  {
+   "id": "s1796756979242yzzf",
+   "date": "2026-12-08T19:09:39.242Z",
+   "kind": "stretch",
+   "areaIds": [],
+   "modeId": "stretch",
+   "programType": "stretch",
+   "exerciseIds": [
+    "st_schulter",
+    "st_bizeps",
+    "st_brust",
+    "st_latissimus",
+    "st_trizeps",
+    "st_hamstring",
+    "st_gesaess",
+    "st_quad",
+    "st_hueftbeuger",
+    "st_waden"
+   ],
+   "done": [
+    "st_schulter",
+    "st_bizeps",
+    "st_brust",
+    "st_latissimus",
+    "st_trizeps",
+    "st_hamstring",
+    "st_gesaess",
+    "st_quad",
+    "st_hueftbeuger",
+    "st_waden"
+   ],
+   "completed": true,
+   "durationSec": 870,
+   "t": 1796757849214,
+   "after": true
   }
  ],
  "favorites": [],
@@ -798,8 +840,8 @@
    "t": 1795546743312
   },
   "bent_over_row": {
-   "kg": 4,
-   "t": 1795546751889
+   "kg": 5,
+   "t": 1796756914132
   },
   "trizeps_ueberkopf": {
    "kg": 2,
@@ -872,6 +914,30 @@
   "kb_windmill": {
    "kg": 6,
    "t": 1796464746152
+  },
+  "kb_sumo_squat": {
+   "kg": 12,
+   "t": 1796756857032
+  },
+  "kb_deadlift": {
+   "kg": 12,
+   "t": 1796756870717
+  },
+  "band_pull_apart": {
+   "kg": 4,
+   "t": 1796756878275
+  },
+  "overhead_carry": {
+   "kg": 8,
+   "t": 1796756892799
+  },
+  "aussenrotation_band": {
+   "kg": 4,
+   "t": 1796756920570
+  },
+  "bizeps_curl": {
+   "kg": 5,
+   "t": 1796756926576
   }
  },
  "ratings": {
@@ -1019,7 +1085,8 @@
   "m_calf_dynamic": 5,
   "kb_high_pull": 5,
   "kb_bottom_up": 5,
-  "kb_windmill": 5
+  "kb_windmill": 5,
+  "kb_deadlift": 5
  },
  "levels": {
   "liegestuetz": {
@@ -1033,9 +1100,9 @@
    "t": 1796464690782
   },
   "bent_over_row": {
-   "offset": 5,
+   "offset": 10,
    "last": "leicht",
-   "t": 1795977083462
+   "t": 1796756915380
   },
   "kurzhantelrudern": {
    "offset": 0,
@@ -1043,9 +1110,9 @@
    "t": 1796464706682
   },
   "bizeps_curl": {
-   "offset": 5,
+   "offset": 10,
    "last": "leicht",
-   "t": 1795379854203
+   "t": 1796756923770
   },
   "plank": {
    "offset": 0,
@@ -1108,9 +1175,9 @@
    "t": 1795895523837
   },
   "floor_press": {
-   "offset": 0,
-   "last": "richtig",
-   "t": 1795977077672
+   "offset": 5,
+   "last": "leicht",
+   "t": 1796756905425
   },
   "upright_row": {
    "offset": 0,
@@ -1118,9 +1185,9 @@
    "t": 1796063836243
   },
   "long_lever_plank": {
-   "offset": 0,
-   "last": "richtig",
-   "t": 1795895564621
+   "offset": 5,
+   "last": "leicht",
+   "t": 1796756899137
   },
   "farmers_carry": {
    "offset": 5,
@@ -1155,12 +1222,12 @@
   "arnold_press": {
    "offset": 0,
    "last": "richtig",
-   "t": 1796063864060
+   "t": 1796756864511
   },
   "aussenrotation_band": {
    "offset": 0,
    "last": "richtig",
-   "t": 1795977090832
+   "t": 1796756918380
   },
   "trizeps_kickback": {
    "offset": 5,
@@ -1195,7 +1262,7 @@
   "kb_press": {
    "offset": 0,
    "last": "richtig",
-   "t": 1796063857542
+   "t": 1796756909089
   },
   "kb_high_pull": {
    "offset": 5,
@@ -1236,6 +1303,26 @@
    "offset": 0,
    "last": "richtig",
    "t": 1796464741515
+  },
+  "kb_sumo_squat": {
+   "offset": 5,
+   "last": "leicht",
+   "t": 1796756858847
+  },
+  "kb_deadlift": {
+   "offset": 5,
+   "last": "leicht",
+   "t": 1796756871366
+  },
+  "band_pull_apart": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1796756876037
+  },
+  "overhead_carry": {
+   "offset": 5,
+   "last": "leicht",
+   "t": 1796756895484
   }
  },
  "sides": {
