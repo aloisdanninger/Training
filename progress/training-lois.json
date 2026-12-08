@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1796757849214,
+ "updatedAt": 1796757884102,
  "settings": {
   "areas": [
    "upper",
@@ -953,9 +953,9 @@
   "bird_dog": 5,
   "st_brust": 5,
   "st_schulter": 5,
-  "st_latissimus": 4,
+  "st_latissimus": 3,
   "st_trizeps": 5,
-  "st_bizeps": 3,
+  "st_bizeps": 4,
   "st_catcow": 5,
   "st_child": 5,
   "st_cobra": 5,
