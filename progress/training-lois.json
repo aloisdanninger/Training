@@ -1,10 +1,10 @@
 {
  "version": 1,
- "updatedAt": 1796757884102,
+ "updatedAt": 1797189185259,
  "settings": {
   "areas": [
-   "upper",
-   "full"
+   "lower",
+   "core"
   ],
   "style": "circuit",
   "kieserSeconds": 120,
@@ -831,6 +831,48 @@
    "durationSec": 870,
    "t": 1796757849214,
    "after": true
+  },
+  {
+   "id": "s17971877671638jec",
+   "date": "2026-12-13T18:49:27.163Z",
+   "kind": "strength",
+   "areaIds": [
+    "core",
+    "lower"
+   ],
+   "modeId": "circuit",
+   "programType": "random",
+   "exerciseIds": [
+    "plank",
+    "reverse_crunch",
+    "superman",
+    "good_morning",
+    "side_plank",
+    "goblet_squat",
+    "kb_sumo_squat",
+    "kettlebell_swing",
+    "einbeinstand_reach",
+    "wadenheben"
+   ],
+   "done": [
+    "plank",
+    "reverse_crunch",
+    "superman",
+    "good_morning",
+    "side_plank",
+    "goblet_squat",
+    "kb_sumo_squat",
+    "kettlebell_swing",
+    "einbeinstand_reach",
+    "wadenheben"
+   ],
+   "completed": true,
+   "durationSec": 1418,
+   "t": 1797189185259,
+   "kg": {
+    "goblet_squat": 4,
+    "kb_sumo_squat": 12
+   }
   }
  ],
  "favorites": [],
