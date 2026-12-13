@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1797189185259,
+ "updatedAt": 1797190051443,
  "settings": {
   "areas": [
    "lower",
@@ -868,11 +868,49 @@
    ],
    "completed": true,
    "durationSec": 1418,
-   "t": 1797189185259,
+   "t": 1797189265312,
    "kg": {
-    "goblet_squat": 4,
-    "kb_sumo_squat": 12
+    "goblet_squat": 10,
+    "kb_sumo_squat": 12,
+    "kettlebell_swing": 10,
+    "wadenheben": 8
    }
+  },
+  {
+   "id": "s1797189281444eba7",
+   "date": "2026-12-13T19:14:41.444Z",
+   "kind": "stretch",
+   "areaIds": [],
+   "modeId": "stretch",
+   "programType": "stretch",
+   "exerciseIds": [
+    "st_waden",
+    "st_hueftbeuger",
+    "st_gesaess",
+    "st_hamstring",
+    "st_quad",
+    "st_child",
+    "st_cobra",
+    "st_rotation",
+    "st_seitbeuge",
+    "st_catcow"
+   ],
+   "done": [
+    "st_waden",
+    "st_hueftbeuger",
+    "st_gesaess",
+    "st_hamstring",
+    "st_quad",
+    "st_child",
+    "st_cobra",
+    "st_rotation",
+    "st_seitbeuge",
+    "st_catcow"
+   ],
+   "completed": true,
+   "durationSec": 770,
+   "t": 1797190051443,
+   "after": true
   }
  ],
  "favorites": [],
@@ -918,8 +956,8 @@
    "t": 1795977096726
   },
   "goblet_squat": {
-   "kg": 4,
-   "t": 1795977101979
+   "kg": 10,
+   "t": 1797189244873
   },
   "suitcase_carry": {
    "kg": 12,
@@ -980,10 +1018,18 @@
   "bizeps_curl": {
    "kg": 5,
    "t": 1796756926576
+  },
+  "kettlebell_swing": {
+   "kg": 10,
+   "t": 1797189255931
+  },
+  "wadenheben": {
+   "kg": 8,
+   "t": 1797189265312
   }
  },
  "ratings": {
-  "side_plank": 4,
+  "side_plank": 5,
   "liegestuetz": 3,
   "schulterdruecken": 5,
   "bent_over_row": 5,
@@ -1041,7 +1087,7 @@
   "reverse_crunch": 5,
   "rueckenstrecker": 4,
   "hip_extension": 5,
-  "good_morning": 4,
+  "good_morning": 3,
   "russian_twist": 4,
   "side_plank_reach": 4,
   "goblet_squat": 5,
@@ -1157,9 +1203,9 @@
    "t": 1796756923770
   },
   "plank": {
-   "offset": 0,
-   "last": "richtig",
-   "t": 1795546767697
+   "offset": 5,
+   "last": "leicht",
+   "t": 1797189218413
   },
   "dead_bug": {
    "offset": 5,
@@ -1169,7 +1215,7 @@
   "superman": {
    "offset": 0,
    "last": "richtig",
-   "t": 1796464731681
+   "t": 1797189227493
   },
   "bird_dog": {
    "offset": 5,
@@ -1177,9 +1223,9 @@
    "t": 1795379872548
   },
   "side_plank": {
-   "offset": -5,
-   "last": "schwer",
-   "t": 1795546776071
+   "offset": 0,
+   "last": "leicht",
+   "t": 1797189234543
   },
   "knie_liegestuetz": {
    "offset": -5,
@@ -1278,8 +1324,8 @@
   },
   "goblet_squat": {
    "offset": 5,
-   "last": "leicht",
-   "t": 1795977099939
+   "last": "richtig",
+   "t": 1797189247199
   },
   "heel_to_toe": {
    "offset": 5,
@@ -1337,9 +1383,9 @@
    "t": 1796464728930
   },
   "good_morning": {
-   "offset": 5,
+   "offset": 10,
    "last": "leicht",
-   "t": 1796464736635
+   "t": 1797189230093
   },
   "kb_windmill": {
    "offset": 0,
@@ -1347,9 +1393,9 @@
    "t": 1796464741515
   },
   "kb_sumo_squat": {
-   "offset": 5,
+   "offset": 10,
    "last": "leicht",
-   "t": 1796756858847
+   "t": 1797189251946
   },
   "kb_deadlift": {
    "offset": 5,
@@ -1365,6 +1411,26 @@
    "offset": 5,
    "last": "leicht",
    "t": 1796756895484
+  },
+  "reverse_crunch": {
+   "offset": 5,
+   "last": "leicht",
+   "t": 1797189224476
+  },
+  "kettlebell_swing": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1797189256579
+  },
+  "einbeinstand_reach": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1797189261910
+  },
+  "wadenheben": {
+   "offset": 5,
+   "last": "leicht",
+   "t": 1797189266830
   }
  },
  "sides": {
