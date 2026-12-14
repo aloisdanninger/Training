@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1797190051443,
+ "updatedAt": 1797190062981,
  "settings": {
   "areas": [
    "lower",
@@ -1046,9 +1046,9 @@
   "st_bizeps": 4,
   "st_catcow": 5,
   "st_child": 5,
-  "st_cobra": 5,
+  "st_cobra": 4,
   "st_rotation": 5,
-  "st_seitbeuge": 3,
+  "st_seitbeuge": 2,
   "trx_row": 1,
   "face_pull": 1,
   "trx_chest_press": 1,
