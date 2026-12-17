@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1797397670319,
+ "updatedAt": 1797484162585,
  "settings": {
   "animStyle": "stick",
   "areas": [
@@ -188,6 +188,15 @@
   {
    "id": "ymxpnn3fia7a2",
    "date": "2026-12-16T04:53:10.302Z",
+   "kind": "yoga",
+   "routine": "morgen",
+   "name": "Morgen – Guter Start",
+   "completed": true,
+   "secs": 880
+  },
+  {
+   "id": "ymxr34x9wcnsn",
+   "date": "2026-12-17T04:54:42.548Z",
    "kind": "yoga",
    "routine": "morgen",
    "name": "Morgen – Guter Start",
