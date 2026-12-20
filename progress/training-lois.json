@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1797764141889,
+ "updatedAt": 1797765451989,
  "settings": {
   "areas": [
    "lower",
@@ -961,17 +961,64 @@
    ],
    "completed": true,
    "durationSec": 2974,
-   "t": 1797764141889,
+   "t": 1797764224941,
    "kg": {
-    "floor_press": 4,
+    "floor_press": 5,
     "schulterdruecken": 3,
-    "upright_row": 4,
-    "kb_bottom_up": 8,
+    "upright_row": 5,
+    "kb_bottom_up": 6,
     "bizeps_curl": 5,
     "suitcase_hold": 12,
     "goblet_squat": 10,
-    "romanian_deadlift": 4
+    "romanian_deadlift": 5,
+    "wadenheben_gebeugt": 4
    }
+  },
+  {
+   "id": "s1797764301990l6k3",
+   "date": "2026-12-20T10:58:21.990Z",
+   "kind": "stretch",
+   "areaIds": [],
+   "modeId": "stretch",
+   "programType": "stretch",
+   "exerciseIds": [
+    "st_latissimus",
+    "st_bizeps",
+    "st_trizeps",
+    "st_brust",
+    "st_schulter",
+    "st_gesaess",
+    "st_hamstring",
+    "st_hueftbeuger",
+    "st_quad",
+    "st_waden",
+    "st_child",
+    "st_cobra",
+    "st_catcow",
+    "st_rotation",
+    "st_seitbeuge"
+   ],
+   "done": [
+    "st_latissimus",
+    "st_bizeps",
+    "st_trizeps",
+    "st_brust",
+    "st_schulter",
+    "st_gesaess",
+    "st_hamstring",
+    "st_hueftbeuger",
+    "st_quad",
+    "st_waden",
+    "st_child",
+    "st_cobra",
+    "st_catcow",
+    "st_rotation",
+    "st_seitbeuge"
+   ],
+   "completed": true,
+   "durationSec": 1150,
+   "t": 1797765451989,
+   "after": true
   }
  ],
  "favorites": [],
@@ -989,16 +1036,16 @@
    "t": 1795546761797
   },
   "romanian_deadlift": {
-   "kg": 4,
-   "t": 1795895541438
+   "kg": 5,
+   "t": 1797764216324
   },
   "floor_press": {
-   "kg": 4,
-   "t": 1795895529086
+   "kg": 5,
+   "t": 1797764167147
   },
   "upright_row": {
-   "kg": 4,
-   "t": 1795895547779
+   "kg": 5,
+   "t": 1797764175240
   },
   "farmers_carry": {
    "kg": 4,
@@ -1049,8 +1096,8 @@
    "t": 1796464705236
   },
   "kb_bottom_up": {
-   "kg": 8,
-   "t": 1796464711885
+   "kg": 6,
+   "t": 1797764180591
   },
   "kb_windmill": {
    "kg": 6,
@@ -1087,6 +1134,10 @@
   "wadenheben": {
    "kg": 8,
    "t": 1797189265312
+  },
+  "wadenheben_gebeugt": {
+   "kg": 4,
+   "t": 1797764224941
   }
  },
  "ratings": {
@@ -1246,7 +1297,7 @@
   "schulterdruecken": {
    "offset": 0,
    "last": "richtig",
-   "t": 1796464690782
+   "t": 1797764171287
   },
   "bent_over_row": {
    "offset": 10,
@@ -1260,8 +1311,8 @@
   },
   "bizeps_curl": {
    "offset": 10,
-   "last": "leicht",
-   "t": 1796756923770
+   "last": "richtig",
+   "t": 1797764184421
   },
   "plank": {
    "offset": 5,
@@ -1271,12 +1322,12 @@
   "dead_bug": {
    "offset": 5,
    "last": "richtig",
-   "t": 1795546770629
+   "t": 1797764191504
   },
   "superman": {
    "offset": 0,
    "last": "richtig",
-   "t": 1797189227493
+   "t": 1797764195038
   },
   "bird_dog": {
    "offset": 5,
@@ -1299,14 +1350,14 @@
    "t": 1795546762877
   },
   "kniebeuge": {
-   "offset": 10,
+   "offset": 15,
    "last": "leicht",
-   "t": 1795977108064
+   "t": 1797764209771
   },
   "romanian_deadlift": {
    "offset": 15,
-   "last": "leicht",
-   "t": 1795977113747
+   "last": "richtig",
+   "t": 1797764218539
   },
   "glute_bridge": {
    "offset": 5,
@@ -1319,19 +1370,19 @@
    "t": 1796063825079
   },
   "seitlicher_ausfallschritt": {
-   "offset": 5,
+   "offset": 10,
    "last": "leicht",
-   "t": 1795895523837
+   "t": 1797764221637
   },
   "floor_press": {
    "offset": 5,
-   "last": "leicht",
-   "t": 1796756905425
+   "last": "richtig",
+   "t": 1797764168706
   },
   "upright_row": {
    "offset": 0,
    "last": "richtig",
-   "t": 1796063836243
+   "t": 1797764176338
   },
   "long_lever_plank": {
    "offset": 5,
@@ -1386,7 +1437,7 @@
   "goblet_squat": {
    "offset": 5,
    "last": "richtig",
-   "t": 1797189247199
+   "t": 1797764212586
   },
   "heel_to_toe": {
    "offset": 5,
@@ -1395,8 +1446,8 @@
   },
   "wadenheben_gebeugt": {
    "offset": 5,
-   "last": "leicht",
-   "t": 1795977121673
+   "last": "richtig",
+   "t": 1797764227739
   },
   "suitcase_carry": {
    "offset": 0,
@@ -1406,7 +1457,7 @@
   "suitcase_hold": {
    "offset": 0,
    "last": "richtig",
-   "t": 1796063848895
+   "t": 1797764207338
   },
   "kb_press": {
    "offset": 0,
@@ -1431,12 +1482,12 @@
   "kb_bottom_up": {
    "offset": 0,
    "last": "richtig",
-   "t": 1796464724914
+   "t": 1797764181521
   },
   "bicycle_crunch": {
    "offset": -5,
-   "last": "schwer",
-   "t": 1796464727447
+   "last": "richtig",
+   "t": 1797764190071
   },
   "crunch": {
    "offset": -5,
@@ -1492,6 +1543,11 @@
    "offset": 5,
    "last": "leicht",
    "t": 1797189266830
+  },
+  "rueckenstrecker": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1797764199171
   }
  },
  "sides": {
