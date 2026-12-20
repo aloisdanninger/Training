@@ -1,10 +1,11 @@
 {
  "version": 1,
- "updatedAt": 1797190062981,
+ "updatedAt": 1797764141889,
  "settings": {
   "areas": [
    "lower",
-   "core"
+   "core",
+   "upper"
   ],
   "style": "circuit",
   "kieserSeconds": 120,
@@ -16,14 +17,15 @@
   "gear": {
    "KH": true,
    "KB": true,
-   "Band": true,
+   "Band": false,
    "Stange": false,
    "Stuhl": false
   },
   "classicSets": 3,
   "hiitRounds": 2,
   "animStyle": "yoga",
-  "circuitRounds": 3
+  "circuitRounds": 3,
+  "circuitSeconds": 45
  },
  "sessions": [
   {
@@ -911,6 +913,65 @@
    "durationSec": 770,
    "t": 1797190051443,
    "after": true
+  },
+  {
+   "id": "s17977611675137asp",
+   "date": "2026-12-20T10:06:07.513Z",
+   "kind": "strength",
+   "areaIds": [
+    "upper",
+    "core",
+    "lower"
+   ],
+   "modeId": "circuit",
+   "programType": "random",
+   "exerciseIds": [
+    "floor_press",
+    "schulterdruecken",
+    "upright_row",
+    "kb_bottom_up",
+    "bizeps_curl",
+    "bicycle_crunch",
+    "dead_bug",
+    "superman",
+    "rueckenstrecker",
+    "suitcase_hold",
+    "kniebeuge",
+    "goblet_squat",
+    "romanian_deadlift",
+    "seitlicher_ausfallschritt",
+    "wadenheben_gebeugt"
+   ],
+   "done": [
+    "floor_press",
+    "schulterdruecken",
+    "upright_row",
+    "kb_bottom_up",
+    "bizeps_curl",
+    "bicycle_crunch",
+    "dead_bug",
+    "superman",
+    "rueckenstrecker",
+    "suitcase_hold",
+    "kniebeuge",
+    "goblet_squat",
+    "romanian_deadlift",
+    "seitlicher_ausfallschritt",
+    "wadenheben_gebeugt"
+   ],
+   "completed": true,
+   "durationSec": 2974,
+   "t": 1797764141889,
+   "kg": {
+    "floor_press": 4,
+    "schulterdruecken": 3,
+    "upright_row": 4,
+    "kb_bottom_up": 8,
+    "bizeps_curl": 5,
+    "suitcase_hold": 12,
+    "goblet_squat": 10,
+    "romanian_deadlift": 4
+   }
   }
  ],
  "favorites": [],
