@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1797765451989,
+ "updatedAt": 1797765457460,
  "settings": {
   "areas": [
    "lower",
@@ -1155,7 +1155,7 @@
   "st_schulter": 5,
   "st_latissimus": 3,
   "st_trizeps": 5,
-  "st_bizeps": 4,
+  "st_bizeps": 5,
   "st_catcow": 5,
   "st_child": 5,
   "st_cobra": 4,
