@@ -1,9 +1,9 @@
 {
  "version": 1,
- "updatedAt": 1798055434356,
+ "updatedAt": 1798057202843,
  "settings": {
   "areas": [
-   "hiit"
+   "full"
   ],
   "style": "circuit",
   "kieserSeconds": 120,
@@ -22,10 +22,11 @@
   "classicSets": 3,
   "hiitRounds": 3,
   "animStyle": "yoga",
-  "circuitRounds": 4,
+  "circuitRounds": 3,
   "circuitSeconds": 45,
   "hiitWork": 30,
-  "hiitRest": 15
+  "hiitRest": 15,
+  "warmup": false
  },
  "sessions": [
   {
@@ -1077,6 +1078,45 @@
    "kg": {
     "schattenboxen": 2,
     "thruster": 3
+   }
+  },
+  {
+   "id": "s1798055473209n7p2",
+   "date": "2026-12-23T19:51:13.209Z",
+   "kind": "strength",
+   "areaIds": [
+    "full"
+   ],
+   "modeId": "circuit",
+   "programType": "random",
+   "exerciseIds": [
+    "goblet_squat",
+    "schulterdruecken",
+    "single_leg_deadlift",
+    "kb_high_pull",
+    "front_rack_carry",
+    "side_plank_reach"
+   ],
+   "done": [
+    "goblet_squat",
+    "schulterdruecken",
+    "single_leg_deadlift",
+    "kb_high_pull",
+    "front_rack_carry",
+    "side_plank_reach"
+   ],
+   "completed": true,
+   "durationSec": 1730,
+   "t": 1798057202843,
+   "kg": {
+    "goblet_squat": 10,
+    "schulterdruecken": 3,
+    "kb_high_pull": 10
+   },
+   "kgType": {
+    "goblet_squat": "KB",
+    "schulterdruecken": "KH",
+    "kb_high_pull": "KB"
    }
   }
  ],
