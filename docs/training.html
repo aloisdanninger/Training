@@ -825,7 +825,7 @@ App.Data.REFERENCE = [
       'Mit Gewicht in beiden Händen gehen.', 'Je ein Gewicht seitlich in jeder Hand, aufrecht, Schultern tief und hinten. Mit kleinen, ruhigen Schritten gehen (oder auf der Stelle marschieren).',
       { anchor: 'free', a: P(0, [180, 180], [160, 190], { r: [200, 185] }), b: P(0, [180, 180], [200, 185], { r: [160, 190] }), props: ['dumbbell'] }],
     ['suitcase_carry', 'Suitcase Carry (einarmig)', 'full', 'Tragen', ['seitliche Bauchmuskeln', 'Griffkraft', 'Rumpf'], 1, ['Kettlebell'],
-      'Gewicht einseitig tragen wie einen Koffer.', 'Kettlebell in einer Hand neben dem Bein, nicht zur Seite neigen. Ruhig gehen oder auf der Stelle marschieren. Nach der halben Zeit Seite wechseln.',
+      'Gewicht einseitig tragen wie einen Koffer.', 'Kettlebell in einer Hand neben dem Bein, nicht zur Seite neigen. Ruhig gehen oder auf der Stelle marschieren. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { anchor: 'free', a: P(0, [180, 180], [160, 190], { b: [200, 170], r: [200, 185] }), b: P(0, [180, 180], [200, 185], { b: [160, 130], r: [160, 190] }), props: ['kb'] }],
     ['front_rack_carry', 'Front-Rack Carry', 'full', 'Tragen', ['Rumpf', 'oberer Rücken', 'Schulter'], 2, ['Kettlebell'],
       'Kettlebell an der Schulter (Rack) tragen.', 'Kettlebell in Rack-Position vor der Schulter, Ellbogen nah am Körper, Rippen unten. Aufrecht gehen. Seite wechseln.',
@@ -1056,31 +1056,31 @@ App.Data.REFERENCE = [
       { a: P(-15, [200, 200], [45, 150], { r: [75, 165] }), b: P(-15, [200, 200], [75, 165], { r: [45, 150] }) }],
     ['m_9090_stretch', '90/90 Dehnung', 'mob_hip', ['Gesäß', 'Hüftrotatoren'], 'In der 90/90-Position über das vordere Bein lehnen.', 'Vorderes Bein 90° vor dem Körper, hinteres Bein 90° seitlich. Mit langem Rücken über das vordere Schienbein lehnen und halten. Seite wechseln.',
       { a: P(-5, [200, 200], [60, 150], { r: [85, 165] }), b: P(40, [150, 150], [60, 150], { r: [85, 165] }) }],
-    ['m_adductor_rock', 'Adductor Rock Back', 'mob_hip', ['Adduktoren', 'Hüfte'], 'Vierfüßlerstand, ein Bein seitlich gestreckt, Hüfte nach hinten schieben.', 'Vierfüßlerstand, ein Bein gestreckt zur Seite. Gesäß langsam Richtung Ferse schieben, bis die Innenseite des gestreckten Beins zieht, wieder nach vorn. Nach der halben Zeit Seite wechseln.',
+    ['m_adductor_rock', 'Adductor Rock Back', 'mob_hip', ['Adduktoren', 'Hüfte'], 'Vierfüßlerstand, ein Bein seitlich gestreckt, Hüfte nach hinten schieben.', 'Vierfüßlerstand, ein Bein gestreckt zur Seite. Gesäß langsam Richtung Ferse schieben, bis die Innenseite des gestreckten Beins zieht, wieder nach vorn. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { a: Q, b: P(92, [125, 125], [135, 270]) }],
     ['m_frog', 'Frog Stretch', 'mob_hip', ['Adduktoren', 'Leiste'], 'Knie weit auseinander, Hüfte nach hinten sinken lassen.', 'Auf Unterarmen und Knien, Knie weit auseinander, Unterschenkel parallel. Hüfte langsam nach hinten sinken lassen und halten.',
       { a: P(78, [180, 90], [180, 270]), b: P(96, [160, 82], [145, 270]) }],
-    ['m_wgs', "World's Greatest Stretch", 'mob_hip', ['Hüftbeuger', 'Brustwirbelsäule', 'hintere Oberschenkel'], 'Ausfallschritt, Hand innen am Boden, Arm zur Decke drehen.', 'Tiefer Ausfallschritt, beide Hände innen neben dem vorderen Fuß. Den inneren Arm zur Decke aufdrehen, Blick folgt, zurück. Nach der halben Zeit Seite wechseln.',
+    ['m_wgs', "World's Greatest Stretch", 'mob_hip', ['Hüftbeuger', 'Brustwirbelsäule', 'hintere Oberschenkel'], 'Ausfallschritt, Hand innen am Boden, Arm zur Decke drehen.', 'Tiefer Ausfallschritt, beide Hände innen neben dem vorderen Fuß. Den inneren Arm zur Decke aufdrehen, Blick folgt, zurück. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { a: P(60, [180, 180], [95, 180], { r: [240, 240] }), b: P(45, [180, 180], [95, 180], { b: [10, 10], r: [240, 240], hd: 15 }) }],
     ['m_cossack', 'Cossack Squat', 'mob_hip', ['Adduktoren', 'Hüfte', 'Sprunggelenk'], 'Seitliche Kniebeuge von einer Seite zur anderen.', 'Breiter Stand. Gewicht langsam auf ein Bein verlagern und tief beugen, das andere Bein bleibt gestreckt (Zehen hoch). Durch die Mitte zur anderen Seite. Mit Halt an einem Stuhl leichter.',
       { view: 'front', a: P(0, [195, 175], [205, 205], { b: [165, 185], r: [155, 155] }), b: P(0, [150, 150], [232, 232], { b: [210, 210], r: [110, 195] }) }],
-    ['m_knee_to_wall', 'Knee-to-Wall (Sprunggelenk)', 'mob_hip', ['Sprunggelenk', 'Waden'], 'Knie über die Zehen Richtung Wand schieben.', 'Schrittstellung vor einer Wand, Hände an der Wand. Vorderes Knie über die Zehen zur Wand schieben, Ferse bleibt am Boden, zurück. Nach der halben Zeit Seite wechseln.',
+    ['m_knee_to_wall', 'Knee-to-Wall (Sprunggelenk)', 'mob_hip', ['Sprunggelenk', 'Waden'], 'Knie über die Zehen Richtung Wand schieben.', 'Schrittstellung vor einer Wand, Hände an der Wand. Vorderes Knie über die Zehen zur Wand schieben, Ferse bleibt am Boden, zurück. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { a: P(0, [90, 90], [170, 180], { r: [200, 200] }), b: P(8, [80, 80], [135, 210], { r: [205, 200] }) }],
-    ['m_ankle_circles', 'Fußkreisen', 'mob_hip', ['Sprunggelenk', 'Fußmuskulatur'], 'Den angehobenen Fuß langsam kreisen.', 'Auf einem Bein stehen (bei Bedarf festhalten), anderen Fuß leicht anheben und langsam in großen Kreisen bewegen, Richtung wechseln. Nach der halben Zeit Seite wechseln.',
+    ['m_ankle_circles', 'Fußkreisen', 'mob_hip', ['Sprunggelenk', 'Fußmuskulatur'], 'Den angehobenen Fuß langsam kreisen.', 'Auf einem Bein stehen (bei Bedarf festhalten), anderen Fuß leicht anheben und langsam in großen Kreisen bewegen, Richtung wechseln. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { a: P(0, [180, 180], [180, 180], { r: [150, 185] }), b: P(0, [180, 180], [180, 180], { r: [150, 150] }) }],
-    ['m_calf_dynamic', 'Wadendehnung dynamisch', 'mob_hip', ['Waden', 'Achillessehne'], 'Ferse im Wechsel zum Boden drücken und lösen.', 'Schrittstellung, Hände an der Wand, hinteres Bein gestreckt. Hintere Ferse zum Boden drücken (Dehnung), kurz lösen, wieder drücken – rhythmisch. Nach der halben Zeit Seite wechseln.',
+    ['m_calf_dynamic', 'Wadendehnung dynamisch', 'mob_hip', ['Waden', 'Achillessehne'], 'Ferse im Wechsel zum Boden drücken und lösen.', 'Schrittstellung, Hände an der Wand, hinteres Bein gestreckt. Hintere Ferse zum Boden drücken (Dehnung), kurz lösen, wieder drücken – rhythmisch. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { a: P(15, [80, 80], [140, 190], { r: [195, 195] }), b: P(24, [80, 80], [128, 190], { r: [204, 204] }) }],
 
     /* Mobilität Wirbelsäule & Schulter */
-    ['m_open_book', 'Open Book', 'mob_spine', ['Brustwirbelsäule', 'Brust', 'Schulter'], 'In Seitenlage den oberen Arm wie ein Buch aufklappen.', 'Seitenlage, Knie angewinkelt übereinander, Arme gestreckt vor der Brust. Oberen Arm in einem Bogen zur anderen Seite öffnen, Blick folgt, Knie bleiben zusammen. Nach der halben Zeit Seite wechseln.',
+    ['m_open_book', 'Open Book', 'mob_spine', ['Brustwirbelsäule', 'Brust', 'Schulter'], 'In Seitenlage den oberen Arm wie ein Buch aufklappen.', 'Seitenlage, Knie angewinkelt übereinander, Arme gestreckt vor der Brust. Oberen Arm in einem Bogen zur anderen Seite öffnen, Blick folgt, Knie bleiben zusammen. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { a: P(-90, [40, 40], [60, 170], { b: [40, 40] }), b: P(-90, [40, 40], [60, 170], { b: [-75, -75], hd: -120 }) }],
-    ['m_tspine_rot', 'BWS-Rotation im Vierfüßlerstand', 'mob_spine', ['Brustwirbelsäule', 'oberer Rücken'], 'Hand am Hinterkopf, Ellbogen Richtung Decke drehen.', 'Vierfüßlerstand, eine Hand an den Hinterkopf. Ellbogen unter dem Körper Richtung Stützarm führen, dann weit zur Decke aufdrehen, Blick folgt. Nach der halben Zeit Seite wechseln.',
+    ['m_tspine_rot', 'BWS-Rotation im Vierfüßlerstand', 'mob_spine', ['Brustwirbelsäule', 'oberer Rücken'], 'Hand am Hinterkopf, Ellbogen Richtung Decke drehen.', 'Vierfüßlerstand, eine Hand an den Hinterkopf. Ellbogen unter dem Körper Richtung Stützarm führen, dann weit zur Decke aufdrehen, Blick folgt. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { a: P(68, [180, 180], [185, 270], { b: [200, 80] }), b: P(68, [180, 180], [185, 270], { b: [335, 200], hd: 30 }) }],
     ['m_wall_rotation', 'Rotation an der Wand', 'mob_spine', ['Brustwirbelsäule', 'Brust'], 'Seitlich zur Wand, Arm nach hinten zur Wand drehen.', 'Seitlich zur Wand stehen, beide Arme gestreckt vor dem Körper. Den äußeren Arm in einem Bogen nach hinten zur Wand führen, Oberkörper dreht mit, Hüfte bleibt vorn, zurück. Seite wechseln.',
       { a: P(0, [90, 90], [180, 180], { b: [90, 90] }), b: P(0, [90, 90], [180, 180], { b: [268, 268], hd: -15 }) }],
     ['m_chair_ext', 'BWS-Streckung über der Stuhllehne', 'mob_spine', ['Brustwirbelsäule', 'Brust'], 'Im Sitzen über die Stuhllehne nach hinten strecken.', 'Auf einem Stuhl mit Lehne sitzen, Hände am Hinterkopf, Ellbogen zusammen. Brustbein über die Lehne nach hinten oben strecken, Becken bleibt ruhig, zurück.',
       { anchor: 'free', a: P(10, [-30, 110], [90, 180]), b: P(-22, [-55, 95], [90, 180], { hd: -45 }) }],
-    ['m_shoulder_cars', 'Schulterkreisen (CARs)', 'mob_spine', ['Schultergelenk', 'Rotatorenmanschette'], 'Langsamer, maximal großer Kreis mit einem Arm.', 'Aufrecht, Rumpf fest. Einen gestreckten Arm so langsam und so groß wie möglich kreisen (vorn hoch, hinten runter), der Rumpf dreht nicht mit. Nach der halben Zeit Seite wechseln.',
+    ['m_shoulder_cars', 'Schulterkreisen (CARs)', 'mob_spine', ['Schultergelenk', 'Rotatorenmanschette'], 'Langsamer, maximal großer Kreis mit einem Arm.', 'Aufrecht, Rumpf fest. Einen gestreckten Arm so langsam und so groß wie möglich kreisen (vorn hoch, hinten runter), der Rumpf dreht nicht mit. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { a: P(0, [175, 175], [180, 180], { b: [180, 180] }), b: P(0, [355, 355], [180, 180], { b: [180, 180] }) }],
     ['m_arm_circles', 'Armkreisen', 'mob_spine', ['Schulter', 'oberer Rücken'], 'Arme seitlich ausgestreckt kreisen.', 'Arme seitlich auf Schulterhöhe. Kleine Kreise, langsam größer werden, nach der halben Zeit Richtung wechseln.',
       { view: 'front', a: P(0, [255, 255], [180, 180], { b: [105, 105] }), b: P(0, [290, 290], [180, 180], { b: [70, 70] }) }]
@@ -1268,7 +1268,7 @@ App.Data.modeById = function (id, st) {
      roll.seg = Körperteil auf der Rolle ('shin' Unterschenkel, 'thigh' Oberschenkel, 'torso' Rumpf,
                 'upperArm' Oberarm, 'foreArm' Unterarm), roll.f = [von, bis] Position entlang des Körperteils
                 (0 = körpernahes Gelenk, 1 = körperfernes Gelenk bzw. Hals).
-   Dauer: 60 s, einseitige Übungen 90 s (Seitenwechsel nach der halben Zeit).
+   Dauer: 60 s, bei einseitigen Übungen 60 s je Seite (Seitenwechsel verdoppelt die Zeit, siehe adjustBlocks).
    ========================================================================== */
 (function () {
   const P = App.Pose.P;
@@ -1292,10 +1292,10 @@ App.Data.modeById = function (id, st) {
       'Sitzen, Rolle unter den Oberschenkeln, Hände hinten aufstützen, Gesäß anheben. Langsam von der Kniekehle bis zum Gesäß rollen. Füße locker, Zehen zeigen leicht nach außen und innen.',
       { anchor: 'roller', roll: { seg: 'thigh', f: [0.85, 0.15] }, a: SIT, b: SIT }],
     ['fr_itband', 'Oberschenkel außen rollen', 'lower', ['Oberschenkel außen (Tractus)', 'Hüfte außen'], 'In Seitenlage die Außenseite des Oberschenkels rollen.',
-      'Seitlich auf die Rolle legen, Unterarm stützt, oberes Bein vorne aufgestellt. Langsam von oberhalb des Knies bis zur Hüfte rollen. Druck über das obere Bein dosieren. Nach der halben Zeit Seite wechseln.',
+      'Seitlich auf die Rolle legen, Unterarm stützt, oberes Bein vorne aufgestellt. Langsam von oberhalb des Knies bis zur Hüfte rollen. Druck über das obere Bein dosieren. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { anchor: 'roller', roll: { seg: 'thigh', f: [0.85, 0.2] }, a: P(80, [180, 90], [270, 270], { r: [92, 140], hd: 80 }), b: P(80, [180, 90], [270, 270], { r: [92, 140], hd: 80 }) }],
     ['fr_gesaess', 'Gesäß rollen', 'lower', ['Gesäß', 'Piriformis'], 'Auf der Rolle sitzen, ein Bein überschlagen.',
-      'Auf die Rolle setzen, Hände hinten aufstützen. Einen Knöchel auf das andere Knie legen und das Gewicht auf diese Gesäßseite verlagern. Langsam vor und zurück rollen. Nach der halben Zeit Seite wechseln.',
+      'Auf die Rolle setzen, Hände hinten aufstützen. Einen Knöchel auf das andere Knie legen und das Gewicht auf diese Gesäßseite verlagern. Langsam vor und zurück rollen. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { anchor: 'roller', roll: { seg: 'torso', f: [-0.15, 0.15] }, a: P(-55, [190, 190], [80, 175], { r: [40, 120], hd: -15 }), b: P(-55, [190, 190], [80, 175], { r: [40, 120], hd: -15 }) }],
 
     /* Rumpf */
@@ -1306,24 +1306,24 @@ App.Data.modeById = function (id, st) {
       'Rolle quer unter dem oberen Rücken, Gesäß am Boden, Hände stützen den Kopf. Langsam über die Rolle nach hinten strecken, Ellbogen öffnen, ausatmen. Wieder aufrichten. Rolle eine Handbreit versetzen und wiederholen.',
       { anchor: 'roller', roll: { seg: 'torso', f: [0.6, 0.6] }, a: SUP, b: P(255, [250, 250], [90, 190], { hd: 240 }) }],
     ['fr_flanke', 'Seitlichen Rumpf rollen', 'core', ['seitlicher Rumpf', 'Latissimus unten'], 'In Seitenlage die Flanke zwischen Becken und Rippen rollen.',
-      'Seitenlage, Rolle unter der Flanke oberhalb des Beckens, Unterarm stützt, oberes Bein vorne aufgestellt. Sanft und langsam zwischen Becken und Rippen rollen, nicht auf die Rippen drücken. Nach der halben Zeit Seite wechseln.',
+      'Seitenlage, Rolle unter der Flanke oberhalb des Beckens, Unterarm stützt, oberes Bein vorne aufgestellt. Sanft und langsam zwischen Becken und Rippen rollen, nicht auf die Rippen drücken. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { anchor: 'roller', roll: { seg: 'torso', f: [0.25, 0.55] }, a: P(75, [180, 90], [254, 254], { r: [90, 120], hd: 75 }), b: P(75, [180, 90], [254, 254], { r: [90, 120], hd: 75 }) }],
     ['fr_hueftbeuger', 'Hüftbeuger rollen', 'core', ['Hüftbeuger', 'Leiste'], 'In Bauchlage die Vorderseite der Hüfte rollen.',
-      'Unterarmstütz in Bauchlage, Rolle unter der Hüftvorderseite. Anderes Bein seitlich angewinkelt ablegen. Kleine, langsame Bewegungen zwischen Hüftknochen und oberem Oberschenkel. Nach der halben Zeit Seite wechseln.',
+      'Unterarmstütz in Bauchlage, Rolle unter der Hüftvorderseite. Anderes Bein seitlich angewinkelt ablegen. Kleine, langsame Bewegungen zwischen Hüftknochen und oberem Oberschenkel. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { anchor: 'roller', roll: { seg: 'torso', f: [-0.1, 0.25] }, a: P(90, [180, 90], [248, 248], { hd: 100 }), b: P(90, [180, 90], [248, 248], { hd: 100 }) }],
 
     /* Oberkörper */
     ['fr_lat', 'Latissimus rollen', 'upper', ['Latissimus', 'seitlicher Rücken', 'Achsel'], 'In Seitenlage unter der Achsel rollen, Arm lang.',
-      'Seitenlage, Rolle unter der Achsel, unterer Arm lang über den Kopf, oberer Arm stützt vorne. Langsam von der Achsel bis zur Mitte des Brustkorbs rollen, dabei leicht vor und zurück drehen. Nach der halben Zeit Seite wechseln.',
+      'Seitenlage, Rolle unter der Achsel, unterer Arm lang über den Kopf, oberer Arm stützt vorne. Langsam von der Achsel bis zur Mitte des Brustkorbs rollen, dabei leicht vor und zurück drehen. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { anchor: 'roller', roll: { seg: 'torso', f: [0.95, 0.7] }, a: P(54, [54, 54], [270, 270], { b: [110, 145], hd: 54 }), b: P(54, [54, 54], [270, 270], { b: [110, 145], hd: 54 }) }],
     ['fr_trizeps', 'Trizeps rollen', 'upper', ['Trizeps', 'hintere Schulter'], 'In Seitenlage den Oberarm hinten rollen.',
-      'Seitenlage, Arm über den Kopf gestreckt, Rolle unter dem Oberarm hinten. Mit dem anderen Arm abstützen und langsam vom Ellbogen bis zur Achsel rollen. Nach der halben Zeit Seite wechseln.',
+      'Seitenlage, Arm über den Kopf gestreckt, Rolle unter dem Oberarm hinten. Mit dem anderen Arm abstützen und langsam vom Ellbogen bis zur Achsel rollen. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { anchor: 'roller', roll: { seg: 'upperArm', f: [0.45, 0.1] }, a: P(65, [50, 50], [272, 272], { b: [100, 120], hd: 70 }), b: P(65, [50, 50], [272, 272], { b: [100, 120], hd: 70 }) }],
     ['fr_unterarm', 'Unterarm rollen', 'upper', ['Unterarm', 'Handgelenkbeuger und -strecker'], 'Im Kniestand den Unterarm über die Rolle bewegen.',
-      'Kniestand, Unterarm auf der Rolle, Handfläche nach unten. Mit dem Körper Druck geben und langsam vom Handgelenk bis zum Ellbogen rollen. Dann Handfläche nach oben drehen. Nach der halben Zeit Seite wechseln.',
+      'Kniestand, Unterarm auf der Rolle, Handfläche nach unten. Mit dem Körper Druck geben und langsam vom Handgelenk bis zum Ellbogen rollen. Dann Handfläche nach oben drehen. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { anchor: 'roller', roll: { seg: 'foreArm', f: [0.9, 0.1] }, a: P(70, [175, 90], [180, 270], { b: [175, 90], hd: 80 }), b: P(70, [175, 90], [180, 270], { b: [175, 90], hd: 80 }) }],
     ['fr_brust', 'Brust & Schulter vorne rollen', 'upper', ['Brust', 'vordere Schulter'], 'In Bauchlage die Brust nahe der Schulter rollen.',
-      'Bauchlage, Rolle schräg unter der Brust nahe der Schulter, Arm seitlich ausgestreckt, anderer Arm stützt. Mit kleinen Bewegungen zwischen Brustbein und Schulter rollen. Nach der halben Zeit Seite wechseln.',
+      'Bauchlage, Rolle schräg unter der Brust nahe der Schulter, Arm seitlich ausgestreckt, anderer Arm stützt. Mit kleinen Bewegungen zwischen Brustbein und Schulter rollen. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { anchor: 'roller', roll: { seg: 'torso', f: [0.75, 0.95] }, a: P(70, [100, 95], [260, 260], { b: [160, 90], hd: 100 }), b: P(70, [100, 95], [260, 260], { b: [160, 90], hd: 100 }) }]
   ];
   const AREA_LABEL = { upper: 'Oberkörper', core: 'Rumpf', lower: 'Unterkörper' };
@@ -1331,7 +1331,7 @@ App.Data.modeById = function (id, st) {
   App.Data.FOAM = ROWS.map(function (r) {
     const one = /Seite wechseln/.test(r[5]);
     return { id: r[0], name: r[1], category: 'foam', area: r[2], subCategory: AREA_LABEL[r[2]], targetMuscles: r[3], difficulty: 1,
-      equipment: ['Faszienrolle', 'Matte (optional)'], oneSided: one, secondsEach: one ? 90 : 60, description: r[4], instructions: r[5], svgAnimation: r[6],
+      equipment: ['Faszienrolle', 'Matte (optional)'], oneSided: one, secondsEach: 60, description: r[4], instructions: r[5], svgAnimation: r[6],
       flags: {}, pattern: null, position: null, load: 'BW' };
   });
   App.Data.register(App.Data.FOAM);
@@ -1541,7 +1541,8 @@ App.Programs = (function () {
     return hb.concat(sb);
   }
 
-  /* Seitenwechsel: Die Übung bleibt EIN Block; zur Halbzeit hält die Übungszeit 5 s an (block.pause), siehe App.Timer. */
+  /* Seitenwechsel: Die geplante Zeit gilt JE SEITE (Übung dauert doppelt so lang). Die Übung bleibt EIN Block;
+     nach Seite 1 hält die Übungszeit 5 s an (block.pause), siehe App.Timer. Gilt für Kraft, HIIT, Dehnen und Faszienrolle. */
   const SIDE_PAUSE = 5, EXTRA_PREPARE = 5;
   const FLOOR_POS = ['Rückenlage', 'Bauchlage', 'Vierfüßler', 'Stütz', 'kniend', 'sitzend'];
   const FLOOR_IDS = ['st_gesaess', 'st_catcow', 'st_child', 'st_cobra', 'st_rotation', 'st_thread', 'm_9090_switch', 'm_9090_stretch', 'm_adductor_rock', 'm_frog', 'm_open_book', 'm_tspine_rot'];
@@ -1557,10 +1558,10 @@ App.Programs = (function () {
     blocks.forEach(function (b) {
       if (prev && b.exercise !== prev && b.type !== 'work' && changeover(prev, b.exercise)) b.duration += EXTRA_PREPARE;
       prev = b.exercise;
-      if (b.type === 'work' && isSided(b.exercise, sides) && b.duration >= 20) {
-        const h = b.duration / 2, m = b.motion;
-        out.push(Object.assign({}, b, { duration: b.duration + SIDE_PAUSE, pause: { at: h, len: SIDE_PAUSE },
-          motion: t => { const x = m(t); return { p: x.p, cue: 'Seite ' + (t < h ? 1 : 2) + ' · ' + x.cue }; } }));
+      if (b.type === 'work' && isSided(b.exercise, sides) && b.duration > 0) {
+        const h = b.duration, m = b.motion;            // h = geplante Zeit je Seite
+        out.push(Object.assign({}, b, { duration: 2 * h + SIDE_PAUSE, sides: 2, pause: { at: h, len: SIDE_PAUSE },
+          motion: t => { const x = m(t < h ? t : t - h); return { p: x.p, cue: 'Seite ' + (t < h ? 1 : 2) + ' · ' + x.cue }; } }));
       } else out.push(b);
     });
     return out;
@@ -3366,7 +3367,7 @@ App.UI = (function () {
   function currentMode() { return isRef() ? D.modeById('reference') : D.modeById(S.settings().style, S.settings()); }
   const hiitMode = () => D.modeById('hiit', S.settings());
   const blocksOf = (program, mode) => App.Programs.buildBlocks(program, mode, S.offsets(), hiitMode(), S.sideOverrides());
-  const workLen = b => b.duration - (b.pause ? b.pause.len : 0);   // reine Übungszeit ohne Seitenwechsel-Pause
+  const workLen = b => (b.duration - (b.pause ? b.pause.len : 0)) / (b.sides || 1);   // Übungszeit je Seite (ohne Wechselpause) – vergleichbar mit früheren Referenzwerten
   const fmtDate = d => new Date(d).toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
   /* ---------------- Referenztraining ---------------- */
@@ -3564,7 +3565,7 @@ App.UI = (function () {
         $('ringFg').style.strokeDashoffset = CIRC * Math.min(1, s.workElapsed / s.workDuration);
         if (u.lastCount !== rem) { $('count').textContent = rem; u.lastCount = rem; }
         // Einfacher Ping bei 60/30/10/3/2/1 s Restzeit (nur wenn der Block länger ist als der Schwellwert)
-        // Seitenwechsel (b.pause): zur Halbzeit langer Ton, 5 s Stillstand, danach kurzer Ping zum Weitermachen
+        // Seitenwechsel (b.pause): nach Seite 1 langer Ton, 5 s Stillstand, danach kurzer Ping zum Weitermachen
         if (b.pause && s.running) {
           if (u.lastEl < b.pause.at && s.elapsed >= b.pause.at) App.Audio.play('long');
           else if (u.lastEl < b.pause.at + b.pause.len && s.elapsed >= b.pause.at + b.pause.len) App.Audio.play('ping');
@@ -3664,7 +3665,7 @@ App.UI = (function () {
     });
     const paintSides = () => { const sd = S.sideOverrides(); Array.prototype.forEach.call(grid.querySelectorAll('.sidebtn'), b => {
       const on = App.Programs.isSided(D.byId[b.dataset.id], sd); b.setAttribute('aria-pressed', String(on)); b.textContent = (on ? '☑' : '☐') + ' ↔ Seitenwechsel';
-      b.title = on ? 'Übung wird zur Halbzeit für 5 s unterbrochen (langer Ton)' : 'Übung läuft ohne Unterbrechung durch';
+      b.title = on ? 'Geplante Zeit je Seite (Übung dauert doppelt so lang), dazwischen 5 s Wechsel (langer Ton)' : 'Übung läuft ohne Unterbrechung durch';
     }); };
     if (grid.firstChild) { paint(); paintSides(); return; }
     D.EXERCISES.concat(D.STRETCHES, D.FOAM).forEach(ex => {
@@ -3937,7 +3938,7 @@ App.SelfTest = (function () {
     }
     check('Faszienrolle: Ganzkörper je 2 (unten -> oben), Bereiche kombinierbar, keine Doppelten', foOk, foInfo);
     const fz = App.Programs.buildFoam(['lower']), fzb = App.Programs.buildBlocks(fz, D.modeById('foam'));
-    check('Faszienrolle: Zeiten 60 s / einseitig 90 s, Rollen + Druckpunkt halten', fz.items.every(it => it.secondsEach === (D.byId[it.id].oneSided ? 90 : 60)) &&
+    check('Faszienrolle: 60 s (einseitig 60 s je Seite), Rollen + Druckpunkt halten', fz.items.every(it => it.secondsEach === 60) &&
       fzb.filter(b => b.exerciseEnd).length === fz.exerciseIds.length && fzb[1].motion(3).p === 1 && /Druckpunkt halten & atmen$/.test(fzb[1].motion(26).cue));
     check('Dehnen: 12 s Vorbereitung zwischen den Übungen', D.modeById('stretch').buildBlocks(D.byId.st_brust, {})[0].duration === 12);
     check('Mobilität: dynamisch wiederholt (6 s), Dehnung gleitet und hält', mb[1].duration === 45 && mb[1].motion(3).p === 1 && mb[1].motion(6).p === 0 && sb0[1].motion(30).p === 1);
@@ -4057,20 +4058,27 @@ App.SelfTest = (function () {
     const hb = App.Programs.buildBlocks({ exerciseIds: ['hampelmann', 'high_knees', 'plank'] }, D.modeById('classic'), {}, D.modeById('hiit', { hiitRounds: 2, hiitWork: 30, hiitRest: 15 }));
     const hw = hb.filter(b => b.type === 'work');
     check('HIIT + Kraft: Dauer 345 s', App.Programs.totalSeconds(hb) === 345, App.Programs.totalSeconds(hb));
-    // 3c. Seitenwechsel (einseitige Übung: Hälfte, 5 s Pause mit langem Ton, Hälfte) und längere Vorbereitung bei Lagewechsel/neuem Material
+    // 3c. Seitenwechsel (einseitige Übung: geplante Zeit je Seite, dazwischen 5 s Pause mit langem Ton) und längere Vorbereitung bei Lagewechsel/neuem Material
     const sw = App.Programs.buildBlocks({ exerciseIds: ['bulgarian_split_squat'] }, D.modeById('kieser', { kieserSeconds: 60 }));
-    check('Seitenwechsel: Übung bleibt ein Block (60 s) mit 5 s Unterbrechung zur Halbzeit, Dauer 65 s',
-      sw.length === 2 && sw[1].duration === 65 && sw[1].pause && sw[1].pause.at === 30 && sw[1].pause.len === 5 && sw[1].exerciseEnd && App.Programs.totalSeconds(sw) === 10 + 65, sw.map(b => b.duration).join());
+    check('Seitenwechsel: 60 s je Seite in einem Block, 5 s Unterbrechung nach Seite 1, Dauer 125 s',
+      sw.length === 2 && sw[1].duration === 125 && sw[1].sides === 2 && sw[1].pause && sw[1].pause.at === 60 && sw[1].pause.len === 5 && sw[1].exerciseEnd && App.Programs.totalSeconds(sw) === 10 + 125, sw.map(b => b.duration).join());
     (function () {   // Timer: Übungszeit steht in der Unterbrechung still, danach geht es weiter
       const t = App.Timer(sw, {}); t.advance(10 + 20); let s = t.state(); const a = s.workRemaining;
-      t.advance(12); s = t.state(); const pz = s.paused && s.workRemaining === 30 && s.workElapsed === 30 && Math.round(s.pauseRemaining) === 3 && /Seite 2/.test(s.motion.cue);
-      t.advance(4); s = t.state(); const after = !s.paused && s.workElapsed === 31 && s.workRemaining === 29;
-      check('Timer: 5 s Stillstand zur Halbzeit (Anzeige friert ein), danach weiter', a === 40 && pz && after, JSON.stringify([a, pz, after]));
+      t.advance(42); s = t.state(); const pz = s.paused && s.workRemaining === 60 && s.workElapsed === 60 && Math.round(s.pauseRemaining) === 3 && /Seite 2/.test(s.motion.cue);
+      t.advance(4); s = t.state(); const after = !s.paused && s.workElapsed === 61 && s.workRemaining === 59;
+      check('Timer: 5 s Stillstand nach Seite 1 (Anzeige friert ein), danach weiter', a === 100 && pz && after, JSON.stringify([a, pz, after]));
     })();
     const ov = App.Programs.buildBlocks({ exerciseIds: ['bulgarian_split_squat', 'plank'] }, D.modeById('kieser', { kieserSeconds: 60 }), {}, undefined, { bulgarian_split_squat: false, plank: true }).filter(b => b.type === 'work');
     check('Markierung überschreibt die Voreinstellung (aus/an), Dehnung mit Seitenwechsel ist markiert',
-      !ov[0].pause && ov[0].duration === 60 && ov[1].pause && ov[1].duration === 65 && D.byId.st_brust.oneSided && D.byId.st_bizeps.oneSided &&
+      !ov[0].pause && ov[0].duration === 60 && ov[1].pause && ov[1].duration === 125 && D.byId.st_brust.oneSided && D.byId.st_bizeps.oneSided &&
       App.Programs.buildBlocks({ exerciseIds: ['st_schulter'], items: [{ id: 'st_schulter', secondsEach: 40 }] }, D.modeById('stretch')).some(b => b.pause));
+    {   // Seitenwechsel gilt für alle Arten: HIIT-Intervall, Dehnen (40 s je Seite), Zirkel; Seite 2 beginnt den Bewegungsablauf von vorn
+      const hs = App.Programs.buildBlocks({ exerciseIds: ['ausfallschritt'] }, D.modeById('hiit', { hiitRounds: 1, hiitWork: 20, hiitRest: 10 })).filter(b => b.type === 'work');
+      const ss = App.Programs.buildBlocks({ exerciseIds: ['st_schulter'], items: [{ id: 'st_schulter', secondsEach: 40 }] }, D.modeById('stretch')).filter(b => b.type === 'work');
+      const m1 = ss[0].motion(5), m2 = ss[0].motion(40 + 5);
+      check('Seitenwechsel bei HIIT (20 s -> 45 s) und Dehnen (40 s -> 85 s), Seite 2 startet neu', hs.every(b => b.duration === 45 && b.pause.at === 20) && ss[0].duration === 85 && ss[0].pause.at === 40 &&
+        m1.p === m2.p && /Seite 1/.test(m1.cue) && /Seite 2/.test(m2.cue), hs.map(b => b.duration).join() + '/' + ss[0].duration);
+    }
     const pre = ids => App.Programs.buildBlocks({ exerciseIds: ids }, D.modeById('kieser', { kieserSeconds: 60 })).filter(b => b.type === 'prepare').map(b => b.duration);
     check('Vorbereitung +5 s bei Boden/Stand-Wechsel oder neuem Material, sonst normal',
       pre(['plank', 'dead_bug']).join() === '10,10' && pre(['plank', 'hampelmann']).join() === '10,15' && pre(['hampelmann', 'plank']).join() === '10,15' &&

@@ -406,7 +406,7 @@ App.Data.REFERENCE = [
       'Mit Gewicht in beiden Händen gehen.', 'Je ein Gewicht seitlich in jeder Hand, aufrecht, Schultern tief und hinten. Mit kleinen, ruhigen Schritten gehen (oder auf der Stelle marschieren).',
       { anchor: 'free', a: P(0, [180, 180], [160, 190], { r: [200, 185] }), b: P(0, [180, 180], [200, 185], { r: [160, 190] }), props: ['dumbbell'] }],
     ['suitcase_carry', 'Suitcase Carry (einarmig)', 'full', 'Tragen', ['seitliche Bauchmuskeln', 'Griffkraft', 'Rumpf'], 1, ['Kettlebell'],
-      'Gewicht einseitig tragen wie einen Koffer.', 'Kettlebell in einer Hand neben dem Bein, nicht zur Seite neigen. Ruhig gehen oder auf der Stelle marschieren. Nach der halben Zeit Seite wechseln.',
+      'Gewicht einseitig tragen wie einen Koffer.', 'Kettlebell in einer Hand neben dem Bein, nicht zur Seite neigen. Ruhig gehen oder auf der Stelle marschieren. Beim langen Ton Seite wechseln (gleiche Zeit je Seite).',
       { anchor: 'free', a: P(0, [180, 180], [160, 190], { b: [200, 170], r: [200, 185] }), b: P(0, [180, 180], [200, 185], { b: [160, 130], r: [160, 190] }), props: ['kb'] }],
     ['front_rack_carry', 'Front-Rack Carry', 'full', 'Tragen', ['Rumpf', 'oberer Rücken', 'Schulter'], 2, ['Kettlebell'],
       'Kettlebell an der Schulter (Rack) tragen.', 'Kettlebell in Rack-Position vor der Schulter, Ellbogen nah am Körper, Rippen unten. Aufrecht gehen. Seite wechseln.',

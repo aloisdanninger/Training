@@ -192,7 +192,8 @@ App.Programs = (function () {
     return hb.concat(sb);
   }
 
-  /* Seitenwechsel: Die Übung bleibt EIN Block; zur Halbzeit hält die Übungszeit 5 s an (block.pause), siehe App.Timer. */
+  /* Seitenwechsel: Die geplante Zeit gilt JE SEITE (Übung dauert doppelt so lang). Die Übung bleibt EIN Block;
+     nach Seite 1 hält die Übungszeit 5 s an (block.pause), siehe App.Timer. Gilt für Kraft, HIIT, Dehnen und Faszienrolle. */
   const SIDE_PAUSE = 5, EXTRA_PREPARE = 5;
   const FLOOR_POS = ['Rückenlage', 'Bauchlage', 'Vierfüßler', 'Stütz', 'kniend', 'sitzend'];
   const FLOOR_IDS = ['st_gesaess', 'st_catcow', 'st_child', 'st_cobra', 'st_rotation', 'st_thread', 'm_9090_switch', 'm_9090_stretch', 'm_adductor_rock', 'm_frog', 'm_open_book', 'm_tspine_rot'];
@@ -208,10 +209,10 @@ App.Programs = (function () {
     blocks.forEach(function (b) {
       if (prev && b.exercise !== prev && b.type !== 'work' && changeover(prev, b.exercise)) b.duration += EXTRA_PREPARE;
       prev = b.exercise;
-      if (b.type === 'work' && isSided(b.exercise, sides) && b.duration >= 20) {
-        const h = b.duration / 2, m = b.motion;
-        out.push(Object.assign({}, b, { duration: b.duration + SIDE_PAUSE, pause: { at: h, len: SIDE_PAUSE },
-          motion: t => { const x = m(t); return { p: x.p, cue: 'Seite ' + (t < h ? 1 : 2) + ' · ' + x.cue }; } }));
+      if (b.type === 'work' && isSided(b.exercise, sides) && b.duration > 0) {
+        const h = b.duration, m = b.motion;            // h = geplante Zeit je Seite
+        out.push(Object.assign({}, b, { duration: 2 * h + SIDE_PAUSE, sides: 2, pause: { at: h, len: SIDE_PAUSE },
+          motion: t => { const x = m(t < h ? t : t - h); return { p: x.p, cue: 'Seite ' + (t < h ? 1 : 2) + ' · ' + x.cue }; } }));
       } else out.push(b);
     });
     return out;

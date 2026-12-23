@@ -308,7 +308,7 @@ sequenceDiagram
 | Ton | Anlass |
 |---|---|
 | Doppelping | Start und Ende einer Übung bzw. eines Satzes |
-| Langer Ton (`long`) | Beginn der Seitenwechsel-Unterbrechung zur Halbzeit; danach kurzer Ping zum Weitermachen |
+| Langer Ton (`long`) | Beginn der Seitenwechsel-Unterbrechung nach Seite 1; danach kurzer Ping zum Weitermachen |
 | Einfacher Ping | 60, 30, 10, 3, 2 und 1 s Restzeit |
 | Fanfare | Trainingsende |
 
@@ -356,7 +356,7 @@ sequenceDiagram
 | Zirkel | `buildAll` | Runden über alle Übungen, Wechselzeit, Rundenpause |
 | HIIT | `buildBlocks` | Belastung/Pause/Runden über Regler, 60 s Rundenpause, Bewegungstakt 2 s |
 | Dehnen | `buildBlocks` | 12 s Vorbereitung, 9 s in die Dehnung gleiten, dann halten (Mobilität: Wiederholung alle 6 s) |
-| Faszienrolle | `buildBlocks` | 12 s Vorbereitung; 60 s, einseitig 90 s; im 30-s-Zyklus 24 s rollen, 6 s Druckpunkt halten |
+| Faszienrolle | `buildBlocks` | 12 s Vorbereitung; 60 s, einseitig 60 s je Seite; im 30-s-Zyklus 24 s rollen, 6 s Druckpunkt halten |
 
 Jeder Block liefert `motion(t)` → `{p, cue}`. Dabei ist `p` (0…1) der Fortschritt der Bewegung für die Animation und `cue` der angezeigte Phasentext.
 

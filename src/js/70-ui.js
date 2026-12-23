@@ -113,7 +113,7 @@ App.UI = (function () {
   function currentMode() { return isRef() ? D.modeById('reference') : D.modeById(S.settings().style, S.settings()); }
   const hiitMode = () => D.modeById('hiit', S.settings());
   const blocksOf = (program, mode) => App.Programs.buildBlocks(program, mode, S.offsets(), hiitMode(), S.sideOverrides());
-  const workLen = b => b.duration - (b.pause ? b.pause.len : 0);   // reine Übungszeit ohne Seitenwechsel-Pause
+  const workLen = b => (b.duration - (b.pause ? b.pause.len : 0)) / (b.sides || 1);   // Übungszeit je Seite (ohne Wechselpause) – vergleichbar mit früheren Referenzwerten
   const fmtDate = d => new Date(d).toLocaleDateString('de-AT', { day: '2-digit', month: '2-digit', year: 'numeric' });
 
   /* ---------------- Referenztraining ---------------- */
@@ -311,7 +311,7 @@ App.UI = (function () {
         $('ringFg').style.strokeDashoffset = CIRC * Math.min(1, s.workElapsed / s.workDuration);
         if (u.lastCount !== rem) { $('count').textContent = rem; u.lastCount = rem; }
         // Einfacher Ping bei 60/30/10/3/2/1 s Restzeit (nur wenn der Block länger ist als der Schwellwert)
-        // Seitenwechsel (b.pause): zur Halbzeit langer Ton, 5 s Stillstand, danach kurzer Ping zum Weitermachen
+        // Seitenwechsel (b.pause): nach Seite 1 langer Ton, 5 s Stillstand, danach kurzer Ping zum Weitermachen
         if (b.pause && s.running) {
           if (u.lastEl < b.pause.at && s.elapsed >= b.pause.at) App.Audio.play('long');
           else if (u.lastEl < b.pause.at + b.pause.len && s.elapsed >= b.pause.at + b.pause.len) App.Audio.play('ping');
@@ -411,7 +411,7 @@ App.UI = (function () {
     });
     const paintSides = () => { const sd = S.sideOverrides(); Array.prototype.forEach.call(grid.querySelectorAll('.sidebtn'), b => {
       const on = App.Programs.isSided(D.byId[b.dataset.id], sd); b.setAttribute('aria-pressed', String(on)); b.textContent = (on ? '☑' : '☐') + ' ↔ Seitenwechsel';
-      b.title = on ? 'Übung wird zur Halbzeit für 5 s unterbrochen (langer Ton)' : 'Übung läuft ohne Unterbrechung durch';
+      b.title = on ? 'Geplante Zeit je Seite (Übung dauert doppelt so lang), dazwischen 5 s Wechsel (langer Ton)' : 'Übung läuft ohne Unterbrechung durch';
     }); };
     if (grid.firstChild) { paint(); paintSides(); return; }
     D.EXERCISES.concat(D.STRETCHES, D.FOAM).forEach(ex => {

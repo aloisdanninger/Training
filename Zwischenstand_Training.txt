@@ -113,10 +113,12 @@ Neue Übung: eine Zeile in EXERCISE_ROWS (10-data-exercises.js). Neuer Stil: Ein
 - Übungsbeschreibung während der Übung einklappbar (#tDetails, Zustand pro Gerät in localStorage).
 - Faszienrolle (eigener Abschnitt unter Dehnen): 14 Übungen (13-data-foam.js, Kategorie 'foam'),
   Bereiche wie Trainingsbereiche (Ganzkörper = je 2 Unter/Rumpf/Ober, Einzelbereich bis 5, Mehrfachauswahl,
-  Auswahl in settings.foamAreas). Modus 'foam': 12 s Vorbereitung, 60 s bzw. 90 s bei einseitigen Übungen
+  Auswahl in settings.foamAreas). Modus 'foam': 12 s Vorbereitung, 60 s (einseitige Übungen 60 s je Seite)
   (Seite wechseln), Zyklus 24 s rollen + 6 s Druckpunkt halten. Animation: Anker 'roller' (Rolle unter Körpersegment).
 
-- Seitenwechsel: Übung bleibt EIN Block (Countdown/Ring laufen durchgehend); zur Halbzeit 5 s Stillstand (block.pause = {at,len}, App.Timer
+- Seitenwechsel (alle Arten: Kraft, HIIT, Dehnen, Faszien): geplante Zeit gilt JE SEITE -> Block dauert 2×Zeit + 5 s (block.sides = 2,
+  adjustBlocks); Seite 2 startet die Bewegung von vorn; Referenz speichert die Zeit je Seite (workLen / sides).
+  Übung bleibt EIN Block (Countdown/Ring laufen durchgehend); nach Seite 1 5 s Stillstand (block.pause = {at,len}, App.Timer
   liefert workElapsed/workRemaining/paused), langer Ton am Beginn, kurzer Ping am Ende. Markierung je Übung im Übungskatalog
   (Knopf "↔ Seitenwechsel", Store.sides, wird synchronisiert) überschreibt die Voreinstellung oneSided; App.Programs.isSided.
 - Dehnung: Brust = "Brustdehnung im Türrahmen", Bizeps = "Bizepsdehnung an der Wand" (gleiche IDs st_brust/st_bizeps, einseitig); Prop 'wallB'.
