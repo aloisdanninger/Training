@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1798054565001,
+ "updatedAt": 1798055409370,
  "settings": {
   "areas": [
    "hiit"
@@ -1047,6 +1047,33 @@
    "durationSec": 344,
    "t": 1798054565001,
    "after": true
+  },
+  {
+   "id": "s1798054565002r02b",
+   "date": "2026-12-23T19:36:05.002Z",
+   "kind": "strength",
+   "areaIds": [
+    "hiit"
+   ],
+   "modeId": "circuit",
+   "programType": "random",
+   "exerciseIds": [
+    "dampflok",
+    "schattenboxen",
+    "lateral_shuffle",
+    "thruster",
+    "carioca"
+   ],
+   "done": [
+    "dampflok",
+    "schattenboxen",
+    "lateral_shuffle",
+    "thruster",
+    "carioca"
+   ],
+   "completed": true,
+   "durationSec": 844,
+   "t": 1798055409370
   }
  ],
  "favorites": [],
