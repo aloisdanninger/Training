@@ -1,15 +1,15 @@
 {
  "version": 1,
- "updatedAt": 1798052173958,
+ "updatedAt": 1798054565001,
  "settings": {
   "areas": [
-   "full"
+   "hiit"
   ],
   "style": "circuit",
   "kieserSeconds": 120,
   "programType": "random",
   "sound": true,
-  "noJump": false,
+  "noJump": true,
   "kneeFriendly": false,
   "wristFriendly": true,
   "gear": {
@@ -20,10 +20,12 @@
    "Stuhl": false
   },
   "classicSets": 3,
-  "hiitRounds": 2,
+  "hiitRounds": 3,
   "animStyle": "yoga",
   "circuitRounds": 4,
-  "circuitSeconds": 45
+  "circuitSeconds": 45,
+  "hiitWork": 30,
+  "hiitRest": 15
  },
  "sessions": [
   {
@@ -1016,6 +1018,34 @@
    "completed": true,
    "durationSec": 1150,
    "t": 1797765451989,
+   "after": true
+  },
+  {
+   "id": "s17980542210698a86",
+   "date": "2026-12-23T19:30:21.069Z",
+   "kind": "warmup",
+   "areaIds": [
+    "hiit"
+   ],
+   "modeId": "warmup",
+   "programType": "warmup",
+   "exerciseIds": [
+    "schattenboxen",
+    "a_march",
+    "carioca",
+    "m_calf_dynamic",
+    "m_cossack"
+   ],
+   "done": [
+    "schattenboxen",
+    "a_march",
+    "carioca",
+    "m_calf_dynamic",
+    "m_cossack"
+   ],
+   "completed": true,
+   "durationSec": 344,
+   "t": 1798054565001,
    "after": true
   }
  ],
