@@ -1,11 +1,9 @@
 {
  "version": 1,
- "updatedAt": 1797765457460,
+ "updatedAt": 1798051749053,
  "settings": {
   "areas": [
-   "lower",
-   "core",
-   "upper"
+   "full"
   ],
   "style": "circuit",
   "kieserSeconds": 120,
@@ -24,7 +22,7 @@
   "classicSets": 3,
   "hiitRounds": 2,
   "animStyle": "yoga",
-  "circuitRounds": 3,
+  "circuitRounds": 4,
   "circuitSeconds": 45
  },
  "sessions": [
