@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1798055409370,
+ "updatedAt": 1798055434356,
  "settings": {
   "areas": [
    "hiit"
@@ -1073,7 +1073,11 @@
    ],
    "completed": true,
    "durationSec": 844,
-   "t": 1798055409370
+   "t": 1798055429875,
+   "kg": {
+    "schattenboxen": 2,
+    "thruster": 3
+   }
   }
  ],
  "favorites": [],
@@ -1193,6 +1197,14 @@
   "wadenheben_gebeugt": {
    "kg": 4,
    "t": 1797764224941
+  },
+  "schattenboxen": {
+   "kg": 2,
+   "t": 1798055423192
+  },
+  "thruster": {
+   "kg": 3,
+   "t": 1798055429875
   }
  },
  "ratings": {
@@ -1603,6 +1615,31 @@
    "offset": 0,
    "last": "richtig",
    "t": 1797764199171
+  },
+  "dampflok": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1798055416273
+  },
+  "schattenboxen": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1798055425203
+  },
+  "lateral_shuffle": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1798055426989
+  },
+  "thruster": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1798055432024
+  },
+  "carioca": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1798055434356
   }
  },
  "sides": {
