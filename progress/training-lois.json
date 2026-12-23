@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1798051749053,
+ "updatedAt": 1798052173958,
  "settings": {
   "areas": [
    "full"
@@ -1140,7 +1140,7 @@
  },
  "ratings": {
   "side_plank": 5,
-  "liegestuetz": 3,
+  "liegestuetz": 5,
   "schulterdruecken": 5,
   "bent_over_row": 5,
   "kurzhantelrudern": 5,
@@ -1179,7 +1179,7 @@
   "kniebeuge": 4,
   "romanian_deadlift": 5,
   "glute_bridge": 5,
-  "ausfallschritt": 5,
+  "ausfallschritt": 4,
   "st_waden": 5,
   "st_hamstring": 5,
   "st_gesaess": 5,
@@ -1187,7 +1187,7 @@
   "st_hueftbeuger": 5,
   "schraeg_liegestuetz": 5,
   "arnold_press": 5,
-  "enge_liegestuetz": 3,
+  "enge_liegestuetz": 4,
   "upright_row": 5,
   "hammer_curl": 5,
   "trizeps_dip": 3,
@@ -1566,12 +1566,68 @@
    "t": 1796065059397
   },
   "st_rotation": {
-   "on": false,
-   "t": 1796065072801
+   "on": true,
+   "t": 1798052109389
   },
   "st_brustoeffner": {
    "on": true,
    "t": 1796065083467
+  },
+  "kurzhantelrudern": {
+   "on": false,
+   "t": 1798051809621
+  },
+  "trizeps_kickback": {
+   "on": false,
+   "t": 1798051833289
+  },
+  "pallof_press": {
+   "on": true,
+   "t": 1798051863356
+  },
+  "holzhacker": {
+   "on": false,
+   "t": 1798051936206
+  },
+  "liegestuetz_rotation": {
+   "on": false,
+   "t": 1798051998471
+  },
+  "kb_march": {
+   "on": true,
+   "t": 1798052058374
+  },
+  "band_donkey_kick": {
+   "on": true,
+   "t": 1798052075776
+  },
+  "m_adductor_rock": {
+   "on": false,
+   "t": 1798052132291
+  },
+  "m_cossack": {
+   "on": true,
+   "t": 1798052144857
+  },
+  "m_shoulder_cars": {
+   "on": false,
+   "t": 1798052158675
+  },
+  "fr_waden": {
+   "on": true,
+   "t": 1798052166841
+  },
+  "fr_schienbein": {
+   "on": true,
+   "t": 1798052170245
+  },
+  "fr_quad": {
+   "on": true,
+   "t": 1798052171839
+  },
+  "fr_hamstring": {
+   "on": true,
+   "t": 1798052173958
   }
  }
 }
