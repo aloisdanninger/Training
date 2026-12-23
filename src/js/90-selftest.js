@@ -197,6 +197,31 @@ App.SelfTest = (function () {
       check('Seitenwechsel bei HIIT (20 s -> 45 s) und Dehnen (40 s -> 85 s), Seite 2 startet neu', hs.every(b => b.duration === 45 && b.pause.at === 20) && ss[0].duration === 85 && ss[0].pause.at === 40 &&
         m1.p === m2.p && /Seite 1/.test(m1.cue) && /Seite 2/.test(m2.cue), hs.map(b => b.duration).join() + '/' + ss[0].duration);
     }
+    {   // Warm-up: 4-5 Min., Cardio zuerst, dann Mobilität passend zum Bereich, beachtet Filter, Festhalten, zählt nur als Zeit
+      const P = App.Programs, wm = D.modeById('warmup'), isC = id => D.byId[id].category === 'hiit';
+      let okLen = true, okOrder = true, okArea = true, okFilter = true, okKeep = true, lens = [];
+      for (let r = 0; r < 40; r++) {
+        const areas = [['upper'], ['lower'], ['core'], ['hiit'], ['upper', 'lower', 'core']][r % 5];
+        const w = P.buildWarmup(areas), secs = P.totalSeconds(P.buildBlocks(w, wm)); lens.push(Math.round(secs));
+        if (secs < 220 || secs > 310) okLen = false;
+        const firstM = w.exerciseIds.findIndex(id => !isC(id));
+        if (firstM < 2 || w.exerciseIds.slice(firstM).some(isC) || w.exerciseIds.slice(firstM).some(id => D.byId[id].category !== 'stretch')) okOrder = false;
+        if (areas.length === 1 && areas[0] === 'upper' && !w.exerciseIds.filter(id => !isC(id)).every(id => /shoulder|arm_|tspine|open_book|wall_rot|schulterblatt/.test(id))) okArea = false;
+        if (areas.length === 1 && areas[0] === 'lower' && w.exerciseIds.filter(id => !isC(id)).some(id => /shoulder|arm_circ|schulterblatt|tspine/.test(id))) okArea = false;
+        const f = P.buildWarmup(areas, null, null, null, { noJump: true, kneeFriendly: true, gear: { Stuhl: false } });
+        if (f.exerciseIds.some(id => !P.allowed(D.byId[id], { noJump: true, kneeFriendly: true, gear: { Stuhl: false } }))) okFilter = false;
+        const keep = {}; keep[w.exerciseIds[0]] = true; keep[w.exerciseIds[w.exerciseIds.length - 1]] = true;
+        const w2 = P.buildWarmup(areas, null, keep, w);
+        if (w2.exerciseIds.indexOf(w.exerciseIds[0]) < 0 || w2.exerciseIds.indexOf(w.exerciseIds[w.exerciseIds.length - 1]) < 0 || new Set(w2.exerciseIds).size !== w2.exerciseIds.length) okKeep = false;
+      }
+      check('Warm-up dauert 4-5 Min. (220-310 s inkl. Wechsel)', okLen, lens.slice(0, 8).join(','));
+      check('Warm-up: zuerst Cardio (mind. 2), danach nur Mobilität', okOrder);
+      check('Warm-up passt zum gewählten Bereich (Oberkörper: Schulter/Brustwirbelsäule, Unterkörper: keine Schulter)', okArea);
+      check('Warm-up beachtet Filter (ohne Sprünge/Knie/Material)', okFilter);
+      check('Warm-up: Festhalten bleibt beim Neu würfeln, keine Doppelten', okKeep);
+      check('Warm-up-Statistik: eigene Art, aber nur Zeit/Punkt (after), keine Einheit',
+        App.Stats.kindOf({ kind: 'warmup', areaIds: ['upper'] }) === 'warmup' && App.Stats.kindOf({ kind: 'strength', areaIds: ['upper'] }) === 'kraft');
+    }
     const pre = ids => App.Programs.buildBlocks({ exerciseIds: ids }, D.modeById('kieser', { kieserSeconds: 60 })).filter(b => b.type === 'prepare').map(b => b.duration);
     check('Vorbereitung +5 s bei Boden/Stand-Wechsel oder neuem Material, sonst normal',
       pre(['plank', 'dead_bug']).join() === '10,10' && pre(['plank', 'hampelmann']).join() === '10,15' && pre(['hampelmann', 'plank']).join() === '10,15' &&

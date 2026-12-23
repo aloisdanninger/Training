@@ -75,6 +75,12 @@
 <main id="preview" class="screen" hidden>
   <h1 id="pvTitle">Dein Training</h1>
   <p id="pvSummary" class="muted"></p>
+  <section class="card" id="pvWarmCard">
+    <h2>🤸 Warm-up</h2>
+    <label class="row"><input type="checkbox" id="pvWarmOn"> <span>Warm-up vorweg (ca. <span id="pvWarmMin"></span> Min.): erst Cardio, dann Mobilität</span></label>
+    <ol id="pvWarmList" class="exlist"></ol>
+    <button id="pvWarmRe" type="button" class="btn">🎲 Warm-up neu würfeln</button>
+  </section>
   <section class="card"><h2>Material</h2><ul id="pvGear" class="gear"></ul></section>
   <section class="card"><h2>Übungen</h2><ol id="pvList" class="exlist"></ol></section>
   <div class="controls">

@@ -35,6 +35,7 @@ App.Data.MODES = (function () {
   function stretchMotion(t) { return { p: ease(clamp01(t / 9)), cue: t < 9 ? 'In die Dehnung gehen' : 'Halten & ruhig atmen' }; }
 
   /** Mobilität (dynamisch): langsame, kontrollierte Wiederholungen, eine Wiederholung dauert 6 s. */
+  function warmMotion(t) { const k = (t % 3) / 3; return { p: k < 0.5 ? ease(k * 2) : ease(2 - k * 2), cue: 'Locker bewegen' }; }   // Warm-up Cardio: lockerer 3-s-Takt
   function mobilityMotion(t) { const k = (t % 6) / 6; return { p: k < 0.5 ? ease(k * 2) : ease(2 - k * 2), cue: 'Langsam & kontrolliert' }; }
 
   /** Faszienrolle: 4 langsame Rollbewegungen à 6 s, dann 6 s an einem Druckpunkt halten (Zyklus 30 s). */
@@ -116,6 +117,13 @@ App.Data.MODES = (function () {
       buildBlocks: function (ex, ctx) {
         const m = ex.dynamic ? mobilityMotion : stretchMotion;      // Mobilität = Bewegung, Dehnung = gleiten + halten
         return [prepare(ex, 12, m), work(ex, ex.dynamic ? 'Mobilität' : 'Dehnen', (ctx && ctx.secondsEach) || 60, m)];
+      }
+    },
+    {
+      id: 'warmup', short: 'Warm-up', label: 'Warm-up', kind: 'warmup',      // Cardio (locker) zuerst, danach dynamische Mobilität
+      buildBlocks: function (ex, ctx) {
+        const m = ex.dynamic ? mobilityMotion : warmMotion;
+        return [prepare(ex, 8, m), work(ex, ex.dynamic ? 'Mobilität' : 'Aufwärmen', (ctx && ctx.secondsEach) || 30, m)];
       }
     },
     {

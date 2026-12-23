@@ -175,6 +175,45 @@ App.Programs = (function () {
   }
 
   /**
+   * Warm-up (4-5 Min.): zuerst lockeres Cardio (2, bei reinem HIIT 3 Übungen; ohne Sprünge zuerst), danach dynamische Mobilität passend zu den
+   * gewählten Bereichen (reihum aus den Bereichs-Pools). Beachtet Filter (Sprünge/Knie/Handgelenk/Material); keep/prev wie beim Dehnen (Festhalten).
+   */
+  const WARM_CARDIO = ['a_march', 'schattenboxen', 'lateral_shuffle', 'carioca', 'hampelmann', 'anfersen', 'high_knees', 'a_skip'];
+  const WARM_MOB = {
+    upper: ['m_shoulder_cars', 'm_arm_circles', 'm_tspine_rot', 'm_open_book', 'm_wall_rotation', 'st_schulterblatt'],
+    lower: ['m_9090_switch', 'm_cossack', 'm_adductor_rock', 'm_wgs', 'm_knee_to_wall', 'm_ankle_circles', 'm_calf_dynamic'],
+    core: ['st_catcow', 'm_open_book', 'm_tspine_rot', 'm_wgs', 'm_chair_ext'],
+    hiit: ['m_wgs', 'm_cossack', 'm_ankle_circles', 'm_shoulder_cars', 'm_calf_dynamic', 'm_arm_circles']
+  };
+  const WARM_TARGET = 240, WARM_MAX = 290, WARM_CARDIO_SECS = 40, WARM_MOB_SECS = 30;
+  function buildWarmup(areaIds, rnd, keep, prev, filter) {
+    rnd = rnd || Math.random;
+    const ok = id => D.byId[id] && allowed(D.byId[id], filter);
+    const isC = id => D.byId[id].category === 'hiit';
+    const kept = prev && keep ? prev.items.filter(i => keep[i.id]) : [];
+    const claimed = {}; kept.forEach(i => { claimed[i.id] = true; });
+    const estOf = it => 8 + 5 + (D.byId[it.id].oneSided ? 2 * it.secondsEach + 5 : it.secondsEach);
+    const areas = (areaIds || []).filter(a => WARM_MOB[a] || a === 'full');
+    const hiitOnly = areas.length > 0 && areas.every(a => a === 'hiit'), want = hiitOnly ? 3 : 2;
+    const keptC = kept.filter(i => isC(i.id)).length;
+    const freshC = shuffled(WARM_CARDIO.filter(id => ok(id) && !claimed[id]), rnd).slice(0, Math.max(0, want - keptC))
+      .sort((a, b) => !!D.byId[a].flags.jump - !!D.byId[b].flags.jump).map(id => ({ id: id, secondsEach: WARM_CARDIO_SECS }));
+    const pools = (areas.length ? areas : ['upper', 'lower', 'core']).reduce((l, a) => l.concat(a === 'full' ? [WARM_MOB.upper, WARM_MOB.lower, WARM_MOB.core] : [WARM_MOB[a]]), []);
+    const sh = pools.map(p => shuffled(p.filter(id => ok(id) && !claimed[id]), rnd)), cand = [];
+    for (let k = 0; k < 8; k++) sh.forEach(p => { if (p[k] && cand.indexOf(p[k]) < 0) cand.push(p[k]); });
+    let total = kept.concat(freshC).reduce((s, i) => s + estOf(i), 0);
+    const freshM = [];
+    cand.forEach(id => {
+      const it = { id: id, secondsEach: WARM_MOB_SECS };
+      if (total < WARM_TARGET && total + estOf(it) <= WARM_MAX) { freshM.push(it); total += estOf(it); }
+    });
+    let items = kept.length ? mergeKeep(prev.items, keep, i => isC(i.id) ? 'c' : 'm', { c: freshC, m: freshM }) : freshC.concat(freshM);
+    const rank = i => isC(i.id) ? 0 : onFloor(D.byId[i.id]) ? 2 : 1;            // Cardio, dann stehend, dann Boden (weniger Umbauen)
+    items = items.map((i, n) => ({ i: i, n: n })).sort((a, b) => rank(a.i) - rank(b.i) || a.n - b.n).map(x => x.i);
+    return { id: 'warm-' + Date.now(), type: 'warmup', label: 'Warm-up', areaIds: areaIds || [], exerciseIds: items.map(i => i.id), items: items };
+  }
+
+  /**
    * Programm + Modus -> flache Blockliste (TrainingSession-Ablauf).
    * Jeder Block erhält exerciseIndex/exerciseCount für die Anzeige.
    */
@@ -257,6 +296,6 @@ App.Programs = (function () {
     return order.map(k => map[k]).sort((a, b) => (rank[a.item] == null ? 9 : rank[a.item]) - (rank[b.item] == null ? 9 : rank[b.item]));
   }
 
-  return { allowed: allowed, kgOptions: kgOptions, unitOf: unitOf, slotCount: slotCount, buildProgram: buildProgram, buildStretch: buildStretch, buildFoam: buildFoam, stretchForAreas: stretchForAreas,
+  return { allowed: allowed, kgOptions: kgOptions, unitOf: unitOf, slotCount: slotCount, buildProgram: buildProgram, buildStretch: buildStretch, buildFoam: buildFoam, buildWarmup: buildWarmup, stretchForAreas: stretchForAreas,
     buildBlocks: buildBlocks, isSided: isSided, totalSeconds: totalSeconds, equipmentSummary: equipmentSummary, ratingWeight: ratingWeight, areaById: areaById };
 })();

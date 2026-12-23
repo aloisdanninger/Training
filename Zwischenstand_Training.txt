@@ -186,3 +186,5 @@ Animationsstil (Strichfigur / Yoga-Stil)
   Arm öffnet seitlich, Inset von oben).
 - Prüfhilfe: App.AnimationYoga-Player hat gaps(k) = Bodenabstand je Körperpunkt im Bild k (0 = Kontakt).
 - 40-animation.js: createPlayer wählt je setExercise den Stil. Zubehör (Wand, Stufe, Stange, Gewichte, Seil, Faszienrolle) wird als 3D-Objekt gezeichnet; Frontalansicht = Oberkörper zum Betrachter gedreht.
+
+- Warm-up (4-5 Min.): in der Vorschau vor Kraft-/Referenztraining, Voreinstellung AN, abwählbar (settings.warmup). Erst Cardio (locker, 2-3 Übungen), dann Mobilität passend zu den gewählten Bereichen; Filter werden beachtet; Festhalten/Neu würfeln. Läuft als eigene Sitzung vor dem Training (Stopp = überspringen), Statistik: nur Zeit + Kalenderpunkt (after), Art "Warm-up". Selftests ergänzt (Länge, Reihenfolge, Bereich, Filter, Festhalten, Stats).

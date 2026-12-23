@@ -225,19 +225,9 @@ App.UI = (function () {
 
   /* ---------------- Übersicht vor dem Start ---------------- */
   function esc(t) { return String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]); }
-  function openPreview(program, mode, kind, locked) {
-    pending = { program: program, mode: mode, kind: kind, locked: locked || {} };
-    const rerollable = (kind === 'strength' && program.type === 'random') || (kind === 'stretch' && !!program.programIds) || (kind === 'foam' && !!program.foamAreas);
-    const blocks = blocksOf(program, mode), perEx = {};
-    blocks.forEach(b => { if (b.type === 'work') perEx[b.exerciseIndex] = (perEx[b.exerciseIndex] || 0) + b.duration; });
-    const sides = S.sideOverrides();
-    $('pvTitle').textContent = kind === 'stretch' || kind === 'foam' ? program.label : program.type === 'reference' ? '📋 Referenztraining' : 'Dein Training';
-    const hasH = program.exerciseIds.some(id => D.byId[id].category === 'hiit'), hasK = program.exerciseIds.some(id => D.byId[id].category !== 'hiit');
-    const label = kind !== 'strength' ? mode.label : [hasH ? hiitMode().label : '', hasK ? mode.label : ''].filter(Boolean).join(' + ');
-    $('pvSummary').textContent = program.exerciseIds.length + ' Übungen · ca. ' + Math.round(App.Programs.totalSeconds(blocks) / 60) + ' Minuten · ' + label +
-      (program.type === 'random' ? ' · Zufallsprogramm' : program.type === 'reference' ? ' · Leistungscheck, am Ende Vergleich mit dem letzten Mal' : '');
-    // Material
-    const gear = App.Programs.equipmentSummary(program.exerciseIds), ul = $('pvGear'); ul.textContent = '';
+  function renderGear() {
+    const program = pending.program;
+    const gear = App.Programs.equipmentSummary(program.exerciseIds.concat(warmOn() ? pending.warm.exerciseIds : [])), ul = $('pvGear'); ul.textContent = '';
     if (!gear.length) ul.innerHTML = '<li>Kein Material nötig 🎉</li>';
     gear.forEach(function (g) {
       let detail = '';
@@ -247,6 +237,27 @@ App.UI = (function () {
       li.innerHTML = '<b>' + esc(g.item) + (g.optional ? ' (optional)' : '') + '</b><small>' + detail + '</small>';
       ul.appendChild(li);
     });
+  }
+  const warmAreas = p => p.areaIds && p.areaIds.length ? p.areaIds : ['upper', 'lower', 'core'];
+  const warmOn = () => !!pending.warm && S.settings().warmup !== false;      // Warm-up: Voreinstellung AN, abwählbar
+  function openPreview(program, mode, kind, locked, warmState) {
+    pending = { program: program, mode: mode, kind: kind, locked: locked || {}, warm: null, wlocked: {} };
+    if (kind === 'strength') {        // Warm-up zum gewählten Training (bleibt beim Neu würfeln des Trainings erhalten)
+      pending.warm = warmState ? warmState.warm : App.Programs.buildWarmup(warmAreas(program), null, null, null, filterOf(S.settings()));
+      pending.wlocked = warmState ? warmState.wlocked : {};
+    }
+    const rerollable = (kind === 'strength' && program.type === 'random') || (kind === 'stretch' && !!program.programIds) || (kind === 'foam' && !!program.foamAreas);
+    const blocks = blocksOf(program, mode), perEx = {};
+    blocks.forEach(b => { if (b.type === 'work') perEx[b.exerciseIndex] = (perEx[b.exerciseIndex] || 0) + b.duration; });
+    const sides = S.sideOverrides();
+    $('pvTitle').textContent = kind === 'stretch' || kind === 'foam' ? program.label : program.type === 'reference' ? '📋 Referenztraining' : 'Dein Training';
+    const hasH = program.exerciseIds.some(id => D.byId[id].category === 'hiit'), hasK = program.exerciseIds.some(id => D.byId[id].category !== 'hiit');
+    const label = kind !== 'strength' ? mode.label : [hasH ? hiitMode().label : '', hasK ? mode.label : ''].filter(Boolean).join(' + ');
+    $('pvSummary').textContent = program.exerciseIds.length + ' Übungen · ca. ' + Math.round(App.Programs.totalSeconds(blocks) / 60) + ' Minuten · ' + label +
+      (program.type === 'random' ? ' · Zufallsprogramm' : program.type === 'reference' ? ' · Leistungscheck, am Ende Vergleich mit dem letzten Mal' : '');
+    pending.baseSummary = $('pvSummary').textContent;
+    renderWarm();
+    renderGear();
     // Übungsliste, gruppiert nach Bereich (nur bei Kraftprogrammen)
     const ol = $('pvList'), cnt = App.Stats.counts(S.history()); ol.textContent = ''; let lastCat = null;
     program.exerciseIds.forEach(function (id, i) {
@@ -272,6 +283,26 @@ App.UI = (function () {
     updateReroll();
     show('preview');
   }
+  /** Warm-up-Karte der Übersicht: Schalter, Liste (mit Festhalten), Zeit in der Zusammenfassung. */
+  function renderWarm() {
+    const card = $('pvWarmCard'), w = pending.warm;
+    card.hidden = !w;
+    if (!w) return;
+    const on = warmOn(), secs = App.Programs.totalSeconds(blocksOf(w, D.modeById('warmup'))), ol = $('pvWarmList'), sides = S.sideOverrides();
+    $('pvWarmOn').checked = on; $('pvWarmMin').textContent = Math.round(secs / 60);
+    $('pvSummary').textContent = pending.baseSummary + (on ? ' · plus Warm-up ca. ' + Math.round(secs / 60) + ' Min.' : '');
+    ol.textContent = ''; ol.hidden = !on; $('pvWarmRe').hidden = !on;
+    const per = {}; blocksOf(w, D.modeById('warmup')).forEach(b => { if (b.type === 'work') per[b.exerciseIndex] = (per[b.exerciseIndex] || 0) + b.duration; });
+    w.exerciseIds.forEach(function (id, i) {
+      const ex = D.byId[id], li = document.createElement('li');
+      li.innerHTML = '<b>' + esc(ex.name) + '</b> <span class="muted">· ' + fmt(per[i]) + ' min</span><small>' + (ex.category === 'hiit' ? 'Cardio (locker)' : 'Mobilität') + ' · ' + esc(ex.targetMuscles.join(', ')) + (App.Programs.isSided(ex, sides) ? ' · ↔ Seitenwechsel' : '') + '</small>';
+      const pin = document.createElement('button'); pin.type = 'button'; pin.className = 'pin';
+      const upd = () => { const l = !!pending.wlocked[id]; pin.textContent = l ? '🔒' : '📌'; pin.classList.toggle('on', l); li.classList.toggle('locked', l); pin.setAttribute('aria-pressed', l); pin.setAttribute('aria-label', (l ? 'Festhalten aufheben: ' : 'Festhalten: ') + ex.name); };
+      pin.onclick = () => { if (pending.wlocked[id]) delete pending.wlocked[id]; else pending.wlocked[id] = true; upd(); $('pvWarmRe').disabled = w.exerciseIds.every(x => pending.wlocked[x]); };
+      li.insertBefore(pin, li.firstChild); upd(); ol.appendChild(li);
+    });
+    $('pvWarmRe').disabled = w.exerciseIds.every(x => pending.wlocked[x]);
+  }
   /** Beschriftung/Zustand des Würfel-Knopfs je nach Festhalte-Markierungen. */
   function updateReroll() {
     const ids = pending.program.exerciseIds, n = ids.filter(id => pending.locked[id]).length;
@@ -284,14 +315,14 @@ App.UI = (function () {
     const np = lk === 'foam' ? App.Programs.buildFoam(p.foamAreas, null, k, p) : lk === 'stretch' ? App.Programs.buildStretch(p.programIds, null, k, p) : buildStrength(k, p);
     const keepNow = {}; np.exerciseIds.forEach(id => { if (k[id]) keepNow[id] = true; });
     if (p.after) np.after = true;
-    openPreview(np, pending.mode, lk, keepNow);
+    openPreview(np, pending.mode, lk, keepNow, pending.warm ? { warm: pending.warm, wlocked: pending.wlocked } : null);
   }
 
   function run(program, mode, meta) {
     const blocks = blocksOf(program, mode);
     const totalAll = App.Programs.totalSeconds(blocks), workSecs = {};
     blocks.forEach(b => { if (b.type === 'work') { const id = program.exerciseIds[b.exerciseIndex]; workSecs[id] = (workSecs[id] || 0) + workLen(b); } });
-    session = { program: program, mode: mode, kind: meta.kind, startedAt: new Date(), doneCount: 0, completed: [], base: {}, chosen: {}, kg: {}, workSecs: workSecs, savedId: null,
+    session = { program: program, mode: mode, kind: meta.kind, next: meta.next, startedAt: new Date(), doneCount: 0, completed: [], base: {}, chosen: {}, kg: {}, workSecs: workSecs, savedId: null,
       ui: { lastCount: null, lastCue: null, lastRem: null, lastEl: 0 } };
     shownEx = null; show('train'); requestWake();
     timer = App.Timer(blocks, {
@@ -299,7 +330,7 @@ App.UI = (function () {
         if (shownEx !== b.exercise) { shownEx = b.exercise; showExercise(b); }
         App.Audio.play(b.sound);                              // Doppelping bei Start einer Übung/eines Satzes
         session.ui.lastRem = null; session.ui.lastEl = 0;
-        $('tProgress').textContent = (b.exerciseIndex + 1) + ' / ' + b.exerciseCount + (b.type === 'prepare' ? ' · Vorbereitung' : '');
+        $('tProgress').textContent = (session.kind === 'warmup' ? 'Warm-up · ' : '') + (b.exerciseIndex + 1) + ' / ' + b.exerciseCount + (b.type === 'prepare' ? ' · Vorbereitung' : '');
       },
       onBlockEnd: function (b, i) {
         if (b.exerciseEnd && b.type === 'work') { session.doneCount++; session.completed.push(program.exerciseIds[b.exerciseIndex]); }
@@ -326,7 +357,7 @@ App.UI = (function () {
         $('tTotal').textContent = 'Gesamt ' + fmt(left) + ' / ' + fmt(totalAll);
         $('pauseBtn').textContent = s.running ? 'Pause' : 'Weiter';
       },
-      onFinish: function () { App.Audio.play('finish'); finish(true); }
+      onFinish: function () { App.Audio.play(session.kind === 'warmup' ? 'double' : 'finish'); finish(true); }
     });
     timer.start();
   }
@@ -352,7 +383,7 @@ App.UI = (function () {
       const rec = { id: 's' + session.startedAt.getTime() + Math.random().toString(36).slice(2, 6), date: session.startedAt.toISOString(),
         kind: session.kind, areaIds: p.areaIds, modeId: session.mode.id, programType: p.type, exerciseIds: p.exerciseIds, done: session.completed.slice(),
         completed: completed, durationSec: secs, t: Date.now() };
-      if (p.after && session.kind === 'stretch') rec.after = true;   // Zugabe zum Krafttraining: Kalenderpunkt ja, eigene Einheit in der Statistik nein
+      if ((p.after && session.kind === 'stretch') || session.kind === 'warmup') rec.after = true;   // Zugabe zum Krafttraining: Kalenderpunkt ja, eigene Einheit in der Statistik nein
       // Referenztraining: Belastungszeit je vollständig absolvierter Übung + Empfinden (wird bei der Bewertung ergänzt)
       if (p.type === 'reference') {
         rec.ref = { mode: session.mode.label, secs: {}, felt: {} };
@@ -363,6 +394,10 @@ App.UI = (function () {
       if (Object.keys(session.kg).length) rec.kg = Object.assign({}, session.kg);
       S.addSession(rec); session.savedId = rec.id;
       if (App.Sync.hasToken()) App.Sync.sync();
+    }
+    if (session.kind === 'warmup') {                 // Warm-up beendet oder übersprungen -> weiter mit dem Training
+      const nx = session.next; if (nx) { nx(); return; }
+      show('home'); renderHome(); return;
     }
     if (!completed) { show('home'); renderHome(); return; }
     $('dText').textContent = fmt(secs) + ' Minuten · ' + p.exerciseIds.length + ' Übungen';
@@ -574,7 +609,17 @@ App.UI = (function () {
     $('ovClose').onclick = closeOverlay;
     $('overlay').onclick = e => { if (e.target === $('overlay')) closeOverlay(); };
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('overlay').hidden) closeOverlay(); });
-    $('pvStart').onclick = () => { App.Audio.unlock(); run(pending.program, pending.mode, { kind: pending.kind }); };
+    $('pvStart').onclick = () => {
+      App.Audio.unlock();
+      const p = pending, go = () => run(p.program, p.mode, { kind: p.kind });
+      if (warmOn()) run(p.warm, D.modeById('warmup'), { kind: 'warmup', next: go }); else go();
+    };
+    $('pvWarmOn').onchange = () => { S.setSettings({ warmup: $('pvWarmOn').checked }); renderWarm(); renderGear(); };
+    $('pvWarmRe').onclick = () => {
+      const nw = App.Programs.buildWarmup(warmAreas(pending.program), null, pending.wlocked, pending.warm, filterOf(S.settings())), keep = {};
+      nw.exerciseIds.forEach(id => { if (pending.wlocked[id]) keep[id] = true; });
+      pending.warm = nw; pending.wlocked = keep; renderWarm(); renderGear();
+    };
     $('pvReroll').onclick = reroll;
     $('pvBack').onclick = () => { show('home'); renderHome(); };
     // Beschreibung einklappbar (pro Gerät gemerkt, damit der Pause-Knopf im eigenen Layout gut erreichbar ist)
@@ -583,7 +628,7 @@ App.UI = (function () {
     det.ontoggle = () => { try { localStorage.setItem(DK, det.open ? '0' : '1'); } catch (e) { /* ignorieren */ } };
     $('pauseBtn').onclick = () => { if (timer.isRunning()) timer.pause(); else timer.start(); };
     $('skipBtn').onclick = () => timer.skip();
-    $('stopBtn').onclick = () => { if (confirm('Training abbrechen?')) { timer.stop(); finish(false); } };
+    $('stopBtn').onclick = () => { if (confirm(session.kind === 'warmup' ? 'Warm-up überspringen und mit dem Training beginnen?' : 'Training abbrechen?')) { timer.stop(); finish(false); } };
     $('askYes').onclick = () => { const sp = App.Programs.stretchForAreas(session.program.areaIds); sp.after = true; openPreview(sp, D.modeById('stretch'), 'stretch'); };   // 'after': Dehnen direkt nach dem Training   // Übersicht + Neu mischen vor dem Start
     $('askNo').onclick = $('dHome').onclick = () => { show('home'); renderHome(); };
     $('syncBtn').onclick = function () {

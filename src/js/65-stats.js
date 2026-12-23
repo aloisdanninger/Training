@@ -12,13 +12,14 @@ App.Stats = (function () {
     { id: 'stretch', label: 'Dehnen', icon: '🧘' },
     { id: 'foam', label: 'Faszien', icon: '🧽' },
     { id: 'ref', label: 'Referenz', icon: '📋' },
-    { id: 'yoga', label: 'Yoga', icon: '🪷' }
+    { id: 'yoga', label: 'Yoga', icon: '🪷' },
+    { id: 'warmup', label: 'Warm-up', icon: '🤸' }
   ];
   const kindById = id => KINDS.filter(k => k.id === id)[0] || KINDS[0];
 
   function kindOf(s) {
     if (s.programType === 'reference') return 'ref';
-    if (s.kind === 'stretch' || s.kind === 'foam' || s.kind === 'yoga') return s.kind;
+    if (s.kind === 'stretch' || s.kind === 'foam' || s.kind === 'yoga' || s.kind === 'warmup') return s.kind;
     const a = s.areaIds || [];
     return a.length && a.every(x => x === 'hiit') ? 'hiit' : 'kraft';
   }
