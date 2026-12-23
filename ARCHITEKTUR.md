@@ -308,7 +308,7 @@ sequenceDiagram
 | Ton | Anlass |
 |---|---|
 | Doppelping | Start und Ende einer Übung bzw. eines Satzes |
-| Langer Ton (`long`) | Beginn der Seitenwechsel-Unterbrechung nach Seite 1; danach kurzer Ping zum Weitermachen |
+| Langer Ton (`long`) | Beginn der Seitenwechsel-Unterbrechung nach Seite 1 (davor Ping bei 3/2/1 s Restzeit der Seite); danach kurzer Ping zum Weitermachen |
 | Einfacher Ping | 60, 30, 10, 3, 2 und 1 s Restzeit |
 | Fanfare | Trainingsende |
 

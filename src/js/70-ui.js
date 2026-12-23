@@ -348,6 +348,7 @@ App.UI = (function () {
         // Einfacher Ping bei 60/30/10/3/2/1 s Restzeit (nur wenn der Block länger ist als der Schwellwert)
         // Seitenwechsel (b.pause): nach Seite 1 langer Ton, 5 s Stillstand, danach kurzer Ping zum Weitermachen
         if (b.pause && s.running) {
+          [3, 2, 1].forEach(k => { if (b.pause.at > 3 && u.lastEl < b.pause.at - k && s.elapsed >= b.pause.at - k && s.elapsed < b.pause.at) App.Audio.play('ping'); });   // 3-2-1-Countdown vor dem Seitenwechsel
           if (u.lastEl < b.pause.at && s.elapsed >= b.pause.at) App.Audio.play('long');
           else if (u.lastEl < b.pause.at + b.pause.len && s.elapsed >= b.pause.at + b.pause.len) App.Audio.play('ping');
         }
