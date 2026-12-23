@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1798057202843,
+ "updatedAt": 1798058273247,
  "settings": {
   "areas": [
    "full"
@@ -1107,17 +1107,55 @@
    ],
    "completed": true,
    "durationSec": 1730,
-   "t": 1798057202843,
+   "t": 1798057264867,
    "kg": {
     "goblet_squat": 10,
     "schulterdruecken": 3,
-    "kb_high_pull": 10
+    "kb_high_pull": 12,
+    "front_rack_carry": 6
    },
    "kgType": {
     "goblet_squat": "KB",
     "schulterdruecken": "KH",
-    "kb_high_pull": "KB"
+    "kb_high_pull": "KB",
+    "front_rack_carry": "KB"
    }
+  },
+  {
+   "id": "s17980572858667qmt",
+   "date": "2026-12-23T20:21:25.866Z",
+   "kind": "stretch",
+   "areaIds": [],
+   "modeId": "stretch",
+   "programType": "stretch",
+   "exerciseIds": [
+    "st_trizeps",
+    "st_latissimus",
+    "st_schulter",
+    "st_bizeps",
+    "st_brust",
+    "st_hueftbeuger",
+    "st_gesaess",
+    "st_waden",
+    "st_quad",
+    "st_hamstring"
+   ],
+   "done": [
+    "st_trizeps",
+    "st_latissimus",
+    "st_schulter",
+    "st_bizeps",
+    "st_brust",
+    "st_hueftbeuger",
+    "st_gesaess",
+    "st_waden",
+    "st_quad",
+    "st_hamstring"
+   ],
+   "completed": true,
+   "durationSec": 987,
+   "t": 1798058273247,
+   "after": true
   }
  ],
  "favorites": [],
@@ -1179,8 +1217,9 @@
    "t": 1796063853825
   },
   "kb_high_pull": {
-   "kg": 10,
-   "t": 1796063872226
+   "kg": 12,
+   "type": "KB",
+   "t": 1798057255333
   },
   "hammer_curl": {
    "kg": 4,
@@ -1245,6 +1284,11 @@
   "thruster": {
    "kg": 3,
    "t": 1798055429875
+  },
+  "front_rack_carry": {
+   "kg": 6,
+   "type": "KB",
+   "t": 1798057264866
   }
  },
  "ratings": {
@@ -1404,7 +1448,7 @@
   "schulterdruecken": {
    "offset": 0,
    "last": "richtig",
-   "t": 1797764171287
+   "t": 1798057241462
   },
   "bent_over_row": {
    "offset": 10,
@@ -1544,7 +1588,7 @@
   "goblet_squat": {
    "offset": 5,
    "last": "richtig",
-   "t": 1797764212586
+   "t": 1798057237749
   },
   "heel_to_toe": {
    "offset": 5,
@@ -1573,8 +1617,8 @@
   },
   "kb_high_pull": {
    "offset": 5,
-   "last": "leicht",
-   "t": 1796063867794
+   "last": "richtig",
+   "t": 1798057258163
   },
   "hammer_curl": {
    "offset": 0,
@@ -1680,6 +1724,21 @@
    "offset": 0,
    "last": "richtig",
    "t": 1798055434356
+  },
+  "single_leg_deadlift": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1798057251079
+  },
+  "front_rack_carry": {
+   "offset": 0,
+   "last": "richtig",
+   "t": 1798057266431
+  },
+  "side_plank_reach": {
+   "offset": -5,
+   "last": "schwer",
+   "t": 1798057272247
   }
  },
  "sides": {
