@@ -20,7 +20,10 @@ App.UI = (function () {
   const FILTERS = [['noJump', '🚫 Ohne Springen'], ['kneeFriendly', '🦵 Knieschonend'], ['wristFriendly', '✋ Handgelenke schonen']];
   const gearOf = st => Object.assign({}, CFG.gear, st.gear);
   const filterOf = st => ({ noJump: !!st.noJump, kneeFriendly: !!st.kneeFriendly, wristFriendly: !!st.wristFriendly, gear: gearOf(st) });
-  const kgTxt = ex => { const k = S.weight(ex.id); return k ? 'zuletzt ' + k + ' ' + App.Programs.unitOf(ex) : ex.weight ? 'Gewicht ' + ex.weight : ''; };
+  const WTYPES = [['KH', 'Kurzhantel'], ['KB', 'Kettlebell']];
+  const wtName = (ex, t) => App.Programs.unitOf(ex) === 'kg' && t ? ' (' + WTYPES.filter(x => x[0] === t)[0][1] + ')' : '';
+  const defType = ex => S.weightType(ex.id) || (/kettlebell/i.test((ex.equipment || []).join(' ')) ? 'KB' : 'KH');
+  const kgTxt = ex => { const k = S.weight(ex.id); return k ? 'zuletzt ' + k + ' ' + App.Programs.unitOf(ex) + wtName(ex, S.weightType(ex.id)) : ex.weight ? 'Gewicht ' + ex.weight : ''; };
   const PINGS = [60, 30, 10, 3, 2, 1];            // verbleibende Sekunden mit einfachem Ping
   let player, timer = null, session = null, wakeLock = null, shownEx = null, pending = null;
 
@@ -322,7 +325,7 @@ App.UI = (function () {
     const blocks = blocksOf(program, mode);
     const totalAll = App.Programs.totalSeconds(blocks), workSecs = {};
     blocks.forEach(b => { if (b.type === 'work') { const id = program.exerciseIds[b.exerciseIndex]; workSecs[id] = (workSecs[id] || 0) + workLen(b); } });
-    session = { program: program, mode: mode, kind: meta.kind, next: meta.next, startedAt: new Date(), doneCount: 0, completed: [], base: {}, chosen: {}, kg: {}, workSecs: workSecs, savedId: null,
+    session = { program: program, mode: mode, kind: meta.kind, next: meta.next, startedAt: new Date(), doneCount: 0, completed: [], base: {}, chosen: {}, kg: {}, wt: {}, workSecs: workSecs, savedId: null,
       ui: { lastCount: null, lastCue: null, lastRem: null, lastEl: 0 } };
     shownEx = null; show('train'); requestWake();
     timer = App.Timer(blocks, {
@@ -369,7 +372,7 @@ App.UI = (function () {
     $('tEquip').textContent = ex.equipment.length ? 'Material: ' + ex.equipment.join(', ') + (kgTxt(ex) ? ' (' + kgTxt(ex) + ')' : '') : 'Kein Material nötig';
     player.setExercise(ex);
     const kg = App.Programs.kgOptions(ex).length ? S.weight(ex.id) : null, lv = S.level(ex.id);
-    $('tKg').hidden = !kg; $('tKg').textContent = kg ? kg + ' ' + App.Programs.unitOf(ex) : '';
+    $('tKg').hidden = !kg; $('tKg').textContent = kg ? kg + ' ' + App.Programs.unitOf(ex) + wtName(ex, S.weightType(ex.id)) : '';
     $('tFelt').hidden = !(lv && FELT[lv.last]); $('tFelt').textContent = lv && FELT[lv.last] ? FELT[lv.last][0] : '';
     const nextIdx = b.exerciseIndex + 1, ids = session.program.exerciseIds;
     const nextEx = b.nextEx !== undefined ? b.nextEx : (nextIdx < ids.length ? D.byId[ids[nextIdx]] : null);   // Zirkel liefert nextEx selbst
@@ -391,7 +394,10 @@ App.UI = (function () {
       }
       // Gewichte: zuletzt verwendetes Gewicht je Übung vorbelegen (am Ende per Auswahlliste änderbar)
       session.completed.forEach(id => { const k = S.weight(id); if (k && App.Programs.kgOptions(D.byId[id]).length) session.kg[id] = k; });
-      if (Object.keys(session.kg).length) rec.kg = Object.assign({}, session.kg);
+      if (Object.keys(session.kg).length) {
+        rec.kg = Object.assign({}, session.kg);
+        Object.keys(session.kg).forEach(id => { if (App.Programs.unitOf(D.byId[id]) === 'kg') { session.wt[id] = session.wt[id] || defType(D.byId[id]); (rec.kgType = rec.kgType || {})[id] = session.wt[id]; } });
+      }
       S.addSession(rec); session.savedId = rec.id;
       if (App.Sync.hasToken()) App.Sync.sync();
     }
@@ -519,7 +525,13 @@ App.UI = (function () {
   /** Auswahlliste "Gewicht" je Übung; Standard = zuletzt eingetragenes Gewicht. Speichert in der Session und als neuen Standard. */
   function kgSelect(id, opts) {
     const box = document.createElement('label'), sel = document.createElement('select'), cur = session.kg[id] || S.weight(id) || '';
-    box.className = 'kg'; box.appendChild(document.createTextNode(App.Programs.unitOf(D.byId[id]) === 'kg' ? 'Gewicht' : 'Stärke'));
+    const ex = D.byId[id], isKg = App.Programs.unitOf(ex) === 'kg', typ = isKg ? document.createElement('select') : null;
+    box.className = 'kg'; box.appendChild(document.createTextNode(isKg ? 'Gewicht' : 'Stärke'));
+    if (typ) {                                     // Art: Kurzhantel oder Kettlebell (gleiche kg fühlen sich unterschiedlich an)
+      const t0 = session.wt[id] || defType(ex);
+      WTYPES.forEach(x => { const op = document.createElement('option'); op.value = x[0]; op.textContent = x[1]; if (x[0] === t0) op.selected = true; typ.appendChild(op); });
+      typ.setAttribute('aria-label', 'Art des Gewichts für ' + ex.name); box.appendChild(typ);
+    }
     [['', '– nicht angeben']].concat(opts.map(k => [k, k + ' ' + App.Programs.unitOf(D.byId[id])])).forEach(function (o) {
       const op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; if (String(o[0]) === String(cur)) op.selected = true; sel.appendChild(op);
     });
@@ -527,9 +539,11 @@ App.UI = (function () {
     sel.setAttribute('aria-label', 'Gewicht für ' + D.byId[id].name);
     sel.onchange = function () {
       const v = +sel.value || 0;
-      if (v) { session.kg[id] = v; S.setWeight(id, v); } else delete session.kg[id];
-      if (session.savedId) S.updateSession(session.savedId, s => { s.kg = Object.assign({}, session.kg); });
+      if (v) { session.kg[id] = v; if (typ) session.wt[id] = typ.value; S.setWeight(id, v, typ ? typ.value : null); } else { delete session.kg[id]; delete session.wt[id]; }
+      save();
     };
+    if (typ) typ.onchange = function () { session.wt[id] = typ.value; if (session.kg[id]) S.setWeight(id, session.kg[id], typ.value); save(); };
+    const save = () => { if (session.savedId) S.updateSession(session.savedId, s => { s.kg = Object.assign({}, session.kg); s.kgType = Object.assign({}, session.wt); }); };
     box.appendChild(sel); return box;
   }
 

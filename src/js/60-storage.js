@@ -86,7 +86,9 @@ App.Store = (function () {
     setLevel: function (id, offset, last) { state.levels[id] = { offset: offset, last: last, t: Date.now() }; save(); },
     /** Zuletzt verwendetes Gewicht (kg) je Übung – Standardauswahl am Trainingsende. */
     weight: id => { const w = (state.weights || {})[id]; return w && w.kg ? w.kg : null; },
-    setWeight: function (id, kg) { state.weights = state.weights || {}; state.weights[id] = { kg: kg, t: Date.now() }; save(); },
+    /** Art des zuletzt verwendeten Gewichts: 'KH' (Kurzhantel) / 'KB' (Kettlebell); null = nicht gespeichert. */
+    weightType: id => { const w = (state.weights || {})[id]; return w && w.type ? w.type : null; },
+    setWeight: function (id, kg, type) { state.weights = state.weights || {}; state.weights[id] = { kg: kg, type: type || null, t: Date.now() }; save(); },
     /** Seitenwechsel-Markierungen als { id: true|false } (nur gesetzte Überschreibungen). */
     sideOverrides: () => { const o = {}; Object.keys(state.sides || {}).forEach(k => { o[k] = !!state.sides[k].on; }); return o; },
     setSide: function (id, on) { state.sides = state.sides || {}; state.sides[id] = { on: !!on, t: Date.now() }; save(); },

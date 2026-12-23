@@ -333,6 +333,8 @@ App.SelfTest = (function () {
 
     const mw = App.Store.merge({ updatedAt: 9, sessions: [], weights: { kb_press: { kg: 8, t: 10 }, goblet_squat: { kg: 12, t: 50 } } },
       { updatedAt: 1, sessions: [], weights: { kb_press: { kg: 12, t: 20 }, bizeps_curl: { kg: 3, t: 5 } } });
+    const mt = App.Store.merge({ updatedAt: 9, sessions: [], weights: { x: { kg: 5, type: 'KH', t: 10 } } }, { updatedAt: 1, sessions: [], weights: { x: { kg: 6, type: 'KB', t: 20 } } });
+    check('Merge: Gewichtsart (KH/KB) bleibt beim neueren Eintrag', mt.weights.x.kg === 6 && mt.weights.x.type === 'KB');
     check('Merge: Gewichte je Übung nach Zeitstempel', mw.weights.kb_press.kg === 12 && mw.weights.goblet_squat.kg === 12 && mw.weights.bizeps_curl.kg === 3);
 
     const ms = App.Store.merge({ updatedAt: 5, sessions: [{ id: 'r', date: '2026-01-01', t: 20, ref: { felt: { plank: 'leicht' } } }] },
