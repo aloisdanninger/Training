@@ -3641,6 +3641,7 @@ App.UI = (function () {
     timer = App.Timer(blocks, {
       onBlockStart: function (b) {
         if (shownEx !== b.exercise) { shownEx = b.exercise; showExercise(b); }
+        showNext(b);
         App.Audio.play(b.sound);                              // Doppelping bei Start einer Übung/eines Satzes
         session.ui.lastRem = null; session.ui.lastEl = 0;
         $('tProgress').textContent = (session.kind === 'warmup' ? 'Warm-up · ' : '') + (b.exerciseIndex + 1) + ' / ' + b.exerciseCount + (b.type === 'prepare' ? ' · Vorbereitung' : '');
@@ -3684,8 +3685,11 @@ App.UI = (function () {
     const kg = App.Programs.kgOptions(ex).length ? S.weight(ex.id) : null, lv = S.level(ex.id);
     $('tKg').hidden = !kg; $('tKg').textContent = kg ? kg + ' ' + App.Programs.unitOf(ex) + wtName(ex, S.weightType(ex.id)) : '';
     $('tFelt').hidden = !(lv && FELT[lv.last]); $('tFelt').textContent = lv && FELT[lv.last] ? FELT[lv.last][0] : '';
-    const nextIdx = b.exerciseIndex + 1, ids = session.program.exerciseIds;
-    const nextEx = b.nextEx !== undefined ? b.nextEx : (nextIdx < ids.length ? D.byId[ids[nextIdx]] : null);   // Zirkel liefert nextEx selbst
+  }
+  /** "Als Nächstes": in der Vorbereitung die kommende (= angezeigte) Übung, während der Übung die darauffolgende. Je Block aktualisiert. */
+  function showNext(b) {
+    const ids = session.program.exerciseIds, nextIdx = b.exerciseIndex + 1;
+    const nextEx = b.type === 'prepare' ? b.exercise : b.nextEx !== undefined ? b.nextEx : (nextIdx < ids.length ? D.byId[ids[nextIdx]] : null);   // Zirkel liefert nextEx selbst
     $('tNext').textContent = nextEx ? 'Als Nächstes: ' + nextEx.name : 'Letzte Übung';
   }
 
