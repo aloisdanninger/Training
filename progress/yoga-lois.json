@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1798271445263,
+ "updatedAt": 1798362233726,
  "settings": {
   "animStyle": "stick",
   "areas": [
@@ -20,7 +20,7 @@
   "yogaBreath": 8,
   "yogaRoutine": "morgen",
   "yogaGuide": "voll",
-  "yogaLength": "normal"
+  "yogaLength": "long"
  },
  "sessions": [
   {
@@ -265,6 +265,15 @@
    "name": "Morgen – Guter Start",
    "completed": true,
    "secs": 880
+  },
+  {
+   "id": "ymy5ls8giwje5",
+   "date": "2026-12-27T08:45:29.682Z",
+   "kind": "yoga",
+   "routine": "morgen",
+   "name": "Morgen – Guter Start",
+   "completed": true,
+   "secs": 1104
   }
  ],
  "favorites": [],
