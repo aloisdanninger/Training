@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1795982212018,
+ "updatedAt": 1796017616195,
  "settings": {
   "areas": [
    "upper"
@@ -16,11 +16,11 @@
   "hiitRest": 15,
   "programType": "random",
   "sound": false,
-  "yogaRoutine": "hatha",
+  "yogaRoutine": "morgen",
   "yogaBreath": 8,
   "yogaPracticeBreaths": 4,
   "yogaWatch": true,
-  "yogaLength": "short",
+  "yogaLength": "normal",
   "yogaGuide": "still"
  },
  "sessions": [
