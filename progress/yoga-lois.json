@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1798442858251,
+ "updatedAt": 1798442869045,
  "settings": {
   "animStyle": "stick",
   "areas": [
@@ -20,7 +20,7 @@
   "yogaBreath": 8,
   "yogaRoutine": "morgen",
   "yogaGuide": "voll",
-  "yogaLength": "long"
+  "yogaLength": "normal"
  },
  "sessions": [
   {
