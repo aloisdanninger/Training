@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1796017616195,
+ "updatedAt": 1798538155789,
  "settings": {
   "areas": [
    "upper"
@@ -16,11 +16,11 @@
   "hiitRest": 15,
   "programType": "random",
   "sound": false,
-  "yogaRoutine": "morgen",
+  "yogaRoutine": "sivananda",
   "yogaBreath": 8,
   "yogaPracticeBreaths": 4,
   "yogaWatch": true,
-  "yogaLength": "normal",
+  "yogaLength": "short",
   "yogaGuide": "still"
  },
  "sessions": [
@@ -131,6 +131,15 @@
    "name": "Vinyasa Flow",
    "completed": true,
    "secs": 1260
+  },
+  {
+   "id": "ymy8j05deedgg",
+   "date": "2026-12-29T09:50:58.610Z",
+   "kind": "yoga",
+   "routine": "sivananda",
+   "name": "Sivananda – Die zwölf Grundstellungen",
+   "completed": true,
+   "secs": 2276
   }
  ],
  "favorites": [],
