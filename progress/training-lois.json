@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1798058273247,
+ "updatedAt": 1798903724153,
  "settings": {
   "areas": [
    "full"
@@ -1156,6 +1156,31 @@
    "durationSec": 987,
    "t": 1798058273247,
    "after": true
+  },
+  {
+   "id": "s1798903099106wfmf",
+   "date": "2027-01-02T15:18:19.106Z",
+   "kind": "stretch",
+   "areaIds": [],
+   "modeId": "stretch",
+   "programType": "stretch",
+   "exerciseIds": [
+    "st_gesaess",
+    "st_hueftbeuger",
+    "st_quad",
+    "st_waden",
+    "st_hamstring"
+   ],
+   "done": [
+    "st_gesaess",
+    "st_hueftbeuger",
+    "st_quad",
+    "st_waden",
+    "st_hamstring"
+   ],
+   "completed": true,
+   "durationSec": 625,
+   "t": 1798903724153
   }
  ],
  "favorites": [],
