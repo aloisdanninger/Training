@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updatedAt": 1798903724153,
+ "updatedAt": 1798911229702,
  "settings": {
   "areas": [
    "full"
@@ -26,7 +26,10 @@
   "circuitSeconds": 45,
   "hiitWork": 30,
   "hiitRest": 15,
-  "warmup": false
+  "warmup": false,
+  "foamAreas": [
+   "lower"
+  ]
  },
  "sessions": [
   {
@@ -1181,6 +1184,30 @@
    "completed": true,
    "durationSec": 625,
    "t": 1798903724153
+  },
+  {
+   "id": "s1798910962799f6kr",
+   "date": "2027-01-02T17:29:22.799Z",
+   "kind": "foam",
+   "areaIds": [],
+   "modeId": "foam",
+   "programType": "foam",
+   "exerciseIds": [
+    "fr_quad",
+    "fr_hamstring",
+    "fr_schienbein",
+    "fr_gesaess",
+    "fr_itband"
+   ],
+   "done": [
+    "fr_quad",
+    "fr_hamstring",
+    "fr_schienbein",
+    "fr_gesaess"
+   ],
+   "completed": false,
+   "durationSec": 267,
+   "t": 1798911229702
   }
  ],
  "favorites": [],
